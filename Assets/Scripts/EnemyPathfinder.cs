@@ -27,6 +27,15 @@ public static class EnemyPathfinder
 
     public static bool HasSector => sector.width > 0f && sector.height > 0f;
 
+    // The walls changed (a missile blew rocks away, a Builder put new ones up): the grids, the room map
+    // and the map analysis are made again from the rocks as they are now, the next time they are needed
+    public static void WallsChanged()
+    {
+        grids.Clear();
+        rooms.Clear();
+        MapAnalysis.Reset();
+    }
+
     static int Cols => Mathf.Max(1, Mathf.FloorToInt(sector.width / Cell));
     static int Rows => Mathf.Max(1, Mathf.FloorToInt(sector.height / Cell));
 

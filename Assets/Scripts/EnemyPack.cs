@@ -558,6 +558,8 @@ public static class EnemyPack
         if (NetClosed && coverage < 0.9f) NetClosed = false;
         else if (!NetClosed && coverage >= 0.98f) NetClosed = true;
 
+        FindGap(arcs);
+
         // Herding: what the net is short of, left on the side of the nearest wall
         float total = 0f;
         foreach (Arc arc in arcs) total += 2f * arc.half;
@@ -605,6 +607,36 @@ public static class EnemyPack
             float radius = NetClosed ? Mathf.Max(0f, d - SqueezeStep) : Mathf.Min(d, NetRadius);
             orders[m.e] = new Order { goal = PredictedSlot(p, Dir(angle) * radius, m, field), role = NetClosed ? Role.Closer : Role.Blocker };
         }
+    }
+
+    // The middle of the widest way out the net leaves the player (a Builder walls it off), fresh for a second
+    public static float GapAngle { get; private set; }
+    static float gapAt = -999f;
+    public static bool HasFreshGap => Enabled && Time.time - gapAt < 1f;
+
+    static void FindGap(List<Arc> arcs)
+    {
+        var covered = new bool[Fine];
+        int open = 0;
+        for (int j = 0; j < Fine; j++)
+        {
+            float a = (j + 0.5f) / Fine * 360f - 180f;
+            foreach (Arc arc in arcs)
+                if (Mathf.Abs(Mathf.DeltaAngle(a, arc.angle * Mathf.Rad2Deg)) <= arc.half * Mathf.Rad2Deg) { covered[j] = true; break; }
+            if (!covered[j]) open++;
+        }
+        if (open == 0 || open == Fine) return;   // closed, or nothing to go by
+        int bestStart = 0, bestLength = 0;
+        for (int j = 0; j < Fine; j++)
+        {
+            if (covered[j] || !covered[(j - 1 + Fine) % Fine]) continue;   // a run starts here
+            int length = 0;
+            while (length < Fine && !covered[(j + length) % Fine]) length++;
+            if (length > bestLength) { bestLength = length; bestStart = j; }
+        }
+        float middle = bestStart + bestLength * 0.5f;
+        GapAngle = (middle / Fine * 360f - 180f) * Mathf.Deg2Rad;
+        gapAt = Time.time;
     }
 
     // The direction of the nearest wall from the player (within 10 units)

@@ -95,6 +95,8 @@ public class PaperBrawler : MonoBehaviour
     Sprite Pick(bool moving)
     {
         if (square.BeingPushed) return bonk;
+        if (square.IsRushing) return punch;     // the rush: glove thrust out the whole way
+        if (square.WindingUp) return windup;    // its wind-up: crouched, glove cocked back
         if (Time.time < punchUntil) return punch;
         if (square.Recovering) return square.LastRamBlocked ? bonk : guard;
         Transform target = square.Target;

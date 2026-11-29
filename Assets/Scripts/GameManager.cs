@@ -159,6 +159,18 @@ public class GameManager : MonoBehaviour
     }
 
     // Called by Hook when it touches the pig
+    // A hit worth `damage` Lives at once (a missile's blast). `reason` is the end card's line if it
+    // takes the last Life. Shields, invincibility and the world map's HP work as for any hit
+    public void PlayerHit(int damage, string reason)
+    {
+        if (damage <= 1 || MapHub.Active != null) { hitReason = reason; PlayerHit(); hitReason = null; return; }
+        if (!IsPlaying || IsInvincible) return;
+        hitReason = reason;
+        for (int i = 0; i < damage && IsPlaying; i++) { invincibleUntil = 0f; PlayerHit(); }
+        hitReason = null;
+    }
+    string hitReason;
+
     public void PlayerHit()
     {
         if (!IsPlaying || IsInvincible) return;
@@ -205,7 +217,7 @@ public class GameManager : MonoBehaviour
         else
         {
             Lives = 0;
-            EndRound(true, "Killed by the hook!");
+            EndRound(true, hitReason ?? "Killed by the hook!");
         }
 
         if (!LevelLoader.Tutorial && CrossLevelStatus.Active != null) CrossLevelStatus.Active.setLives(Lives);

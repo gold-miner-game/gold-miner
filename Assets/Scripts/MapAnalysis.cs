@@ -124,7 +124,6 @@ public static class MapAnalysis
             foreach (Choke k in Chokes) if ((k.at - c.at).sqrMagnitude < 4f) { apart = false; break; }
             if (apart) Chokes.Add(c);
         }
-        Debug.Log("MapAnalysis: " + HidingSpots.Count + " hiding spots, " + Chokes.Count + " choke points");
     }
 
     static bool LocalLeast(bool[,] walk, float[,] room, int x, int y)

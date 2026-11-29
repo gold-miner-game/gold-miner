@@ -495,6 +495,13 @@ public class LevelLoader : MonoBehaviour
         RedSquare walker = go.AddComponent<RedSquare>();
         walker.target = player.transform;
         walker.moveSpeed = level.Param("square_speed", 2.64f);
+        // "square_rush": a dash like the cat's roll, after a wind-up (RedSquare)
+        walker.rush = level.Param("square_rush", 0f) > 0.5f;
+        walker.rushSpeed = level.Param("square_rush_speed", walker.rushSpeed);
+        walker.rushTime = level.Param("square_rush_time", walker.rushTime);
+        walker.rushWindup = level.Param("square_rush_windup", walker.rushWindup);
+        walker.rushCooldown = level.Param("square_rush_cooldown", walker.rushCooldown);
+        walker.rushRange = level.Param("square_rush_range", walker.rushRange);
         walker.wakeRange = level.Param("enemy_wake", walker.wakeRange);
         return true;
     }
@@ -597,6 +604,9 @@ public class LevelLoader : MonoBehaviour
         nextWaveAt = level.Param("wave_first", 15f);
         goldTarget = 0;   // counted on the first update, once the scene's gold is out
         nextGoldAt = -1f;
+        nextLauncherAt = level.Param("launcher_after", 120f);
+        nextBuilderAt = level.Param("builder_after", 240f);
+        launcherShown = builderShown = false;
     }
 
     void UpdateWaves()
@@ -619,6 +629,26 @@ public class LevelLoader : MonoBehaviour
             nextWaveAt = elapsed + Mathf.Max(level.Param("wave_every_min", 10f), every);
         }
 
+        // Later in the run, new kinds turn up right by the player to unsettle them
+        if (elapsed >= nextLauncherAt)
+        {
+            nextLauncherAt = elapsed + level.Param("launcher_every", 30f);
+            if (Count<Launcher>() < Mathf.RoundToInt(level.Param("max_launchers", 3f)) && NearSpot(out Vector2 at) && AddLauncher(at) && !launcherShown)
+            {
+                launcherShown = true;
+                HUDController.Announce("New enemy: Launcher", "Its missiles land on the red square: get out before they blow", 2.6f);
+            }
+        }
+        if (elapsed >= nextBuilderAt)
+        {
+            nextBuilderAt = elapsed + level.Param("builder_every", 45f);
+            if (Count<Builder>() < Mathf.RoundToInt(level.Param("max_builders", 2f)) && NearSpot(out Vector2 at) && AddBuilder(at) && !builderShown)
+            {
+                builderShown = true;
+                HUDController.Announce("New enemy: Builder", "It puts walls up in your way: watch for the outlines", 2.6f);
+            }
+        }
+
         // New money: eaten gold turns up again somewhere else, a piece at a time
         if (goldTarget > 0 && Treasure.Active.Count < goldTarget)
         {
@@ -629,6 +659,91 @@ public class LevelLoader : MonoBehaviour
                 nextGoldAt = -1f;
             }
         }
+    }
+
+    // --- Survival's later enemies: Launchers (from "launcher_after", 1 minute) and Builders (from
+    // "builder_after", 4 minutes), one every "launcher_every" / "builder_every" seconds up to
+    // "max_launchers" / "max_builders" alive, each turning up "spawn_near_min".."spawn_near_max" from
+    // the player, on open ground clear of the other enemies, to unsettle them. A banner names each new
+    // kind the first time.
+
+    float nextLauncherAt, nextBuilderAt;
+    bool launcherShown, builderShown;
+    Sprite launcherSprite, builderSprite;
+
+    int Count<T>() where T : RedEnemy
+    {
+        int n = 0;
+        foreach (RedEnemy e in RedEnemy.All) if (e is T && e.isActiveAndEnabled) n++;
+        return n;
+    }
+
+    bool NearSpot(out Vector2 spot)
+    {
+        Vector2 me = player.transform.position;
+        float min = level.Param("spawn_near_min", 5f), max = level.Param("spawn_near_max", 8f);
+        for (int attempt = 0; attempt < 15; attempt++)
+        {
+            if (!FreeSpot(me, min, max, 1.5f, out spot)) continue;
+            bool crowded = false;
+            foreach (RedEnemy e in RedEnemy.All)
+                if (e != null && (e.Position - spot).sqrMagnitude < 2.25f) { crowded = true; break; }
+            if (!crowded) return true;
+        }
+        spot = Vector2.zero;
+        return false;
+    }
+
+    // A walking enemy body: a tinted sprite, a box collider, HP ("<kind>_hp", 0 = can't be hurt)
+    GameObject EnemyBody(string name, Vector2 at, Sprite sprite, Color color, float size, int hp)
+    {
+        var go = new GameObject(name);
+        go.transform.position = at;
+        go.transform.localScale = Vector3.one * size;
+        SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = sprite;
+        sr.color = color;
+        sr.sortingOrder = 2;
+        go.AddComponent<BoxCollider2D>().size = Vector2.one;
+        if (hp > 0) go.AddComponent<HookHealth>().hp = hp;
+        return go;
+    }
+
+    bool AddLauncher(Vector2 at)
+    {
+        if (player == null) return false;
+        if (launcherSprite == null) launcherSprite = Launcher.CreateSprite();
+        GameObject go = EnemyBody("Launcher " + (Count<Launcher>() + 1), at, launcherSprite, Launcher.Purple,
+            level.Param("launcher_size", 0.85f), Mathf.RoundToInt(level.Param("launcher_hp", 2f)));
+        Launcher walker = go.AddComponent<Launcher>();
+        walker.target = player.transform;
+        walker.moveSpeed = level.Param("launcher_speed", 2.2f);
+        walker.range = level.Param("launcher_range", walker.range);
+        walker.cooldown = level.Param("launcher_cooldown", walker.cooldown);
+        walker.flightTime = level.Param("launcher_flight", walker.flightTime);
+        walker.blastSize = level.Param("launcher_blast", walker.blastSize);
+        walker.damage = Mathf.RoundToInt(level.Param("launcher_damage", walker.damage));
+        enemies++;
+        return true;
+    }
+
+    bool AddBuilder(Vector2 at)
+    {
+        if (player == null) return false;
+        if (builderSprite == null) builderSprite = Builder.CreateSprite();
+        GameObject go = EnemyBody("Builder " + (Count<Builder>() + 1), at, builderSprite, Builder.Orange,
+            level.Param("builder_size", 0.85f), Mathf.RoundToInt(level.Param("builder_hp", 2f)));
+        Builder walker = go.AddComponent<Builder>();
+        walker.target = player.transform;
+        walker.moveSpeed = level.Param("builder_speed", 2f);
+        walker.rockPrefab = System.Array.Find(itemPrefabs, p => p != null && p.name == "Rock");
+        walker.rockScale = level.Param("builder_rock_size", walker.rockScale);
+        walker.buildEvery = level.Param("builder_build_every", walker.buildEvery);
+        walker.wallLife = level.Param("builder_wall_life", walker.wallLife);
+        walker.wallLength = Mathf.RoundToInt(level.Param("builder_wall_length", walker.wallLength));
+        walker.windup = level.Param("builder_windup", walker.windup);
+        enemies++;
+        return true;
     }
 
     int AliveEnemies()
