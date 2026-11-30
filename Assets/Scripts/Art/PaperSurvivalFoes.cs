@@ -12,9 +12,11 @@ using UnityEngine.SceneManagement;
 //     (Enemies/Builder_Walk, Windup, Slam, Hit). Mallet up while its wall-to-be blinks, slams as the rocks
 //     go up, dizzy when shoved. (The charcoal brawler is the stocky one.)
 //   - Missile: a striped paper firework rocket (Fx/Rocket) that turns along its arc over a soft shadow.
-//     The landing square is a red felt patch with torn edges (Fx/DangerFill) at the square's own fading-in,
-//     blinking alpha, sewn round with a bold running stitch (Fx/DangerBorder) in place of the four ruler
-//     bars, and a red felt target ring (Fx/Target) on it. The blast is a layered torn-paper burst
+//     The landing square is sewn round at full size from the first moment with a bold running stitch
+//     (Fx/DangerBorder, in place of the four ruler bars), so where it lands always shows; inside it a red
+//     felt carpet with torn edges (Fx/DangerFill) unrolls from the middle over the missile's own flight, at
+//     a steady red, reaching the stitches as it lands (a countdown you can read), and blinks with the
+//     square at the end. A red felt target ring (Fx/Target) sits in the middle. The blast is a layered torn-paper burst
 //     (Fx/Blast) over a cut-paper smoke puff (Fx/Smoke).
 //   - Wall-to-be: the Builder's blinking squares become the paper stones about to go up.
 // Read-only, like the brawler: sprites are swapped on the enemies' own renderers (HookHealth's blink and
@@ -34,6 +36,8 @@ public class PaperSurvivalFoes : MonoBehaviour
 
     static readonly FieldInfo KickUntil = typeof(Launcher).GetField("kickUntil", BindingFlags.Instance | BindingFlags.NonPublic);
     static readonly FieldInfo Building = typeof(Builder).GetField("building", BindingFlags.Instance | BindingFlags.NonPublic);
+    static readonly FieldInfo Born = typeof(Missile).GetField("born", BindingFlags.Instance | BindingFlags.NonPublic);
+    static readonly FieldInfo Flight = typeof(Missile).GetField("flight", BindingFlags.Instance | BindingFlags.NonPublic);
     static readonly FieldInfo Ghosts = typeof(Builder).GetField("ghosts", BindingFlags.Instance | BindingFlags.NonPublic);
 
     class Foe
@@ -54,6 +58,7 @@ public class PaperSurvivalFoes : MonoBehaviour
         public SpriteRenderer body, zone, boom, ring, puff, seam;
         public Vector3 last;
         public bool dressed;
+        public Vector3 zoneScale;   // the blast square's full size
     }
 
     readonly List<Foe> foes = new List<Foe>();
@@ -234,7 +239,8 @@ public class PaperSurvivalFoes : MonoBehaviour
             if (shade != null && shadow != null) shade.sprite = shadow;
             if (s.zone != null && dangerFill != null && dangerBorder != null)
             {
-                s.zone.sprite = dangerFill;   // the felt patch, at the square's own alpha (below)
+                s.zone.sprite = dangerFill;   // the felt carpet, unrolled from the middle (below)
+                s.zoneScale = s.zone.transform.localScale;
                 foreach (Transform child in root)
                     if (child.name == "Edge") { SpriteRenderer bar = child.GetComponent<SpriteRenderer>(); if (bar != null) bar.enabled = false; }
                 var sewn = new GameObject("Sewn Edge");
@@ -266,7 +272,18 @@ public class PaperSurvivalFoes : MonoBehaviour
             s.last = now;
         }
         if (s.zone != null && s.zone.sprite == dangerFill)
-            s.zone.color = new Color(1f, 1f, 1f, s.zone.color.a);   // the felt is red already; Missile's alpha stays
+        {
+            // how far through its flight: the missile's own clock (born, flight), so the carpet meets the
+            // stitches exactly as it lands
+            float t = 1f;
+            if (Born != null && Flight != null)
+                t = Mathf.Clamp01((Time.time - (float)Born.GetValue(s.missile)) / Mathf.Max(0.01f, (float)Flight.GetValue(s.missile)));
+            float grow = Mathf.Lerp(0.12f, 1f, 1f - (1f - t) * (1f - t));   // quick to start, easing into the edge
+            s.zone.transform.localScale = s.zoneScale * grow;
+            // a steady red; the square's own end blink (its alpha jumps to 0.6) still flashes it
+            bool flash = s.zone.color.a >= 0.59f;
+            s.zone.color = new Color(1f, 1f, 1f, flash ? 0.85f : 0.6f);
+        }
         if (s.seam != null && s.zone != null)
         {
             s.seam.enabled = s.zone.enabled;   // gone with the square when it blows
@@ -275,7 +292,7 @@ public class PaperSurvivalFoes : MonoBehaviour
         if (s.ring != null && s.zone != null)
         {
             s.ring.enabled = s.zone.enabled;
-            s.ring.color = new Color(1f, 1f, 1f, Mathf.Clamp01(s.zone.color.a * 1.8f));   // blinks with the square
+            s.ring.color = Color.white;   // always clear; the carpet carries the end blink
         }
         // the blast: Missile adds its flash when it lands and fades it; the paper burst follows its alpha and size
         if (s.boom == null)
