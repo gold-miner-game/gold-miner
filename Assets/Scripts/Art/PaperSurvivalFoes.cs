@@ -11,13 +11,16 @@ using UnityEngine.SceneManagement;
 //   - Builder: a short, round, ball-shaped calico in an orange hard hat with a mallet
 //     (Enemies/Builder_Walk, Windup, Slam, Hit). Mallet up while its wall-to-be blinks, slams as the rocks
 //     go up, dizzy when shoved. (The charcoal brawler is the stocky one.)
-//   - Missile: a striped paper firework rocket (Fx/Rocket) that turns along its arc over a soft shadow;
-//     a red felt target ring (Fx/Target) on the landing square, blinking with it; the blast is a layered
-//     torn-paper burst (Fx/Blast) over a cut-paper smoke puff (Fx/Smoke).
+//   - Missile: a striped paper firework rocket (Fx/Rocket) that turns along its arc over a soft shadow.
+//     The landing square is a red felt patch with torn edges (Fx/DangerFill) at the square's own fading-in,
+//     blinking alpha, sewn round with a bold running stitch (Fx/DangerBorder) in place of the four ruler
+//     bars, and a red felt target ring (Fx/Target) on it. The blast is a layered torn-paper burst
+//     (Fx/Blast) over a cut-paper smoke puff (Fx/Smoke).
 //   - Wall-to-be: the Builder's blinking squares become the paper stones about to go up.
 // Read-only, like the brawler: sprites are swapped on the enemies' own renderers (HookHealth's blink and
-// frost read those same renderers), every gameplay colour warning keeps its colour and timing (the red
-// landing square stays exactly as it is), and no collider, size or timing changes. The enemies repaint
+// frost read those same renderers), every gameplay warning keeps its size, colour and timing (the landing
+// square is still exactly the blast square, red, filling in and blinking on the game's own clock), and no
+// collider, size or timing changes. The enemies repaint
 // their tint each frame (purple, orange, a white launch flash), so the art sets plain felt after them.
 public class PaperSurvivalFoes : MonoBehaviour
 {
@@ -25,7 +28,7 @@ public class PaperSurvivalFoes : MonoBehaviour
     static readonly Color Ice = new Color(0.72f, 0.88f, 1f);   // the frozen villains' ice-blue
 
     Sprite lWalk, lAim, lFire, lHit, bWalk, bWindup, bSlam, bHit;
-    Sprite rocket, blast, smoke, target, shadow;
+    Sprite rocket, blast, smoke, target, shadow, dangerFill, dangerBorder;
     Sprite[] stones;
     const float RocketAngle = 45f;   // Fx/Rocket points up and to the right
 
@@ -48,7 +51,7 @@ public class PaperSurvivalFoes : MonoBehaviour
     class Shot
     {
         public Missile missile;
-        public SpriteRenderer body, zone, boom, ring, puff;
+        public SpriteRenderer body, zone, boom, ring, puff, seam;
         public Vector3 last;
         public bool dressed;
     }
@@ -79,6 +82,8 @@ public class PaperSurvivalFoes : MonoBehaviour
         blast = Unit(ArtLibrary.Get("Fx/Blast"), 1f);
         smoke = Unit(ArtLibrary.Get("Fx/Smoke"), 1f);
         target = Unit(ArtLibrary.Get("Fx/Target"), 1f);
+        dangerFill = Unit(ArtLibrary.Get("Fx/DangerFill"), 1f);       // edge to edge: exactly the blast square
+        dangerBorder = Unit(ArtLibrary.Get("Fx/DangerBorder"), 1f);
         shadow = Unit(ArtLibrary.Get("Fx/SoftShadow"), 1.6f);
         var list = new List<Sprite>();
         foreach (string n in new[] { "Stone1", "Stone2", "Stone3", "Stone5", "Stone6", "Stone7", "Stone9" })
@@ -227,6 +232,19 @@ public class PaperSurvivalFoes : MonoBehaviour
             SpriteRenderer shade = Child(root, "Missile Shadow");
             if (s.body != null) { s.body.sprite = rocket; s.body.color = Color.white; s.last = s.body.transform.position; }
             if (shade != null && shadow != null) shade.sprite = shadow;
+            if (s.zone != null && dangerFill != null && dangerBorder != null)
+            {
+                s.zone.sprite = dangerFill;   // the felt patch, at the square's own alpha (below)
+                foreach (Transform child in root)
+                    if (child.name == "Edge") { SpriteRenderer bar = child.GetComponent<SpriteRenderer>(); if (bar != null) bar.enabled = false; }
+                var sewn = new GameObject("Sewn Edge");
+                sewn.transform.SetParent(root, false);
+                sewn.transform.position = s.zone.transform.position;
+                sewn.transform.localScale = s.zone.transform.localScale;
+                s.seam = sewn.AddComponent<SpriteRenderer>();
+                s.seam.sprite = dangerBorder;
+                s.seam.sortingOrder = s.zone.sortingOrder + 1;
+            }
             if (s.zone != null && target != null)
             {
                 // the red felt ring on the landing square, under the square's own red (which stays the warning)
@@ -246,6 +264,13 @@ public class PaperSurvivalFoes : MonoBehaviour
             Vector2 v = now - s.last;
             if (v.sqrMagnitude > 1e-6f) s.body.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(v.y, v.x) * Mathf.Rad2Deg - RocketAngle);
             s.last = now;
+        }
+        if (s.zone != null && s.zone.sprite == dangerFill)
+            s.zone.color = new Color(1f, 1f, 1f, s.zone.color.a);   // the felt is red already; Missile's alpha stays
+        if (s.seam != null && s.zone != null)
+        {
+            s.seam.enabled = s.zone.enabled;   // gone with the square when it blows
+            s.seam.color = new Color(1f, 1f, 1f, 0.9f);
         }
         if (s.ring != null && s.zone != null)
         {

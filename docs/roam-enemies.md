@@ -161,8 +161,11 @@ look the same, so both were repainted with their own bodies. The Launcher's fire
 repainted again to match its thin top-row poses.
 
 - **Missile:** a striped paper firework rocket (`Fx/Rocket`) turning along its arc over a soft shadow. The
-  landing square stays the game's own red warning, same colour and blink, with a red felt target ring
-  (`Fx/Target`) on it that blinks with it. The blast is a layered torn-paper burst (`Fx/Blast`) over a
+  landing square is still exactly the blast square, filling in and blinking on the game's own alpha. It's
+  drawn as a red felt patch with torn edges (`Fx/DangerFill`), sewn round with a bold red running stitch on
+  a cream margin (`Fx/DangerBorder`, replacing the four ruler bars, so the edge stays clear while the fill is
+  faint), with a red felt target ring (`Fx/Target`) on it. The patch and stitch are generated, not painted
+  (`python tools/art/make_danger_patch.py`). The blast is a layered torn-paper burst (`Fx/Blast`) over a
   cut-paper smoke puff (`Fx/Smoke`), following the game's own fade.
 - **Wall-to-be:** the Builder's blinking squares become the paper stones about to go up, in its own
   colour and blink. The walls themselves are real rocks in the Builder's orange.
