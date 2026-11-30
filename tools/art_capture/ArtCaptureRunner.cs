@@ -310,6 +310,24 @@ public class ArtCaptureRunner : MonoBehaviour
                     Debug.Log("ART_CAPTURE_EYES miner " + (Vector2)eyeMiner.transform.position + " player " + stand);
                 }
                 break;
+            case "newfoes":   // survival: bring in a Launcher and a Builder near the player now, through the loader's own
+                              // AddLauncher / AddBuilder (normally after 1 and 4 minutes)
+                var foeLoader = FindFirstObjectByType<LevelLoader>();
+                var foePc = FindFirstObjectByType<PlayerCharacter>();
+                if (foeLoader != null && foePc != null)
+                {
+                    Vector2 foeAt = foePc.transform.position;
+                    MethodInfo addL = typeof(LevelLoader).GetMethod("AddLauncher", Private);
+                    MethodInfo addB = typeof(LevelLoader).GetMethod("AddBuilder", Private);
+                    object l = addL != null ? addL.Invoke(foeLoader, new object[] { foeAt + new Vector2(4.5f, 1.5f) }) : null;
+                    // the Builder where the loader itself would put one near the player (a free spot)
+                    MethodInfo near = typeof(LevelLoader).GetMethod("NearSpot", Private);
+                    object[] spotArgs = { Vector2.zero };
+                    Vector2 bAt = near != null && (bool)near.Invoke(foeLoader, spotArgs) ? (Vector2)spotArgs[0] : foeAt + new Vector2(-2.5f, 1f);
+                    object b = addB != null ? addB.Invoke(foeLoader, new object[] { bAt }) : null;
+                    Debug.Log("ART_CAPTURE_NEWFOES launcher " + l + " builder " + b);
+                }
+                break;
             case "brawler":   // roam: put the player a few steps from the nearest Red Square and wake it, to see it act
                 var squares = FindObjectsByType<RedSquare>(FindObjectsSortMode.None);
                 var pc = FindFirstObjectByType<PlayerCharacter>();

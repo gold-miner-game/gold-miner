@@ -144,3 +144,35 @@ Sprites: `python tools/art/make_burrow.py` and `python tools/art/make_grapple.py
 (sources `docs/images/roam-enemies/red_round_*.png`, `grapple_pieces.png`). Capture: `world_map:eyes`
 stands the player on the eye gold nearest a miner, so it shoots.
 
+## Survival: the Launcher and the Builder (built)
+
+Butian's Survival update added two enemies (`Launcher`, `Builder`) and the missile (`Missile`, `EnemyFx`),
+drawn as placeholder discs and squares. They are dressed by `PaperSurvivalFoes`. Each villain has its own
+**body**, not just its own outfit, so the three Survival walkers read apart by shape at a glance:
+
+| Enemy | Look | Poses |
+| --- | --- | --- |
+| Red Square (brawler) | stocky charcoal boxer | (above) |
+| Launcher | tall, lanky grey tabby with big ears, purple cap and scarf, a long purple-and-orange striped cardboard mortar | walk (tube on its shoulder), aim (while the player is in its range), fire (held 0.3 s from its own launch flash: recoil, smoke, sparks), hit (dizzy, tube dropped, when shoved) |
+| Builder | short, round, ball-shaped calico in an orange hard hat and hazard-striped tool belt, with a mallet | walk (hugging a stone), windup (mallet up while its wall-to-be blinks), slam (held 0.35 s as the rocks go up), hit (dizzy, when shoved) |
+
+A first pass drew both on the brawler's stocky body in different outfits. The user pointed out they'd
+look the same, so both were repainted with their own bodies. The Launcher's fire and hit poses were then
+repainted again to match its thin top-row poses.
+
+- **Missile:** a striped paper firework rocket (`Fx/Rocket`) turning along its arc over a soft shadow. The
+  landing square stays the game's own red warning, same colour and blink, with a red felt target ring
+  (`Fx/Target`) on it that blinks with it. The blast is a layered torn-paper burst (`Fx/Blast`) over a
+  cut-paper smoke puff (`Fx/Smoke`), following the game's own fade.
+- **Wall-to-be:** the Builder's blinking squares become the paper stones about to go up, in its own
+  colour and blink. The walls themselves are real rocks in the Builder's orange.
+
+Read-only, like the brawler: sprites are swapped on the enemies' own renderers (HookHealth's blink and
+frost read them), drawn 480 px at 256 px per unit like the brawler. The enemies repaint their tint each
+frame, so the art sets plain felt (ice-blue when frozen) after them. A couple of private fields
+(`Launcher.kickUntil`, `Builder.building`, `Builder.ghosts`) are read by reflection, so no gameplay file
+changed. Sprites: `python tools/art/make_survival_foes.py` (sources
+`docs/images/roam-enemies/launcher_sheet_lanky.png`, `launcher_fire_hit_lanky.png`,
+`builder_sheet_calico.png`, `missile_fx_sheet.png`). Capture: `level_survival:newfoes` brings one of each
+in at once.
+
