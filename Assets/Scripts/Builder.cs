@@ -134,9 +134,14 @@ public class Builder : RedEnemy
     {
         building = false;
         int built = 0;
+        // Which spots are still free is decided before any rock goes up: checked one at a time, each new
+        // rock blocked its neighbour (spacing 0.7 < the new rock's radius + the check radius), so a
+        // three-rock wall always lost its middle rock
+        var free = new List<Vector2>();
         foreach (Vector2 spot in plan)
+            if (Free(spot)) free.Add(spot);   // the player (or someone) may have stepped onto it during the wind-up
+        foreach (Vector2 spot in free)
         {
-            if (!Free(spot)) continue;   // the player (or someone) stepped onto it during the wind-up
             GameObject go = Instantiate(rockPrefab, spot, Quaternion.identity);
             go.name = "Built Wall";
             go.transform.localScale = Vector3.one * rockScale;

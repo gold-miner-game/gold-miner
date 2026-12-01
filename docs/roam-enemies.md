@@ -188,7 +188,10 @@ repainted again to match its thin top-row poses.
   so the stone that rises carries the same runes in the same place. Showing faint whole stones read as
   more stones than the wall had (the user's catch), and a painted neon rune circle didn't match the felt
   style. Each stone then grows up from its own base on exactly its planned spot, at the
-  planned stone's size, in held steps with a dust puff. A planned spot that can't rise (the Builder skips
+  planned stone's size, in held steps with a dust puff. (A gameplay fix, at the user's request: `Builder.Build` used to check each spot just before raising
+  its rock, so each new rock blocked its neighbour (spacing 0.70 < rock radius 0.31 + check radius 0.40),
+  and a three-rock wall always lost its middle rock. It now decides the free spots before raising any.
+  See `images/roam-enemies/wizard/why_two_stones.png`.) A planned spot that can't rise (the Builder skips
   a spot someone is standing on, and the whole wall fails if it's shoved mid-cast) has its runes fade out
   where they were shown, so the shining stones never outnumber the wall without a reason. Each risen
   stone then steps
