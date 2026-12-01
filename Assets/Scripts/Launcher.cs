@@ -72,6 +72,7 @@ public class Launcher : RedEnemy
     {
         Vector2 aim = p + EnemyPack.PlayerVelocity * flightTime * Random.Range(0.3f, 0.9f);
         Missile.Launch(body.position, aim, flightTime, blastSize, damage, MissileColor);
+        Sfx.Play("launcher_fire", body.position);   // sound
         kickUntil = Time.time + 0.15f;
     }
 

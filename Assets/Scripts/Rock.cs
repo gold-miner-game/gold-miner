@@ -85,7 +85,8 @@ public class Rock : MonoBehaviour
     {
         if (shattered || RhinoProof || IsFrozen) return false;
         shattered = true;
-        Sfx.Play("rock_break", transform.position, 1.15f, 0.9f);   // sound: a heavier smash
+        if (GetComponent<BuiltWall>() != null) Sfx.Play("wall_crumble", transform.position);
+        else Sfx.Play("rock_break", transform.position, 1.15f, 0.9f);   // sound: a heavier smash
         GetComponent<MapRockDamage>()?.RememberSmash();
         float total = immediate ? 0f : BreakTime(impactSpeed, speedFactor);
         if (total <= 0f)

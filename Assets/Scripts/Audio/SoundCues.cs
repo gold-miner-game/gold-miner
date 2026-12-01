@@ -73,6 +73,14 @@ public static class SoundCues
         C("enemy_down", 0.65f, 0.05f, 0.05f, 2),
         C("enemy_yowl", 0.6f, 0.08f, 0.15f, 2),
 
+        // --- the survival Launcher and Builder
+        C("launcher_fire", 0.65f, 0.04f, 0.06f, 3),
+        C("missile_whistle", 0.45f, 0f, 0.06f, 3),
+        C("missile_boom", 0.8f, 0.04f, 0.08f, 3),
+        C("builder_cast", 0.55f, 0.03f, 0.08f, 2),
+        C("wall_rise", 0.65f, 0.04f, 0.08f, 2),
+        C("wall_crumble", 0.6f, 0.05f, 0.1f, 2),
+
         // --- the round
         C("round_start", 0.55f, 0f, 1f, 1),
         C("target_reached", 0.65f, 0f, 1f, 1, Bus.Sfx, 0.5f),

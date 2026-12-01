@@ -70,6 +70,7 @@ public class Builder : RedEnemy
             buildAt = Time.time + windup;
             nextBuild = Time.time + buildEvery;
             ShowGhosts();
+            Sfx.Play("builder_cast", body.position);   // sound
             return;
         }
 
@@ -153,7 +154,13 @@ public class Builder : RedEnemy
             built++;
         }
         ClearGhosts();
-        if (built > 0) EnemyPathfinder.WallsChanged();
+        if (built > 0)
+        {
+            Vector2 center = Vector2.zero;
+            foreach (Vector2 spot in free) center += spot;
+            Sfx.Play("wall_rise", center / built);   // one sound for the whole wall
+            EnemyPathfinder.WallsChanged();
+        }
     }
 
     void CancelBuild()

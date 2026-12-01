@@ -14,7 +14,11 @@ public class BuiltWall : MonoBehaviour
         if (Time.time - born < life) return;
         enabled = false;
         Rock rock = GetComponent<Rock>();
-        if (rock == null || !rock.Smash(100f, 1f)) Destroy(gameObject);
+        if (rock == null || !rock.Smash(100f, 1f))
+        {
+            Sfx.Play("wall_crumble", transform.position);   // fallback when the rock cannot smash
+            Destroy(gameObject);
+        }
         EnemyPathfinder.WallsChanged();
     }
 }

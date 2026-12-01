@@ -97,6 +97,13 @@ level (louder in battles, softer on the world map) and stops in menus.
 
 ## Cue list
 
+The Launcher and Builder's six supplied MP3s are prepared by
+`tools/audio/prepare_enemy_sounds.py`: leading silence is trimmed from impacts, mono peaks are
+balanced, and the whistle is stretched to 1.2 seconds. Runtime WAVs avoid the extra MP3 decoder
+padding observed in Unity. The original source files are preserved. Their mix levels remain in
+`SoundCues`. `tools/audio/EnemySoundProbe.cs` runs the real survival scene in an isolated test
+project, records the game mix, and checks cue playback against missile and wall timings.
+
 | Cue | When |
 |---|---|
 | hook_fire | a hook leaves its hole (`Hook.Fire`) |
@@ -108,6 +115,12 @@ level (louder in battles, softer on the world map) and stops in menus.
 | gold_dropped | treasure knocked off a hook (`treasure_stolen`) |
 | miner_bank | a miner's hook gets treasure home |
 | ice_break | frozen claws, rocks or treasure crack |
+| launcher_fire | a Launcher fires a missile |
+| missile_whistle | missile flight warning, pitched to match its flight time |
+| missile_boom | a missile lands and explodes |
+| builder_cast | a Builder begins its wall wind-up |
+| wall_rise | a Builder successfully raises a wall (once for the whole wall) |
+| wall_crumble | a built wall expires or is smashed; replaces the ordinary rock-break sound |
 | eat_munch + coin_small / coin_large / diamond | the player eats treasure (`Treasure.Eaten`) |
 | digest_full | trying to eat while still digesting |
 | life_pickup | a heart is collected |

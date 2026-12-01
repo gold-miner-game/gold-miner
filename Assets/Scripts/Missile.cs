@@ -35,6 +35,8 @@ public class Missile : MonoBehaviour
         edges = EnemyFx.Outline(transform, to, size, 0.08f, new Color(1f, 0.2f, 0.15f, 0.8f), -39);
         shadow = EnemyFx.Shape("Missile Shadow", EnemyFx.Circle, from, Vector2.one * 0.3f, new Color(0f, 0f, 0f, 0.35f), -30, transform);
         body = EnemyFx.Shape("Missile Body", EnemyFx.Circle, from, Vector2.one * 0.35f, color, 30, transform);
+        // The prepared whistle is 1.2 seconds: match the warning to this missile's flight.
+        Sfx.Play("missile_whistle", to, 1f, 1.2f / this.flight);
     }
 
     void Update()
@@ -58,6 +60,7 @@ public class Missile : MonoBehaviour
     void Explode()
     {
         boomAt = Time.time;
+        Sfx.Play("missile_boom", to);   // sound
         bool rocks = false, hit = false;
         foreach (Collider2D col in Physics2D.OverlapBoxAll(to, Vector2.one * size, 0f))
         {
