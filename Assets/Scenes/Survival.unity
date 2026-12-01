@@ -167,6 +167,7 @@ MonoBehaviour:
   - prefab: {fileID: 9191124566675381325, guid: 8a849846dfb434d6d803a4ad5edfe73b, type: 3}
     weight: 3
   telegraphDot: {fileID: 2884735021096439, guid: 641d9e6a943d041c49d339b94e78b932, type: 3}
+  builderRock: {fileID: 2741159981115148644, guid: 4e34c722b87a84da990afa1ebfc70695, type: 3}
 --- !u!4 &95163535
 Transform:
   m_ObjectHideFlags: 0

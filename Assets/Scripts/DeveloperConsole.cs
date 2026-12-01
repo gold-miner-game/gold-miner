@@ -23,7 +23,7 @@ public class DeveloperConsole : MonoBehaviour
     float scaleBeforeCheckPause;
     float previousTimeScale;
     string command = "";
-    const string Commands = "Available commands: checkmode <True|False>, stopmotion <on|off>, money <amount>, pass, good <item_name>, unlock. Tab completes a unique name.";
+    const string Commands = "Available commands: spawn <enemy> [count], checkmode <True|False>, stopmotion <on|off>, money <amount>, pass, good <item_name>, unlock. Tab completes a unique name.";
     string feedback = Commands;
     string CheckModeStatus => "checkmode: " + (checkMode ? "TRUE" : "FALSE");
     string StopMotionStatus => StopMotion.Enabled ? "stopmotion: ON (8 poses/s)" : "stopmotion: OFF (characters smooth, gait off)";
@@ -150,6 +150,11 @@ public class DeveloperConsole : MonoBehaviour
         int separator = entered.IndexOfAny(new[] { ' ', '\t' });
         string verb = separator < 0 ? entered : entered.Substring(0, separator);
         string argument = separator < 0 ? "" : entered.Substring(separator).Trim();
+        if (string.Equals(verb, "spawn", StringComparison.OrdinalIgnoreCase))
+        {
+            feedback = EnemySpawnCommand.Execute(argument);
+            return;
+        }
         if (string.Equals(verb, "stopmotion", StringComparison.OrdinalIgnoreCase))
         {
             bool turnOn = string.Equals(argument, "on", StringComparison.OrdinalIgnoreCase);
@@ -232,6 +237,7 @@ public class DeveloperConsole : MonoBehaviour
         string entered = command.TrimStart();
         var candidates = new List<string> { "checkmode True", "checkmode False", "stopmotion on", "stopmotion off", "money ", "pass" };
         foreach (string name in StoreView.ConsoleItemNames()) candidates.Add("good " + name);
+        foreach (string name in EnemySpawnCommand.Names) candidates.Add("spawn " + name);
         candidates.Add("unlock");
         var matches = candidates.FindAll(candidate => candidate.StartsWith(entered, StringComparison.OrdinalIgnoreCase));
         if (matches.Count == 1)
@@ -266,7 +272,9 @@ public class DeveloperConsole : MonoBehaviour
         GUI.Label(new Rect(28, 45, 1224, 80), feedback, style);
         GUI.Box(new Rect(24, 136, 1232, 48), GUIContent.none);
         GUI.Label(new Rect(36, 142, 1200, 40), "> " + command + "_", style);
-        GUI.Label(new Rect(28, 205, 1200, 210),
+        GUI.Label(new Rect(28, 205, 1200, 285),
+            "spawn <enemy> [count] — create 1-20 enemies nearby (default 1).\n" +
+            "    hook, gold_hook, chaser, launcher, builder (e.g. spawn launcher 3).\n" +
             "checkmode <True|False> — enable/disable Space pause/continue (default: FALSE).\n" +
             "stopmotion <on|off> — the cast on the stop-motion clock (8 poses/s): movement, hooks, aim, rocking, puppet parts, gait, roll spin, Elsa breath (default: off); off runs them smooth. Effects, props and UI stay stop-motion.\n" +
             "money <amount> — add to the wallet (e.g. money 1000).\n" +
@@ -275,8 +283,8 @@ public class DeveloperConsole : MonoBehaviour
             "unlock — unlock available content and open the map; hidden characters stay locked (saved).", style);
         var statusStyle = new GUIStyle(style);
         statusStyle.normal.textColor = new Color(0.25f, 0.6f, 1f);
-        GUI.Label(new Rect(28, 430, 300, 40), CheckModeStatus, statusStyle);
-        GUI.Label(new Rect(340, 430, 880, 40), StopMotionStatus, statusStyle);
+        GUI.Label(new Rect(28, 515, 300, 40), CheckModeStatus, statusStyle);
+        GUI.Label(new Rect(340, 515, 880, 40), StopMotionStatus, statusStyle);
     }
 
     void OnDestroy()

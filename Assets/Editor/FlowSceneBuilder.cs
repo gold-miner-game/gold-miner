@@ -131,6 +131,7 @@ public static class FlowSceneBuilder
             weight = i.weight,
         }).ToArray();
         loader.telegraphDot = AssetDatabase.LoadAssetAtPath<GameObject>(dir + "TelegraphDot.prefab");
+        loader.builderRock = AssetDatabase.LoadAssetAtPath<GameObject>(dir + "Object/Rock.prefab");
     }
 
     // The map is edited by hand in the Scene view, so an existing Map scene is kept: it only gets the
