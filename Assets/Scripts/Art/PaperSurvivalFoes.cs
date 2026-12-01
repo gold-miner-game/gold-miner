@@ -8,9 +8,18 @@ using UnityEngine.SceneManagement;
 //   - Launcher: a tall, lanky grey tabby gunner in a purple cap with a long striped cardboard mortar
 //     (Enemies/Launcher_Walk, Aim, Fire, Hit). Aims while it can see the player in range, kicks back with
 //     smoke and sparks the moment a missile leaves (Launcher's own launch flash), dizzy when shoved.
-//   - Builder: a short, round, ball-shaped calico in an orange hard hat with a mallet
-//     (Enemies/Builder_Walk, Windup, Slam, Hit). Mallet up while its wall-to-be blinks, slams as the rocks
-//     go up, dizzy when shoved. (The charcoal brawler is the stocky one.)
+//   - Builder: an earth-magic wizard, a short, round, ball-shaped calico in a pointed purple hat and mossy
+//     cape with an amber-orb staff (Enemies/Builder_Walk, Windup = casting in a ring of runes, Slam = the
+//     staff planted, the ground cracking, Hit). It casts while its wall-to-be blinks (faint magic stones),
+//     plants the staff for the last part of the wind-up, and the wall rises out of the ground. Dizzy when
+//     shoved. (The charcoal brawler is the stocky one; the lanky tabby is the Launcher.)
+//   - Its wall: conjured rune stones (Objects/MagicStone0..3), not the map's rock, so they read as magic and
+//     temporary: each pushes up out of the ground with a dust puff, then steps from whole (runes blazing) to
+//     cracked, broken and crumbling as its life (BuiltWall.life) runs out, and crumbles away in dust.
+//     PaperRocks leaves these rocks to this layer.
+//   - Walking: a stop-motion gait on the shared beat, pivoting at the feet (the Launcher rocks and lifts,
+//     the Builder waddles wide), with a puff of dust at each footfall, so they step instead of slide. The
+//     painted cat is a child drawing ("Felt"): the enemy's own body never turns or tilts.
 //   - Missile: a striped paper firework rocket (Fx/Rocket) that turns along its arc over a soft shadow.
 //     The landing square is sewn round at full size from the first moment with a bold running stitch
 //     (Fx/DangerBorder, in place of the four ruler bars), so where it lands always shows; inside it a red
@@ -43,14 +52,30 @@ public class PaperSurvivalFoes : MonoBehaviour
     class Foe
     {
         public RedEnemy enemy;
-        public SpriteRenderer look;
+        public SpriteRenderer look;   // the enemy's own renderer: kept for HookHealth's blink and frost, drawn clear
+        public SpriteRenderer felt;   // the painted cat, a child, so it can step and sway without moving the body
         public bool launcher;
         public Vector3 last;
         public int lastFrame = -1, step;
-        public bool wasBuilding;
-        public float slamUntil, fireUntil;
+        public bool moving, wasBuilding;
+        public float slamUntil, fireUntil, buildStart;
         public Sprite shown;
     }
+
+    // One stone of a Builder's wall, drawn as a conjured rune stone over the real (hidden) rock
+    class WallStone
+    {
+        public BuiltWall wall;
+        public SpriteRenderer rock, stone, shade;
+        public Vector3 at;
+        public float born, size;
+        public int stage = -1;
+    }
+    readonly List<WallStone> wallStones = new List<WallStone>();
+    Sprite[] magic;   // Objects/MagicStone0..3: whole, cracked, broken, crumbling
+
+    class Puff { public SpriteRenderer sr; public float born, size = 0.25f; }
+    readonly List<Puff> puffs = new List<Puff>();
 
     class Shot
     {
@@ -73,7 +98,7 @@ public class PaperSurvivalFoes : MonoBehaviour
         var go = new GameObject("Paper Survival Foes");
         DontDestroyOnLoad(go);
         instance = go.AddComponent<PaperSurvivalFoes>();
-        SceneManager.sceneLoaded += (s, m) => { if (instance != null) { instance.nextScan = 0f; instance.foes.Clear(); instance.shots.Clear(); instance.stonedGhosts.Clear(); } };
+        SceneManager.sceneLoaded += (s, m) => { if (instance != null) { instance.nextScan = 0f; instance.foes.Clear(); instance.shots.Clear(); instance.stonedGhosts.Clear(); instance.puffs.Clear(); instance.wallStones.Clear(); } };
     }
 
     void Start()
@@ -97,7 +122,18 @@ public class PaperSurvivalFoes : MonoBehaviour
             if (s != null) list.Add(s);
         }
         stones = list.ToArray();
+        var stages = new List<Sprite>();
+        for (int i = 0; i < 4; i++)
+        {
+            Sprite m = Unit(ArtLibrary.Get("Objects/MagicStone" + i), 1.15f);
+            if (m == null) { stages.Clear(); break; }
+            stages.Add(m);
+        }
+        magic = stages.Count == 4 ? stages.ToArray() : null;
     }
+
+    // PaperRocks asks: is this rock a Builder's conjured stone (drawn here instead)?
+    public static bool DrawsWall(Rock rock) => instance != null && instance.magic != null && rock.GetComponent<BuiltWall>() != null;
 
     // The art as a sprite `across` units wide (before the object's own scale), centred
     static Sprite Unit(Sprite art, float across)
@@ -122,9 +158,12 @@ public class PaperSurvivalFoes : MonoBehaviour
         for (int i = foes.Count - 1; i >= 0; i--)
         {
             Foe f = foes[i];
-            if (f.enemy == null || f.look == null) { foes.RemoveAt(i); continue; }
-            if (f.launcher) PoseLauncher(f); else { PoseBuilder(f); Stones((Builder)f.enemy); }
+            if (f.enemy == null || f.look == null) { Drop(f); foes.RemoveAt(i); continue; }
+            Mirror(f);
+            if (f.launcher) PoseLauncher(f); else { Stones((Builder)f.enemy); PoseBuilder(f); }
         }
+        if (magic != null) Walls();
+        Dust();
         for (int i = shots.Count - 1; i >= 0; i--)
         {
             Shot s = shots[i];
@@ -138,8 +177,25 @@ public class PaperSurvivalFoes : MonoBehaviour
         if (foes.Exists(f => f.enemy == enemy)) return;
         SpriteRenderer look = enemy.GetComponent<SpriteRenderer>();
         if (look == null) return;
-        foes.Add(new Foe { enemy = enemy, look = look, launcher = launcher, last = enemy.transform.position });
-        Show(foes[foes.Count - 1], launcher ? lWalk : bWalk);
+        var go = new GameObject("Felt");
+        go.transform.SetParent(enemy.transform, false);
+        var felt = go.AddComponent<SpriteRenderer>();
+        var f = new Foe { enemy = enemy, look = look, felt = felt, launcher = launcher, last = enemy.transform.position };
+        foes.Add(f);
+        Show(f, launcher ? lWalk : bWalk);
+    }
+
+    static void Drop(Foe f) { }
+
+    // The enemy's own renderer keeps the current picture (frost reads its shape) but is drawn clear; the felt
+    // child shows it, and blinks with it (HookHealth turns the own renderer off and on for a hit)
+    static void Mirror(Foe f)
+    {
+        f.look.color = new Color(1f, 1f, 1f, 0f);   // after the enemy's own purple / orange / flash tint
+        f.felt.enabled = f.look.enabled && !f.look.forceRenderingOff;
+        f.felt.color = f.enemy.IsFrozen ? Ice : Color.white;
+        f.felt.sortingLayerID = f.look.sortingLayerID;
+        f.felt.sortingOrder = f.look.sortingOrder;
     }
 
     // --- The enemies ---------------------------------------------------------------------------------
@@ -147,9 +203,7 @@ public class PaperSurvivalFoes : MonoBehaviour
     void PoseLauncher(Foe f)
     {
         var l = (Launcher)f.enemy;
-        bool frozen = l.IsFrozen;
-        f.look.color = frozen ? Ice : Color.white;   // after Launcher's own purple / launch-flash tint
-        if (frozen) return;
+        if (l.IsFrozen) return;   // held in its pose, ice-blue (Mirror)
         float kick = KickUntil != null ? (float)KickUntil.GetValue(l) : 0f;
         if (Time.time < kick) f.fireUntil = Time.time + 0.3f;   // the launch: held a beat, like the brawler's punch
         Sprite pose;
@@ -166,46 +220,173 @@ public class PaperSurvivalFoes : MonoBehaviour
         return l.target != null && Vector2.Distance(l.transform.position, l.target.position) <= l.range;
     }
 
+    // The Builder's wall, told as earth magic: it casts (staff raised in a ring of runes) while the wall-to-be
+    // blinks, plants the staff for the last third of its wind-up, and holds it a moment as the wall rises
     void PoseBuilder(Foe f)
     {
         var b = (Builder)f.enemy;
-        bool frozen = b.IsFrozen;
-        f.look.color = frozen ? Ice : Color.white;   // after Builder's own orange / wind-up blink tint
-        if (frozen) return;
+        if (b.IsFrozen) return;
         bool building = Building != null && (bool)Building.GetValue(b);
-        if (f.wasBuilding && !building && !b.BeingPushed) f.slamUntil = Time.time + 0.35f;   // the rocks went up
+        if (building && !f.wasBuilding) f.buildStart = Time.time;
+        if (!building && f.wasBuilding && !b.BeingPushed) f.slamUntil = Time.time + 0.35f;   // the wall rose
         f.wasBuilding = building;
+        bool planted = building && Time.time - f.buildStart >= b.windup * 0.65f;
         Sprite pose;
         if (b.BeingPushed) pose = bHit;
-        else if (Time.time < f.slamUntil) pose = bSlam;
+        else if (planted || Time.time < f.slamUntil) pose = bSlam;
         else if (building) pose = bWindup;
         else pose = bWalk;
         Step(f, pose);
     }
 
-    // A hit, launch or slam shows at once; walking waddles (a small tilt) on the shared stop-motion beat
-    void Step(Foe f, Sprite pose)
+    // The conjured wall: each built rock is drawn as a rune stone that rises out of the ground, then cracks,
+    // breaks and crumbles over its life; the real rock stays (hidden, still found by frost and physics)
+    void Walls()
     {
-        bool urgent = pose != f.shown && pose != (f.launcher ? lWalk : bWalk);
-        int frame = StopMotion.Frame;
-        if (!urgent && frame == f.lastFrame) return;
-        f.lastFrame = frame;
-        Vector3 now = f.enemy.transform.position;
-        bool moving = (now - f.last).sqrMagnitude > 0.0004f;
-        f.last = now;
-        if (moving) f.step++;
-        Show(f, pose);
-        float tilt = moving && (pose == lWalk || pose == bWalk) ? ((f.step & 1) == 0 ? 4f : -4f) : 0f;
-        f.look.transform.localRotation = Quaternion.Euler(0f, 0f, tilt);
-        Transform t = f.enemy.target;   // face the player (the art faces right)
-        if (t != null && Mathf.Abs(t.position.x - now.x) > 0.15f) f.look.flipX = t.position.x < now.x;
+        foreach (BuiltWall w in FindObjectsByType<BuiltWall>(FindObjectsSortMode.None))
+        {
+            if (wallStones.Exists(x => x.wall == w)) continue;
+            SpriteRenderer rock = w.GetComponent<SpriteRenderer>();
+            if (rock == null) continue;
+            var go = new GameObject("Magic Stone");
+            var stone = go.AddComponent<SpriteRenderer>();
+            SpriteRenderer shade = null;
+            if (shadow != null)
+            {
+                var sh = new GameObject("Magic Stone Shadow");
+                shade = sh.AddComponent<SpriteRenderer>();
+                shade.sprite = shadow;
+                shade.color = new Color(0f, 0f, 0f, 0.4f);
+            }
+            float size = Mathf.Max(0.3f, Mathf.Abs(w.transform.lossyScale.x)) * 1.1f;
+            wallStones.Add(new WallStone { wall = w, rock = rock, stone = stone, shade = shade, at = w.transform.position,
+                                           born = Time.time, size = size });
+            MagicPuff(w.transform.position + Vector3.down * size * 0.3f, size * 0.9f, rock.sortingOrder - 1);   // pushing up through the floor
+        }
+        for (int i = wallStones.Count - 1; i >= 0; i--)
+        {
+            WallStone w = wallStones[i];
+            bool gone = w.wall == null || !w.wall.gameObject.activeInHierarchy || !w.wall.enabled;
+            if (gone)
+            {
+                MagicPuff(w.at, w.size * 1.2f, 5);   // crumbled away
+                if (w.stone != null) Destroy(w.stone.gameObject);
+                if (w.shade != null) Destroy(w.shade.gameObject);
+                wallStones.RemoveAt(i);
+                continue;
+            }
+            Color c = w.rock.color;   // the real rock: drawn clear (the Builder tints it orange)
+            if (c.a > 0f) { c.a = 0f; w.rock.color = c; }
+            float age = Time.time - w.born;
+            float k = Mathf.Clamp01(age / Mathf.Max(0.1f, w.wall.life));
+            int stage = k < 0.55f ? 0 : k < 0.75f ? 1 : k < 0.9f ? 2 : 3;
+            if (stage != w.stage) { w.stage = stage; w.stone.sprite = magic[stage]; }
+            // rising: up out of the ground in held steps, a little overshoot, then settled
+            float rise = age < 0.08f ? 0.35f : age < 0.16f ? 0.8f : age < 0.24f ? 1.12f : 1f;
+            w.stone.transform.position = w.at + Vector3.down * (1f - Mathf.Min(1f, rise)) * w.size * 0.35f;
+            w.stone.transform.localScale = new Vector3(w.size, w.size * rise, 1f);
+            w.stone.color = FrostField2D.IsFrozen(w.rock) ? Ice : Color.white;
+            w.stone.sortingLayerID = w.rock.sortingLayerID;
+            w.stone.sortingOrder = w.rock.sortingOrder;
+            if (w.shade != null)
+            {
+                w.shade.transform.position = w.at + new Vector3(0.05f, -0.06f, 0f) * w.size;
+                w.shade.transform.localScale = new Vector3(w.size, w.size * 0.6f, 1f);
+                w.shade.sortingLayerID = w.rock.sortingLayerID;
+                w.shade.sortingOrder = w.rock.sortingOrder - 1;
+            }
+        }
     }
 
-    static void Show(Foe f, Sprite s)
+    void MagicPuff(Vector3 at, float size, int order)
+    {
+        if (smoke == null) return;
+        var go = new GameObject("Magic Dust");
+        go.transform.position = at;
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = smoke;
+        sr.sortingOrder = order;
+        puffs.Add(new Puff { sr = sr, born = Time.time, size = size });
+    }
+
+    // A hit, launch, throw or slam shows at once. Walking is a stop-motion gait on the shared beat, pivoting
+    // at the feet: the lanky Launcher rocks and lifts with a little squash as each foot lands; the round
+    // Builder waddles wide and bounces. A puff of dust where each foot comes down.
+    void Step(Foe f, Sprite pose)
+    {
+        bool walking = pose == lWalk || pose == bWalk || pose == lAim;   // it circles the player while aiming: a crouched walk
+        bool urgent = pose != f.shown && !walking;
+        int frame = StopMotion.Frame;
+        if (!urgent && frame == f.lastFrame) return;
+        bool newBeat = frame != f.lastFrame;
+        f.lastFrame = frame;
+        Vector3 now = f.enemy.transform.position;
+        if (newBeat)
+        {
+            f.moving = (now - f.last).sqrMagnitude > 0.0004f;
+            f.last = now;
+            if (f.moving && walking) f.step++;
+        }
+        Show(f, pose);
+        Transform target = f.enemy.target;   // face the player (the art faces right)
+        if (target != null && Mathf.Abs(target.position.x - now.x) > 0.15f) f.felt.flipX = target.position.x < now.x;
+
+        float tilt = 0f, lift = 0f;
+        Vector2 squash = Vector2.one;
+        if (f.moving && walking)
+        {
+            bool up = (f.step & 1) == 0;   // the passing pose (up, leaning into the step), then the contact pose
+            float side = up ? 1f : -1f;
+            if (f.launcher) { tilt = 6f * side; lift = up ? 0.07f : 0f; squash = up ? new Vector2(0.97f, 1.04f) : new Vector2(1.04f, 0.96f); }
+            else { tilt = 10f * side; lift = up ? 0.06f : 0f; squash = up ? new Vector2(0.95f, 1.05f) : new Vector2(1.08f, 0.93f); }
+            if (!up && newBeat) Footfall(f);
+        }
+        // pivot at the feet: the drawing's bottom, a little up from the canvas edge
+        float h = f.felt.sprite != null ? f.felt.sprite.bounds.size.y : 1f;
+        var feet = new Vector3(0f, -0.4f * h, 0f);
+        Quaternion rot = Quaternion.Euler(0f, 0f, f.felt.flipX ? -tilt : tilt);
+        var scale = new Vector3(squash.x, squash.y, 1f);
+        f.felt.transform.localRotation = rot;
+        f.felt.transform.localScale = scale;
+        f.felt.transform.localPosition = feet + rot * Vector3.Scale(-feet, scale) + Vector3.up * lift;
+    }
+
+    void Footfall(Foe f)
+    {
+        if (smoke == null) return;
+        float h = f.felt.sprite != null ? f.felt.sprite.bounds.size.y * f.enemy.transform.lossyScale.y : 1f;
+        float back = f.felt.flipX ? 1f : -1f;   // behind the cat, the way it came from
+        var go = new GameObject("Footstep Dust");
+        go.transform.position = f.enemy.transform.position + new Vector3(0.15f * back, -0.38f * h, 0f);
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = smoke;
+        sr.sortingOrder = f.felt.sortingOrder - 1;
+        puffs.Add(new Puff { sr = sr, born = Time.time });
+    }
+
+    void Dust()
+    {
+        for (int i = puffs.Count - 1; i >= 0; i--)
+        {
+            Puff p = puffs[i];
+            float k = (Time.time - p.born) / 0.4f;
+            if (p.sr == null || k >= 1f)
+            {
+                if (p.sr != null) Destroy(p.sr.gameObject);
+                puffs.RemoveAt(i);
+                continue;
+            }
+            p.sr.transform.localScale = Vector3.one * Mathf.Lerp(p.size * 0.7f, p.size * 1.3f, k);
+            p.sr.color = new Color(1f, 1f, 1f, 0.7f * (1f - k));
+        }
+    }
+
+    void Show(Foe f, Sprite s)
     {
         if (s == null || f.shown == s) return;
         f.shown = s;
-        f.look.sprite = s;
+        f.felt.sprite = s;
+        f.look.sprite = s;   // the own renderer keeps the same shape (frost), drawn clear
     }
 
     // The Builder's wall-to-be: its blinking squares drawn as the paper stones about to go up (their
@@ -218,9 +399,15 @@ public class PaperSurvivalFoes : MonoBehaviour
         {
             if (g == null || stonedGhosts.Contains(g)) continue;
             stonedGhosts.Add(g);
-            int pick = Mathf.Abs(Mathf.RoundToInt(g.transform.position.x * 7f + g.transform.position.y * 13f)) % stones.Length;
-            g.sprite = stones[pick];
+            if (magic != null) g.sprite = magic[0];   // the stone it is about to raise
+            else
+            {
+                int pick = Mathf.Abs(Mathf.RoundToInt(g.transform.position.x * 7f + g.transform.position.y * 13f)) % stones.Length;
+                g.sprite = stones[pick];
+            }
         }
+        foreach (SpriteRenderer g in ghosts)   // the Builder's own blink, in plain light, not orange
+            if (g != null && magic != null) g.color = new Color(1f, 1f, 1f, g.color.a);
         stonedGhosts.RemoveWhere(g => g == null);
     }
 

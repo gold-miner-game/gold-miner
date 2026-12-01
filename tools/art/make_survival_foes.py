@@ -5,7 +5,18 @@ Sources (docs/images/roam-enemies/, Meshy image-to-image in the brawler's felt s
     launcher_fire_hit_lanky.png  fire, hit (left, right) -> Art/Enemies/Launcher_{Fire,Hit}
         (the sheet's own bottom row drew the cat chubbier; repainted from the top row, then every pose is
         scaled to the same figure height, as the two paintings were drawn at different sizes)
-    builder_sheet_calico.png  walk, windup, slam, hit    -> Art/Enemies/Builder_{Walk,Windup,Slam,Hit}
+    wizard/wizard_sheet_fixed.png  walk, cast, plant, hit -> Art/Enemies/Builder_{Walk,Windup,Slam,Hit}
+        (wizard_sheet.png as painted, with the cast pose's staff turned into a flaming torch: she is an earth
+        wizard, not a fire one, so the fixed copy clears the flame and sets the walk pose's felt orb in the staff)
+        (the Builder as an earth-magic wizard, the user's idea: the same round calico body in a pointed hat and
+        mossy cape with an amber-orb staff. Designed with Midjourney v7 on TapNow (wizard/mj_1..4, mj_3
+        chosen), the pose sheet drawn from it with Nano Banana 2. TapNow paints on an opaque white page with
+        grid lines, so those are keyed out here: flood-filled from the edges and the grid, so the cream
+        cut-paper outline, which is darker than the page, stays.)
+    wizard/magic_stone.png    whole, cracked, broken, crumbling -> Art/Objects/MagicStone{0,1,2,3}
+        (the wall's own stone, so it reads as conjured and temporary, stepping toward rubble as it nears
+        its end; same keying)
+    builder_sheet_calico.png  the calico hard-hat Builder, replaced by the wizard
     (Each enemy has its own body so they read apart from each other and from the stocky charcoal
     brawler: the Launcher a tall, lanky grey tabby; the Builder a short, round, ball-shaped calico.
     launcher_sheet.png / builder_sheet.png are the first, rejected pass: the same stocky body twice.)
@@ -31,6 +42,31 @@ def load(name):
     im = Image.open(SRC / name).convert("RGBA")
     im.putalpha(im.split()[3].point(lambda v: 0 if v < 32 else v))
     return im
+
+
+def key_page(name, grid=True):
+    """An opaque painting on a white page (TapNow) as a cut-out: the page, and the black grid lines between
+    quadrants, are flood-filled away from the edges; anything enclosed by a figure (eye whites, the cream
+    outline, darker than the page) stays."""
+    rgb = np.array(Image.open(SRC / name).convert("RGB")).astype(np.int16)
+    h, w = rgb.shape[:2]
+    page = (rgb.min(axis=2) > 226) & (rgb.max(axis=2) - rgb.min(axis=2) < 22)
+    if grid:   # the dividing lines: dark, thin, at the middle row and column
+        for c in (w // 2,):
+            page[:, c - 7:c + 8] = True
+        for r in (h // 2,):
+            page[r - 7:r + 8, :] = True
+        page[:, :6] = page[:, -6:] = True
+        page[:6, :] = page[-6:, :] = True
+    count, labels = cv2.connectedComponents(page.astype(np.uint8), connectivity=4)
+    edge = set(np.unique(np.concatenate([labels[0], labels[-1], labels[:, 0], labels[:, -1],
+                                         labels[h // 2], labels[:, w // 2]])))
+    edge.discard(0)
+    bg = np.isin(labels, list(edge))
+    alpha = np.where(bg, 0, 255).astype(np.uint8)
+    alpha = cv2.GaussianBlur(alpha, (3, 3), 0)   # a soft cut, not a stair-step
+    alpha[alpha < 40] = 0
+    return Image.fromarray(np.dstack([rgb.astype(np.uint8), alpha]), "RGBA")
 
 
 def quads(im):
@@ -73,8 +109,8 @@ def launcher_owner(cx, cy):
     return by_quadrant(cx, cy)
 
 
-def enemy(sheet, names, size=480, owner=by_quadrant, pieces=None):
-    pieces = pieces if pieces is not None else pieces_by_part(load(sheet), owner)
+def enemy(sheet, names, size=480, owner=by_quadrant, pieces=None, image=None):
+    pieces = pieces if pieces is not None else pieces_by_part(image if image is not None else load(sheet), owner)
     side = max(max(p.width, p.height) for p in pieces) + 12
     for p, name in zip(pieces, names):
         box = Image.new("RGBA", (side, side))
@@ -113,7 +149,14 @@ def fx(sheet, names, size=256):
 
 def main():
     launcher(["Launcher_Walk", "Launcher_Aim", "Launcher_Fire", "Launcher_Hit"])
-    enemy("builder_sheet_calico.png", ["Builder_Walk", "Builder_Windup", "Builder_Slam", "Builder_Hit"])
+    enemy(None, ["Builder_Walk", "Builder_Windup", "Builder_Slam", "Builder_Hit"], image=key_page("wizard/wizard_sheet_fixed.png"))
+    if (SRC / "wizard/magic_stone.png").exists():
+        stones = pieces_by_part(key_page("wizard/magic_stone.png"), by_quadrant)
+        side = max(max(p.width, p.height) for p in stones) + 8
+        for i, p in enumerate(stones):   # one scale for all four stages, so the stone never resizes as it breaks
+            box = Image.new("RGBA", (side, side))
+            box.alpha_composite(p, ((side - p.width) // 2, (side - p.height) // 2))
+            box.resize((256, 256), Image.LANCZOS).save(ART / "Objects" / f"MagicStone{i}.png")
     fx("missile_fx_sheet.png", ["Rocket", "Blast", "Smoke", "Target"])
     print("done")
 

@@ -154,7 +154,15 @@ drawn as placeholder discs and squares. They are dressed by `PaperSurvivalFoes`.
 | --- | --- | --- |
 | Red Square (brawler) | stocky charcoal boxer | (above) |
 | Launcher | tall, lanky grey tabby with big ears, purple cap and scarf, a long purple-and-orange striped cardboard mortar | walk (tube on its shoulder), aim (while the player is in its range), fire (held 0.3 s from its own launch flash: recoil, smoke, sparks), hit (dizzy, tube dropped, when shoved) |
-| Builder | short, round, ball-shaped calico in an orange hard hat and hazard-striped tool belt, with a mallet | walk (hugging a stone), windup (mallet up while its wall-to-be blinks), slam (held 0.35 s as the rocks go up), hit (dizzy, when shoved) |
+| Builder | an **earth-magic wizard**: the same short, round, ball-shaped calico, in a pointed purple hat and mossy cape, with a staff holding a glowing amber felt orb | walk, cast (staff raised in a ring of floating earth runes while its wall-to-be shows), plant (staff struck into the ground, the floor cracking, for the last third of the wind-up and as the wall rises), hit (dizzy, staff dropped) |
+
+The Builder was first a calico in a hard hat carrying a stone. The user found the stone it holds odd,
+since its wall goes up far away (a few units ahead of the player), and suggested an earth wizard: magic
+raises the wall where it stands. The wizard was designed with Midjourney v7 on TapNow (`wizard/mj_1..4`,
+`mj_3` chosen) and posed with Nano Banana 2 (`wizard/wizard_sheet.png`). The painter turned the casting
+staff into a flaming torch, which reads as a fire wizard, so `wizard_sheet_fixed.png` clears the flame and
+sets the walk pose's felt orb in the staff. The four stone stages are `wizard/magic_stone.png`. TapNow
+paints on an opaque white page, so `make_survival_foes.py` keys the page and grid out.
 
 A first pass drew both on the brawler's stocky body in different outfits. The user pointed out they'd
 look the same, so both were repainted with their own bodies. The Launcher's fire and hit poses were then
@@ -170,8 +178,16 @@ repainted again to match its thin top-row poses.
   carpet that grows tells the time left better than a square that only gets redder.) The patch and stitch are generated, not painted
   (`python tools/art/make_danger_patch.py`). The blast is a layered torn-paper burst (`Fx/Blast`) over a
   cut-paper smoke puff (`Fx/Smoke`), following the game's own fade.
-- **Wall-to-be:** the Builder's blinking squares become the paper stones about to go up, in its own
-  colour and blink. The walls themselves are real rocks in the Builder's orange.
+- **Its wall is conjured:** rune-carved magic stones (`Objects/MagicStone0..3`), not the map's rock, so they
+  read as magic and temporary. While it casts, the wall-to-be shows as faint blinking magic stones (the
+  Builder's own blink). Each stone then pushes up out of the floor in held steps with a dust puff, and steps
+  from whole (runes blazing) to cracked, broken and crumbling as its life runs out (`BuiltWall.life`, 10 s),
+  then crumbles away in dust. The real rock stays underneath, hidden, for physics, pathing and frost;
+  `PaperRocks` leaves these rocks to this layer (`PaperSurvivalFoes.DrawsWall`).
+- **Walking:** both step on the shared stop-motion beat, pivoting at the feet. The Launcher rocks and lifts
+  with a little squash, including its crouched walk while it aims and circles; the Builder waddles wide.
+  There's a puff of dust at each footfall. The painted cat is a child drawing, so the enemy's own body and
+  collider never tilt.
 
 Read-only, like the brawler: sprites are swapped on the enemies' own renderers (HookHealth's blink and
 frost read them), drawn 480 px at 256 px per unit like the brawler. The enemies repaint their tint each
@@ -179,6 +195,7 @@ frame, so the art sets plain felt (ice-blue when frozen) after them. A couple of
 (`Launcher.kickUntil`, `Builder.building`, `Builder.ghosts`) are read by reflection, so no gameplay file
 changed. Sprites: `python tools/art/make_survival_foes.py` (sources
 `docs/images/roam-enemies/launcher_sheet_lanky.png`, `launcher_fire_hit_lanky.png`,
-`builder_sheet_calico.png`, `missile_fx_sheet.png`). Capture: `level_survival:newfoes` brings one of each
-in at once.
+`wizard/wizard_sheet_fixed.png`, `wizard/magic_stone.png`, `missile_fx_sheet.png`). Capture:
+`level_survival:newfoes` brings one of each in at once; `level_survival:builder` brings only the wizard and
+starts a wall beside the player, to watch a whole rise-and-crumble cycle.
 

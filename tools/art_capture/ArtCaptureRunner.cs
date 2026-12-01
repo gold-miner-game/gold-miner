@@ -310,6 +310,7 @@ public class ArtCaptureRunner : MonoBehaviour
                     Debug.Log("ART_CAPTURE_EYES miner " + (Vector2)eyeMiner.transform.position + " player " + stand);
                 }
                 break;
+            case "builder":   // survival: only a Builder (the earth wizard) near the player, no missiles, to watch walls rise and crumble
             case "newfoes":   // survival: bring in a Launcher and a Builder near the player now, through the loader's own
                               // AddLauncher / AddBuilder (normally after 1 and 4 minutes)
                 var foeLoader = FindFirstObjectByType<LevelLoader>();
@@ -319,12 +320,29 @@ public class ArtCaptureRunner : MonoBehaviour
                     Vector2 foeAt = foePc.transform.position;
                     MethodInfo addL = typeof(LevelLoader).GetMethod("AddLauncher", Private);
                     MethodInfo addB = typeof(LevelLoader).GetMethod("AddBuilder", Private);
-                    object l = addL != null ? addL.Invoke(foeLoader, new object[] { foeAt + new Vector2(4.5f, 1.5f) }) : null;
+                    object l = addL != null && action == "newfoes" ? addL.Invoke(foeLoader, new object[] { foeAt + new Vector2(4.5f, 1.5f) }) : null;
                     // the Builder where the loader itself would put one near the player (a free spot)
                     MethodInfo near = typeof(LevelLoader).GetMethod("NearSpot", Private);
                     object[] spotArgs = { Vector2.zero };
                     Vector2 bAt = near != null && (bool)near.Invoke(foeLoader, spotArgs) ? (Vector2)spotArgs[0] : foeAt + new Vector2(-2.5f, 1f);
+                    if (action == "builder") bAt = foeAt + new Vector2(3.5f, 1.5f);   // close: it builds only within 6 units of an unseen player
                     object b = addB != null ? addB.Invoke(foeLoader, new object[] { bAt }) : null;
+                    if (action == "builder")   // and start a wall at once on the open floor beside the player: the
+                    {                          // still test player gives the pack no run to aim across, so the plan is
+                                               // set here and the Builder's own code casts, checks each spot and builds
+                        Type bt = typeof(Builder);
+                        foreach (Builder bb in FindObjectsByType<Builder>(FindObjectsSortMode.None))
+                        {
+                            var plan = bt.GetField("plan", Private)?.GetValue(bb) as System.Collections.Generic.List<Vector2>;
+                            if (plan == null) continue;
+                            plan.Clear();
+                            for (int k = -1; k <= 1; k++) plan.Add(foeAt + new Vector2(1.6f, k * bb.spacing));
+                            bt.GetField("building", Private)?.SetValue(bb, true);
+                            bt.GetField("buildAt", Private)?.SetValue(bb, Time.time + bb.windup);
+                            bt.GetField("nextBuild", Private)?.SetValue(bb, Time.time + bb.buildEvery);
+                            bt.GetMethod("ShowGhosts", Private)?.Invoke(bb, null);
+                        }
+                    }
                     Debug.Log("ART_CAPTURE_NEWFOES launcher " + l + " builder " + b);
                 }
                 break;

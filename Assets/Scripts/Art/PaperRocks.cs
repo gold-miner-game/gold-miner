@@ -160,6 +160,7 @@ public class PaperRocks : MonoBehaviour
                 continue;
             }
             if (look == null || look.sprite == null || look.sprite.name.Replace(" ", "") != Placeholder) continue;
+            if (PaperSurvivalFoes.DrawsWall(rock)) continue;   // a Builder's conjured stone: drawn by PaperSurvivalFoes
             Vector2 p = rock.transform.position;
             // Preserve the old individual hash, pool, flip and fitted ScaledBoil exactly, on art only.
             int rawHash = Mathf.RoundToInt(p.x * 7.13f) * 73856093 ^ Mathf.RoundToInt(p.y * 5.71f) * 19349663;
