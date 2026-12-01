@@ -60,3 +60,8 @@ Rejected takes: F1-S2 v1 (hook never slams), F1-S3 v1 (no crane, carts melted, p
 - Line (harry): "Tired already, piggy? Nobody escapes my mountain... Go on. Try again." Score: the game's own `evil_meowmeow.ogg`.
 - In game: `level_survival` → Tutorial/SurvivalDeathFilm (round_lost, once per save), then the usual lost result (R retries). File: `Assets/StreamingAssets/Films/survival_death.mp4`.
 - Tapies left after Film 3: ~32.
+
+## Revisions (user notes, 2026-12-01)
+- The world map kept running under Film 1 (freeze was 0.1x, so ~3 s of play in a 32 s film: hooks could land). FilmScreen now holds Time.timeScale at 0 under the cover and the film, and TutorialStep.HeldScale gives 0 while a film plays.
+- Edit bug: trimming the same input twice in one ffmpeg 3.4 graph kept the second piece's start offset, pushing every shot after Film 1's S2 jump cut 2.75 s late (voices off their shots, end clipped). edit.py now cuts each segment to its own file first (-ss/-t on the input side).
+- Lines only while the speaker is on screen: F1 Meowmeow from S4+0.1 (S4 now 1.45x), pig S4+9.2, Rolling S5+0.45; F2 pig shortened to "Sorry, it's all I've got... still warm." inside S3 (1.12x).

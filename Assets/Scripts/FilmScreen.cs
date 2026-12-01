@@ -57,11 +57,27 @@ public class FilmScreen : MonoBehaviour
         screen.BuildScreen();
         screen.covering = true;
         screen.started = Time.unscaledTime;
+        screen.HoldTime();
         current = screen;
+    }
+
+    // The game stands still under the black and the film: not slowed, stopped (a slowed map still
+    // lets its miners shoot during a 30-second film). Held every frame, since other code sets the
+    // time scale too (a step's freeze, the level start); given back in End().
+    void HoldTime()
+    {
+        if (savedScale < 0f) savedScale = Time.timeScale > 0f ? Time.timeScale : 1f;
+        Time.timeScale = 0f;
+    }
+
+    void LateUpdate()
+    {
+        if (!finished) Time.timeScale = 0f;
     }
 
     const float CoverTimeout = 8f;   // a cover with no film after this long lifts (never a stuck black screen)
     bool covering;
+    float savedScale = -1f;   // the game's time scale before the cover/film; given back at the end
     bool showing;   // the first frame is on screen: the picture fades up from black
 
     // A film's URL under StreamingAssets (works in the editor, desktop and WebGL)
@@ -79,6 +95,7 @@ public class FilmScreen : MonoBehaviour
         gameObject.name = "FilmScreen";
         done = onDone;
         started = Time.unscaledTime;
+        HoldTime();
 
         player = gameObject.AddComponent<VideoPlayer>();
         player.playOnAwake = false;
@@ -112,6 +129,7 @@ public class FilmScreen : MonoBehaviour
     void Update()
     {
         if (finished) return;
+        Time.timeScale = 0f;
         float t = Time.unscaledTime - started;
         if (covering)
         {
@@ -137,6 +155,7 @@ public class FilmScreen : MonoBehaviour
         finished = true;
         if (current == this) current = null;
         if (player != null) player.Stop();
+        if (savedScale >= 0f) Time.timeScale = savedScale;   // a freezing step then takes over as usual
         Action callback = done;
         done = null;
         Destroy(gameObject);

@@ -442,6 +442,7 @@ public class TutorialStep : MonoBehaviour
     // Several steps freezing at once: the slowest of their Freeze Time Scales wins
     static float HeldScale()
     {
+        if (FilmScreen.Playing) return 0f;   // under a film the game stands fully still (no hook lands mid-film)
         float scale = 1f;
         foreach (TutorialStep step in showing)
             if (step != null && step.holding) scale = Mathf.Min(scale, step.freezeTimeScale);
