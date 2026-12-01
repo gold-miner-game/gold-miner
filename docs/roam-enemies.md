@@ -179,11 +179,15 @@ repainted again to match its thin top-row poses.
   (`python tools/art/make_danger_patch.py`). The blast is a layered torn-paper burst (`Fx/Blast`) over a
   cut-paper smoke puff (`Fx/Smoke`), following the game's own fade.
 - **Its wall is conjured:** rune-carved magic stones (`Objects/MagicStone0..3`), not the map's rock, so they
-  read as magic and temporary. While it casts, the wall-to-be shows as faint blinking magic stones (the
-  Builder's own blink). Each stone then grows up from its own base on exactly its planned spot, at the
-  planned stone's size, in held steps with a dust puff. A planned stone that can't rise (the Builder skips
-  a spot someone is standing on, and the whole wall fails if it's shoved mid-cast) cracks and crumbles to
-  dust where it was shown, so the shining stones never outnumber the wall without a reason. Each risen
+  read as magic and temporary. While it casts, the wall-to-be is only the **stone's own glowing runes** on
+  the floor (`Fx/StoneRunes`, lifted off `MagicStone0` by `make_survival_foes.py`: the carving and seams, no
+  stone body). They pulse and lift a little on the beat with the Builder's own blink, and are never turned,
+  so the stone that rises carries the same runes in the same place. Showing faint whole stones read as
+  more stones than the wall had (the user's catch), and a painted neon rune circle didn't match the felt
+  style. Each stone then grows up from its own base on exactly its planned spot, at the
+  planned stone's size, in held steps with a dust puff. A planned spot that can't rise (the Builder skips
+  a spot someone is standing on, and the whole wall fails if it's shoved mid-cast) has its runes fade out
+  where they were shown, so the shining stones never outnumber the wall without a reason. Each risen
   stone then steps
   from whole (runes blazing) to cracked, broken and crumbling as its life runs out (`BuiltWall.life`, 10 s),
   then crumbles away in dust. The real rock stays underneath, hidden, for physics, pathing and frost;

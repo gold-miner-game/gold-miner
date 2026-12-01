@@ -16,6 +16,11 @@ Sources (docs/images/roam-enemies/, Meshy image-to-image in the brawler's felt s
     wizard/magic_stone.png    whole, cracked, broken, crumbling -> Art/Objects/MagicStone{0,1,2,3}
         (the wall's own stone, so it reads as conjured and temporary, stepping toward rubble as it nears
         its end; same keying)
+    Objects/MagicStone0.png   its glowing runes alone  -> Art/Fx/StoneRunes  (the wall-to-be)
+        (the amber rune carving and seams lifted off the whole stone, with a soft glow, no stone body:
+        the planned stones read as a spell on the floor, not as more stones, in the stone's own felt art and
+        at its own size, so the stone that rises carries exactly these runes in exactly this place.
+        wizard/rune_circle.png, a painted neon rune circle, was tried first: it didn't match the felt style)
     builder_sheet_calico.png  the calico hard-hat Builder, replaced by the wizard
     (Each enemy has its own body so they read apart from each other and from the stocky charcoal
     brawler: the Launcher a tall, lanky grey tabby; the Builder a short, round, ball-shaped calico.
@@ -30,7 +35,7 @@ Usage: python tools/art/make_survival_foes.py   (from the repo root)
 from pathlib import Path
 import cv2
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "docs/images/roam-enemies"
@@ -150,6 +155,31 @@ def fx(sheet, names, size=256):
 def main():
     launcher(["Launcher_Walk", "Launcher_Aim", "Launcher_Fire", "Launcher_Hit"])
     enemy(None, ["Builder_Walk", "Builder_Windup", "Builder_Slam", "Builder_Hit"], image=key_page("wizard/wizard_sheet_fixed.png"))
+    stone0 = ART / "Objects" / "MagicStone0.png"
+    if stone0.exists():
+        st = np.array(Image.open(stone0).convert("RGBA")).astype(np.float32)
+        r, g, b, a = st[..., 0], st[..., 1], st[..., 2], st[..., 3]
+        glow = ((r > 150) & (g > 80) & (b < 130) & (r - b > 70) & (a > 0)).astype(np.uint8)
+        count, labels, stats, _ = cv2.connectedComponentsWithStats(glow, connectivity=8)
+        for i in range(1, count):   # loose specks from the stone's rim: not runes
+            if stats[i, cv2.CC_STAT_AREA] < 25:
+                glow[labels == i] = 0
+        core = Image.fromarray(glow * 255)
+        halo = core.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(4))
+        alpha = np.maximum(np.array(core, np.float32), np.array(halo, np.float32) * 0.55)
+        col = np.where(glow[..., None] > 0, st[..., :3], np.array([255, 170, 60], np.float32))
+        Image.fromarray(np.dstack([col, alpha]).astype(np.uint8), "RGBA").save(ART / "Fx" / "StoneRunes.png")
+    if False and (SRC / "wizard/rune_circle.png").exists():   # the rejected neon circle
+        rgb = np.array(Image.open(SRC / "wizard/rune_circle.png").convert("RGB")).astype(np.float32)
+        a = rgb.max(axis=2)
+        a = np.clip((a - 18) / (255 - 18), 0, 1)               # black page: clear; the glow fades in softly
+        col = np.clip(rgb / np.maximum(a[..., None], 1e-3) / 255.0, 0, 1) * 255   # unpremultiply: pure amber
+        im = Image.fromarray(np.dstack([col, a * 255]).astype(np.uint8), "RGBA")
+        im = im.crop(im.getbbox())
+        side = max(im.size) + 8
+        box = Image.new("RGBA", (side, side))
+        box.alpha_composite(im, ((side - im.width) // 2, (side - im.height) // 2))
+        box.resize((256, 256), Image.LANCZOS).save(ART / "Fx" / "RuneCircle.png")
     if (SRC / "wizard/magic_stone.png").exists():
         stones = pieces_by_part(key_page("wizard/magic_stone.png"), by_quadrant)
         side = max(max(p.width, p.height) for p in stones) + 8
