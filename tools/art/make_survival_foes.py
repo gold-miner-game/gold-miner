@@ -168,7 +168,20 @@ def main():
         halo = core.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(4))
         alpha = np.maximum(np.array(core, np.float32), np.array(halo, np.float32) * 0.55)
         col = np.where(glow[..., None] > 0, st[..., :3], np.array([255, 170, 60], np.float32))
-        Image.fromarray(np.dstack([col, alpha]).astype(np.uint8), "RGBA").save(ART / "Fx" / "StoneRunes.png")
+        runes = Image.fromarray(np.dstack([col, alpha]).astype(np.uint8), "RGBA")
+        runes.save(ART / "Fx" / "StoneRunes.png")
+        # the cast as progress: six held frames, the runes lit from the sigil out to the edge (each frame a
+        # wider circle with a soft rim), shown one after another over the Builder's wind-up
+        n = runes.width
+        yy, xx = np.mgrid[0:n, 0:n]
+        dist = np.hypot(xx - n / 2, yy - n / 2) / (n / 2)
+        ra = np.array(runes).astype(np.float32)
+        for i in range(6):
+            reach = 0.25 + 0.75 * (i + 1) / 6          # 0.375 .. 1.0 of the radius
+            lit = np.clip((reach - dist) / 0.08, 0, 1)
+            frame = ra.copy()
+            frame[..., 3] *= lit
+            Image.fromarray(frame.astype(np.uint8), "RGBA").save(ART / "Fx" / f"StoneRunes_{i}.png")
     if False and (SRC / "wizard/rune_circle.png").exists():   # the rejected neon circle
         rgb = np.array(Image.open(SRC / "wizard/rune_circle.png").convert("RGB")).astype(np.float32)
         a = rgb.max(axis=2)

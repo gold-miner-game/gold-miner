@@ -76,6 +76,7 @@ public class PaperSurvivalFoes : MonoBehaviour
     readonly List<WallStone> wallStones = new List<WallStone>();
     Sprite[] magic;   // Objects/MagicStone0..3: whole, cracked, broken, crumbling
     Sprite runes;     // Fx/StoneRunes: the wall-to-be, the stone's own runes glowing on the floor, no stone
+    Sprite[] runeSteps;   // Fx/StoneRunes_0..5: the same runes lit from the sigil out to the edge (the cast's progress)
 
     class Puff { public SpriteRenderer sr; public float born, size = 0.25f; public bool fizzle; }
     readonly List<Puff> puffs = new List<Puff>();
@@ -93,6 +94,7 @@ public class PaperSurvivalFoes : MonoBehaviour
     readonly List<Shot> shots = new List<Shot>();
     readonly HashSet<SpriteRenderer> stonedGhosts = new HashSet<SpriteRenderer>();
     readonly Dictionary<SpriteRenderer, Vector3> runeHome = new Dictionary<SpriteRenderer, Vector3>();
+    readonly Dictionary<SpriteRenderer, float> runeBorn = new Dictionary<SpriteRenderer, float>();
     readonly Dictionary<SpriteRenderer, float> runeSize = new Dictionary<SpriteRenderer, float>();
     float runeScale(SpriteRenderer g)
     {
@@ -141,6 +143,14 @@ public class PaperSurvivalFoes : MonoBehaviour
         }
         magic = stages.Count == 4 ? stages.ToArray() : null;
         runes = Unit(ArtLibrary.Get("Fx/StoneRunes"), 1.15f);   // the stone's own size: the runes it will carry
+        var steps = new List<Sprite>();
+        for (int i = 0; i < 6; i++)
+        {
+            Sprite st = Unit(ArtLibrary.Get("Fx/StoneRunes_" + i), 1.15f);
+            if (st == null) { steps.Clear(); break; }
+            steps.Add(st);
+        }
+        runeSteps = steps.Count == 6 ? steps.ToArray() : null;
     }
 
     // PaperRocks asks: is this rock a Builder's conjured stone (drawn here instead)?
@@ -271,7 +281,7 @@ public class PaperSurvivalFoes : MonoBehaviour
             var go = new GameObject("Fizzled Stone");
             go.transform.position = at;
             var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = runes != null ? runes : magic[3];
+            sr.sprite = runes != null ? runes : magic[3];   // all of its runes, going out
             sr.sortingOrder = f.felt.sortingOrder;
             puffs.Add(new Puff { sr = sr, born = Time.time, size = size, fizzle = true });
             if (runes == null) MagicPuff(at, size, f.felt.sortingOrder + 1);   // a stone crumbles; runes just go out
@@ -453,7 +463,7 @@ public class PaperSurvivalFoes : MonoBehaviour
         {
             if (g == null || stonedGhosts.Contains(g)) continue;
             stonedGhosts.Add(g);
-            if (runes != null) g.sprite = runes;            // a spell on the floor where a stone will rise
+            if (runes != null) g.sprite = runeSteps != null ? runeSteps[0] : runes;   // a spell on the floor where a stone will rise
             else if (magic != null) g.sprite = magic[0];
             else
             {
@@ -466,9 +476,15 @@ public class PaperSurvivalFoes : MonoBehaviour
         {
             if (g == null || (runes == null && magic == null)) continue;
             g.color = new Color(1f, 1f, 1f, Mathf.Clamp01(g.color.a * 1.6f));
-            if (g.sprite == runes)   // breathing on the beat: a pulse and a little lift, never turned, so the
-            {                        // stone that rises carries these same runes in this same place
-                if (!runeHome.ContainsKey(g)) runeHome[g] = g.transform.position;
+            bool isRunes = g.sprite == runes || (runeSteps != null && System.Array.IndexOf(runeSteps, g.sprite) >= 0);
+            if (isRunes)   // breathing on the beat: a pulse and a little lift, never turned, so the
+            {              // stone that rises carries these same runes in this same place
+                if (!runeHome.ContainsKey(g)) { runeHome[g] = g.transform.position; runeBorn[g] = Time.time; }
+                if (runeSteps != null)   // lit from the sigil out, in held steps, reaching the edge as the stone rises
+                {
+                    float progress = (Time.time - runeBorn[g]) / Mathf.Max(0.1f, b.windup);
+                    g.sprite = runeSteps[Mathf.Clamp(Mathf.FloorToInt(progress * runeSteps.Length), 0, runeSteps.Length - 1)];
+                }
                 bool up = ((beat + Mathf.RoundToInt(g.transform.position.x * 5f)) & 1) == 0;
                 g.transform.position = runeHome[g] + Vector3.up * (up ? 0.04f : 0f);
                 float k = up ? 1.06f : 0.97f;
@@ -478,7 +494,7 @@ public class PaperSurvivalFoes : MonoBehaviour
         stonedGhosts.RemoveWhere(g => g == null);
         var dead = new List<SpriteRenderer>();
         foreach (SpriteRenderer g in runeHome.Keys) if (g == null) dead.Add(g);
-        foreach (SpriteRenderer g in dead) { runeHome.Remove(g); runeSize.Remove(g); }
+        foreach (SpriteRenderer g in dead) { runeHome.Remove(g); runeSize.Remove(g); runeBorn.Remove(g); }
     }
 
     // --- The missile ---------------------------------------------------------------------------------

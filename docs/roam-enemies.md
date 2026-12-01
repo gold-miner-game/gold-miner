@@ -181,7 +181,10 @@ repainted again to match its thin top-row poses.
 - **Its wall is conjured:** rune-carved magic stones (`Objects/MagicStone0..3`), not the map's rock, so they
   read as magic and temporary. While it casts, the wall-to-be is only the **stone's own glowing runes** on
   the floor (`Fx/StoneRunes`, lifted off `MagicStone0` by `make_survival_foes.py`: the carving and seams, no
-  stone body). They pulse and lift a little on the beat with the Builder's own blink, and are never turned,
+  stone body). They **light up from the middle out** over the Builder's wind-up, in six held steps
+  (`Fx/StoneRunes_0..5`: the sigil, then the glyph ring, then the seams to the edge), so the cast reads as
+  progress and the runes reach the edge just as the stone rises (the user's idea). They pulse and lift a
+  little on the beat with the Builder's own blink, and are never turned,
   so the stone that rises carries the same runes in the same place. Showing faint whole stones read as
   more stones than the wall had (the user's catch), and a painted neon rune circle didn't match the felt
   style. Each stone then grows up from its own base on exactly its planned spot, at the
