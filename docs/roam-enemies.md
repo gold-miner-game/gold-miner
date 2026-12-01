@@ -191,7 +191,16 @@ repainted again to match its thin top-row poses.
   planned stone's size, in held steps with a dust puff. (A gameplay fix, at the user's request: `Builder.Build` used to check each spot just before raising
   its rock, so each new rock blocked its neighbour (spacing 0.70 < rock radius 0.31 + check radius 0.40),
   and a three-rock wall always lost its middle rock. It now decides the free spots before raising any.
-  See `images/roam-enemies/wizard/why_two_stones.png`.) **The runes only promise what will rise:** every frame of the cast, each planned spot is
+  See `images/roam-enemies/wizard/why_two_stones.png`.) **Gold runes are the stones you get, black runes are spells that fail** (art only, the game's
+  building is unchanged): every rune grows from the middle to the edge, but a spot that will fail grows in
+  charred black, and fades out over a second at full size when the walls go up. A spot fails if someone,
+  gold or a rock is on it (`Builder.Free`), or if another wizard's wall goes up first and would block it.
+  Walls raised in the same instant block more than their drawn size: a rock made a moment ago still has
+  its full-size collider (radius 0.47) until the next physics step, and it closes every pathfinder cell
+  whose centre is within 0.57 of it. The prediction (`PaperSurvivalFoes.Contested`) uses exactly those
+  numbers. Checked with ten wizards at once (`level_survival:builders`, which logs lit / black / risen
+  counts): 6 gold and 4 black during the cast, then 6 stones and 4 failed spots. Earlier note:
+  **The runes only promise what will rise:** every frame of the cast, each planned spot is
   checked with the Builder's own clear-spot test (`Builder.Free`, the one `Build` uses); a spot someone
   stands on, or gold or a rock occupies, has its runes go dark at once and come back if it clears. So the
   runes still lit when the wall goes up are exactly the stones that appear (the user's call: showing the

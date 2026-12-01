@@ -49,6 +49,12 @@ public class PaperSurvivalFoes : MonoBehaviour
     static readonly FieldInfo Flight = typeof(Missile).GetField("flight", BindingFlags.Instance | BindingFlags.NonPublic);
     static readonly FieldInfo Ghosts = typeof(Builder).GetField("ghosts", BindingFlags.Instance | BindingFlags.NonPublic);
     static readonly MethodInfo FreeSpot = typeof(Builder).GetMethod("Free", BindingFlags.Instance | BindingFlags.NonPublic);
+    static readonly FieldInfo PlanList = typeof(Builder).GetField("plan", BindingFlags.Instance | BindingFlags.NonPublic);
+    static readonly FieldInfo BuildAt = typeof(Builder).GetField("buildAt", BindingFlags.Instance | BindingFlags.NonPublic);
+    const float RockRadius = 0.47f;   // the Rock prefab's collider radius at scale 1 (Builder.Free checks rockScale * 0.6)
+    // EnemyPathfinder's cell centre (private), for the open-floor test Builder.Free also makes
+    static readonly MethodInfo CellCenter = typeof(EnemyPathfinder).GetMethod("Center", BindingFlags.Static | BindingFlags.NonPublic);
+    readonly List<Builder> casting = new List<Builder>();   // this frame's Builders mid-cast
 
     class Foe
     {
@@ -61,7 +67,7 @@ public class PaperSurvivalFoes : MonoBehaviour
         public bool moving, wasBuilding;
         public float slamUntil, fireUntil, buildStart;
         public Sprite shown;
-        public readonly List<Vector3> planned = new List<Vector3>();   // its wall-to-be, while it casts (only the spots still free)
+        public readonly List<Vector3> planned = new List<Vector3>();   // its wall-to-be, while it casts: every spot, lit or failed
         public float plannedSize;
     }
 
@@ -79,7 +85,8 @@ public class PaperSurvivalFoes : MonoBehaviour
     Sprite runes;     // Fx/StoneRunes: the wall-to-be, the stone's own runes glowing on the floor, no stone
     Sprite[] runeSteps;   // Fx/StoneRunes_0..5: the same runes lit from the sigil out to the edge (the cast's progress)
 
-    class Puff { public SpriteRenderer sr; public float born, size = 0.25f; public bool fizzle; }
+    class Puff { public SpriteRenderer sr; public float born, size = 0.25f; public bool fizzle; public Color tint = Color.white; }
+    static readonly Color Charred = new Color(0.13f, 0.1f, 0.09f, 0.9f);   // a failed spell: burnt-out black runes
     readonly List<Puff> puffs = new List<Puff>();
 
     class Shot
@@ -177,6 +184,9 @@ public class PaperSurvivalFoes : MonoBehaviour
             foreach (Missile m in FindObjectsByType<Missile>(FindObjectsSortMode.None))
                 if (!shots.Exists(s => s.missile == m)) shots.Add(new Shot { missile = m, last = m.transform.position });
 
+        casting.Clear();
+        foreach (Foe c in foes)
+            if (c.enemy is Builder cb && cb != null && Building != null && (bool)Building.GetValue(cb)) casting.Add(cb);
         for (int i = foes.Count - 1; i >= 0; i--)
         {
             Foe f = foes[i];
@@ -265,6 +275,38 @@ public class PaperSurvivalFoes : MonoBehaviour
         Step(f, pose);
     }
 
+    // Will this spot fail when the walls go up? The game raises each wall's rocks only on spots still free
+    // at that moment, so a wall that goes up first claims every spot its rocks would block (rock radius +
+    // the free-check radius). Art only: it reads the Builders' plans and times and changes nothing.
+    bool Contested(Builder b, Vector2 spot)
+    {
+        if (PlanList == null || BuildAt == null) return false;
+        float mine = (float)BuildAt.GetValue(b);
+        foreach (Builder o in casting)
+        {
+            if (o == b || o == null) continue;
+            float theirs = (float)BuildAt.GetValue(o);
+            bool first = theirs < mine - 0.001f || (Mathf.Abs(theirs - mine) <= 0.001f && foes.FindIndex(x => x.enemy == o) < foes.FindIndex(x => x.enemy == b));
+            if (!first || !(PlanList.GetValue(o) is List<Vector2> plan)) continue;
+            // When the walls go up together, a rock made a moment ago still has its full-size collider
+            // (radius 0.47: its scale reaches physics only at the next step), so it blocks a spot within
+            // 0.47 + the free-check radius, and closes every pathfinder cell whose centre is within
+            // 0.47 + 0.1 of it (the open-floor test Builder.Free also makes)
+            float claim = RockRadius + b.rockScale * 0.6f;
+            Vector2 cell = spot;
+            if (EnemyPathfinder.HasSector && CellCenter != null)
+            {
+                Vector2Int c = EnemyPathfinder.CellAt(spot);
+                cell = (Vector2)CellCenter.Invoke(null, new object[] { c.x, c.y });
+            }
+            foreach (Vector2 taken in plan)
+                if ((taken - spot).sqrMagnitude < claim * claim
+                    || (EnemyPathfinder.HasSector && (taken - cell).sqrMagnitude < (RockRadius + 0.1f) * (RockRadius + 0.1f)))
+                    return true;
+        }
+        return false;
+    }
+
     // The cast is over: every planned stone with no real rock on its spot (someone stood there, or the
     // Builder was shoved before the wall went up) cracks and crumbles where it was shown, so the shining
     // stones never just vanish or outnumber the wall for no reason
@@ -279,13 +321,13 @@ public class PaperSurvivalFoes : MonoBehaviour
                 if (w != null && ((Vector2)(w.transform.position - at)).sqrMagnitude < 0.04f) { rose = true; break; }
             if (rose) continue;
             float size = Mathf.Max(0.3f, f.plannedSize);
-            var go = new GameObject("Fizzled Stone");
+            var go = new GameObject("Failed Runes");
             go.transform.position = at;
             var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = runes != null ? runes : magic[3];   // all of its runes, going out
+            sr.sprite = runes != null ? runes : magic[3];   // all of its runes, burnt out
             sr.sortingOrder = f.felt.sortingOrder;
-            puffs.Add(new Puff { sr = sr, born = Time.time, size = size, fizzle = true });
-            if (runes == null) MagicPuff(at, size, f.felt.sortingOrder + 1);   // a stone crumbles; runes just go out
+            puffs.Add(new Puff { sr = sr, born = Time.time, size = size, fizzle = true, tint = runes != null ? Charred : Color.white });
+            MagicPuff(at, size, f.felt.sortingOrder + 1);   // and a puff of smoke: the spell failed here
         }
         f.planned.Clear();
     }
@@ -421,7 +463,7 @@ public class PaperSurvivalFoes : MonoBehaviour
         for (int i = puffs.Count - 1; i >= 0; i--)
         {
             Puff p = puffs[i];
-            float k = (Time.time - p.born) / 0.4f;
+            float k = (Time.time - p.born) / (p.fizzle ? 1f : 0.4f);   // a failed spell fades out over a second
             if (p.sr == null || k >= 1f)
             {
                 if (p.sr != null) Destroy(p.sr.gameObject);
@@ -430,8 +472,8 @@ public class PaperSurvivalFoes : MonoBehaviour
             }
             if (p.fizzle)   // a planned stone that could not rise: it crumbles where it was shown
             {
-                p.sr.transform.localScale = Vector3.one * p.size * Mathf.Lerp(1f, 0.6f, k);
-                p.sr.color = new Color(1f, 1f, 1f, 0.8f * (1f - k));
+                p.sr.transform.localScale = Vector3.one * p.size;   // at its full, grown size
+                p.sr.color = new Color(p.tint.r, p.tint.g, p.tint.b, p.tint.a * (1f - k));
                 continue;
             }
             p.sr.transform.localScale = Vector3.one * Mathf.Lerp(p.size * 0.7f, p.size * 1.3f, k);
@@ -479,9 +521,12 @@ public class PaperSurvivalFoes : MonoBehaviour
                 // Only what will really rise: the Builder's own clear-spot test (the one its Build uses) on
                 // this spot; someone standing on it, gold or a rock there: the runes go dark until it clears
                 bool free = FreeSpot == null || (bool)FreeSpot.Invoke(b, new object[] { (Vector2)runeHome[g] });
-                if (!free) { g.color = new Color(1f, 1f, 1f, 0f); continue; }
+                // a spell that will fail: someone, gold or a rock on the spot now, or a wall going up first that
+                // will block it. It keeps growing with the others, but in burnt-out black
+                bool doomed = !free || Contested(b, runeHome[g]);
                 f.planned.Add(runeHome[g]);
                 f.plannedSize = g.transform.lossyScale.x;
+                if (doomed) g.color = Charred;
                 if (runeSteps != null)   // lit from the sigil out, in held steps, reaching the edge as the stone rises
                 {
                     float progress = (Time.time - runeBorn[g]) / Mathf.Max(0.1f, b.windup);

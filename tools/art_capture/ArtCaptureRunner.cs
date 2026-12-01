@@ -310,6 +310,37 @@ public class ArtCaptureRunner : MonoBehaviour
                     Debug.Log("ART_CAPTURE_EYES miner " + (Vector2)eyeMiner.transform.position + " player " + stand);
                 }
                 break;
+            case "builders":   // survival: ten Builders round the player, each running its own wall planning
+                               // (PlanWall), plus an audit logging lit runes / charred runes / risen stones
+                var tenLoader = FindFirstObjectByType<LevelLoader>();
+                var tenPc = FindFirstObjectByType<PlayerCharacter>();
+                if (tenLoader != null && tenPc != null)
+                {
+                    MethodInfo add = typeof(LevelLoader).GetMethod("AddBuilder", Private);
+                    Vector2 c = tenPc.transform.position;
+                    for (int i = 0; i < 10; i++)
+                    {
+                        float ang = i * Mathf.PI * 2f / 10f;
+                        add?.Invoke(tenLoader, new object[] { c + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * 3.2f });
+                    }
+                    Type bt = typeof(Builder);
+                    MethodInfo plan = bt.GetMethod("PlanWall", Private);
+                    int planned = 0;
+                    foreach (Builder bb in FindObjectsByType<Builder>(FindObjectsSortMode.None))
+                    {
+                        Rigidbody2D rb = bb.GetComponent<Rigidbody2D>();
+                        Vector2 bAtNow = rb != null ? rb.position : (Vector2)bb.transform.position;
+                        if (plan == null || !(bool)plan.Invoke(bb, new object[] { bAtNow, c })) continue;
+                        planned++;
+                        bt.GetField("building", Private)?.SetValue(bb, true);
+                        bt.GetField("buildAt", Private)?.SetValue(bb, Time.time + bb.windup);
+                        bt.GetField("nextBuild", Private)?.SetValue(bb, Time.time + bb.buildEvery);
+                        bt.GetMethod("ShowGhosts", Private)?.Invoke(bb, null);
+                    }
+                    Debug.Log("ART_CAPTURE_BUILDERS planned " + planned);
+                    new GameObject("Capture build audit").AddComponent<CaptureBuildAudit>();
+                }
+                break;
             case "builder":   // survival: only a Builder (the earth wizard) near the player, no missiles, to watch walls rise and crumble
             case "newfoes":   // survival: bring in a Launcher and a Builder near the player now, through the loader's own
                               // AddLauncher / AddBuilder (normally after 1 and 4 minutes)
@@ -416,6 +447,33 @@ public class CaptureFrost : MonoBehaviour
 }
 
 // Capture only: taps E a moment later (the camp's talk key), through the Input System like a player would
+// Logs, four times a second: the Builders' planned spots, how many show lit amber runes, how many show
+// charred (failed) runes, and how many rocks have actually risen (BuiltWall), so runes and stones can be
+// compared by number, not only by eye
+[DefaultExecutionOrder(32000)]   // after the art has painted the runes this frame (it repaints the Builder's own colour)
+public class CaptureBuildAudit : MonoBehaviour
+{
+    float next;
+    void LateUpdate()
+    {
+        if (Time.time < next) return;
+        next = Time.time + 0.25f;
+        int ghosts = 0, lit = 0, charred = 0;
+        foreach (SpriteRenderer sr in FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None))
+        {
+            if (sr.gameObject.name != "Wall To Be") continue;
+            ghosts++;
+            if (sr.color.a <= 0.02f) continue;
+            if (sr.color.r < 0.3f) charred++; else lit++;
+        }
+        int failed = 0;
+        foreach (SpriteRenderer sr in FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None))
+            if (sr.gameObject.name == "Failed Runes") failed++;
+        Debug.Log("ART_CAPTURE_AUDIT t=" + Time.time.ToString("0.00") + " planned=" + ghosts + " lit=" + lit + " charred=" + charred
+                  + " failedFading=" + failed + " risen=" + FindObjectsByType<BuiltWall>(FindObjectsSortMode.None).Length);
+    }
+}
+
 public class CaptureKey : MonoBehaviour
 {
     public UnityEngine.InputSystem.Key key = UnityEngine.InputSystem.Key.E;
