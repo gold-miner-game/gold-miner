@@ -104,6 +104,17 @@ padding observed in Unity. The original source files are preserved. Their mix le
 `SoundCues`. `tools/audio/EnemySoundProbe.cs` runs the real survival scene in an isolated test
 project, records the game mix, and checks cue playback against missile and wall timings.
 
+Sound director pass (ElevenLabs SFX v3, flow "Gold Miner - SFX pass 1", nodes `* v2`; sources in
+`E:\Create with code\sound\elevenlabs\enemy_v2`). Launchers fire often, so these cues now rotate takes:
+
+- `missile_boom_1..3` replace the first boom, which read as stones cracking and sat under its own
+  whistle. The new takes are a deep cartoon "fwump", levelled to the effects pass and mixed above
+  the whistle and rock_break.
+- `missile_whistle_2..3` are two more falling whistles, time-stretched to exactly 1.2 s (the same
+  runtime pitching as the original).
+- `launcher_fire_2..3` and `wall_crumble_2` are extra takes levelled to match the originals.
+  `wall_crumble` is mixed level with the rock_break it replaces.
+
 | Cue | When |
 |---|---|
 | hook_fire | a hook leaves its hole (`Hook.Fire`) |

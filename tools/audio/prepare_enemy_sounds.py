@@ -15,7 +15,7 @@ import wave
 SETTINGS = {
     "launcher_fire": (0.060, 0.320, -3, None),
     "missile_whistle": (0.000, 1.000, -7, 1.2),
-    "missile_boom": (0.730, 1.150, -3, None),
+    # missile_boom: replaced by the sound director's takes missile_boom_1..3 (a deeper thump, louder)
     "builder_cast": (0.000, 0.740, -6, None),
     "wall_rise": (0.320, 0.610, -4, None),
     "wall_crumble": (0.150, 0.680, -6, None),
@@ -24,6 +24,7 @@ SETTINGS = {
 
 def prepare(source: Path, destination: Path):
     with tempfile.TemporaryDirectory() as temporary:
+        # Only the original take of each cue (<cue>.wav) is written; extra takes (<cue>_2.wav ...) are left alone.
         for cue, (start, end, peak_db, duration) in SETTINGS.items():
             decoded = Path(temporary) / (cue + ".wav")
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(source / (cue + ".mp3")),

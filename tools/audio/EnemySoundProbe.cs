@@ -74,17 +74,21 @@ public class EnemySoundProbe : MonoBehaviour
         {
             heard[cue] = new List<float>();
             AudioClip[] clips = Resources.LoadAll<AudioClip>("Audio/Sfx/" + cue);
-            Check(clips.Length == 1 && clips[0].channels == 1, cue + " imported as one mono clip");
-            if (clips.Length == 1)
+            // A cue may rotate several takes (cue.wav, cue_2.wav ...); every take must pass
+            Check(clips.Length >= 1, cue + " has at least one take");
+            foreach (AudioClip clip in clips)
             {
-                AudioClip clip = clips[0];
-                Log(cue + " clip duration=" + clip.length.ToString("F4"));
+                string take = cue + " take " + clip.name;
+                Check(clip.channels == 1, take + " imported as mono");
+                Log(take + " clip duration=" + clip.length.ToString("F4"));
                 float[] pcm = new float[clip.samples];
-                Check(clip.GetData(pcm, 0), cue + " PCM can be read");
+                Check(clip.GetData(pcm, 0), take + " PCM can be read");
                 float peak = pcm.Max(v => Mathf.Abs(v));
-                Check(peak > 0.2f && peak < 0.95f, cue + " has a useful peak without clipping");
+                Check(peak > 0.2f && peak < 0.95f, take + " has a useful peak without clipping");
                 int onset = Array.FindIndex(pcm, v => Mathf.Abs(v) >= peak * 0.02f);
-                Check(onset >= 0 && onset / (float)clip.frequency < 0.05f, cue + " audible onset is within 50ms");
+                Check(onset >= 0 && onset / (float)clip.frequency < 0.05f, take + " audible onset is within 50ms");
+                if (cue == "missile_whistle")
+                    Check(Mathf.Abs(clip.length - 1.2f) < 0.02f, take + " lasts the 1.2 s survival flight");
             }
         }
         if (failures.Count != 0) { Finish(); yield break; }
@@ -130,7 +134,7 @@ public class EnemySoundProbe : MonoBehaviour
         float now = Time.time;
         heard[cue].Add(now);
         AudioSource source = SoundDirector.Instance.GetComponents<AudioSource>()
-            .FirstOrDefault(s => s.isPlaying && s.clip != null && s.clip.name == cue);
+            .FirstOrDefault(s => s.isPlaying && s.clip != null && s.clip.name.StartsWith(cue));   // any take: cue.wav, cue_2.wav ...
         Check(source != null, cue + " has an active matching AudioSource");
         if (source != null)
         {
