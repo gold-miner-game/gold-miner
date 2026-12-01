@@ -180,7 +180,11 @@ repainted again to match its thin top-row poses.
   cut-paper smoke puff (`Fx/Smoke`), following the game's own fade.
 - **Its wall is conjured:** rune-carved magic stones (`Objects/MagicStone0..3`), not the map's rock, so they
   read as magic and temporary. While it casts, the wall-to-be shows as faint blinking magic stones (the
-  Builder's own blink). Each stone then pushes up out of the floor in held steps with a dust puff, and steps
+  Builder's own blink). Each stone then grows up from its own base on exactly its planned spot, at the
+  planned stone's size, in held steps with a dust puff. A planned stone that can't rise (the Builder skips
+  a spot someone is standing on, and the whole wall fails if it's shoved mid-cast) cracks and crumbles to
+  dust where it was shown, so the shining stones never outnumber the wall without a reason. Each risen
+  stone then steps
   from whole (runes blazing) to cracked, broken and crumbling as its life runs out (`BuiltWall.life`, 10 s),
   then crumbles away in dust. The real rock stays underneath, hidden, for physics, pathing and frost;
   `PaperRocks` leaves these rocks to this layer (`PaperSurvivalFoes.DrawsWall`).

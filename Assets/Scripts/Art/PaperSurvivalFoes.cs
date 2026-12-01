@@ -60,6 +60,8 @@ public class PaperSurvivalFoes : MonoBehaviour
         public bool moving, wasBuilding;
         public float slamUntil, fireUntil, buildStart;
         public Sprite shown;
+        public readonly List<Vector3> planned = new List<Vector3>();   // its wall-to-be, while it casts
+        public float plannedSize;
     }
 
     // One stone of a Builder's wall, drawn as a conjured rune stone over the real (hidden) rock
@@ -74,7 +76,7 @@ public class PaperSurvivalFoes : MonoBehaviour
     readonly List<WallStone> wallStones = new List<WallStone>();
     Sprite[] magic;   // Objects/MagicStone0..3: whole, cracked, broken, crumbling
 
-    class Puff { public SpriteRenderer sr; public float born, size = 0.25f; }
+    class Puff { public SpriteRenderer sr; public float born, size = 0.25f; public bool fizzle; }
     readonly List<Puff> puffs = new List<Puff>();
 
     class Shot
@@ -160,7 +162,7 @@ public class PaperSurvivalFoes : MonoBehaviour
             Foe f = foes[i];
             if (f.enemy == null || f.look == null) { Drop(f); foes.RemoveAt(i); continue; }
             Mirror(f);
-            if (f.launcher) PoseLauncher(f); else { Stones((Builder)f.enemy); PoseBuilder(f); }
+            if (f.launcher) PoseLauncher(f); else { Stones(f); PoseBuilder(f); }
         }
         if (magic != null) Walls();
         Dust();
@@ -228,7 +230,11 @@ public class PaperSurvivalFoes : MonoBehaviour
         if (b.IsFrozen) return;
         bool building = Building != null && (bool)Building.GetValue(b);
         if (building && !f.wasBuilding) f.buildStart = Time.time;
-        if (!building && f.wasBuilding && !b.BeingPushed) f.slamUntil = Time.time + 0.35f;   // the wall rose
+        if (!building && f.wasBuilding)
+        {
+            if (!b.BeingPushed) f.slamUntil = Time.time + 0.35f;   // the wall rose
+            Fizzle(f);
+        }
         f.wasBuilding = building;
         bool planted = building && Time.time - f.buildStart >= b.windup * 0.65f;
         Sprite pose;
@@ -237,6 +243,31 @@ public class PaperSurvivalFoes : MonoBehaviour
         else if (building) pose = bWindup;
         else pose = bWalk;
         Step(f, pose);
+    }
+
+    // The cast is over: every planned stone with no real rock on its spot (someone stood there, or the
+    // Builder was shoved before the wall went up) cracks and crumbles where it was shown, so the shining
+    // stones never just vanish or outnumber the wall for no reason
+    void Fizzle(Foe f)
+    {
+        if (magic == null || f.planned.Count == 0) return;
+        BuiltWall[] built = FindObjectsByType<BuiltWall>(FindObjectsSortMode.None);
+        foreach (Vector3 at in f.planned)
+        {
+            bool rose = false;
+            foreach (BuiltWall w in built)
+                if (w != null && ((Vector2)(w.transform.position - at)).sqrMagnitude < 0.04f) { rose = true; break; }
+            if (rose) continue;
+            float size = Mathf.Max(0.3f, f.plannedSize);
+            var go = new GameObject("Fizzled Stone");
+            go.transform.position = at;
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = magic[3];
+            sr.sortingOrder = f.felt.sortingOrder;
+            puffs.Add(new Puff { sr = sr, born = Time.time, size = size, fizzle = true });
+            MagicPuff(at, size, f.felt.sortingOrder + 1);
+        }
+        f.planned.Clear();
     }
 
     // The conjured wall: each built rock is drawn as a rune stone that rises out of the ground, then cracks,
@@ -258,7 +289,7 @@ public class PaperSurvivalFoes : MonoBehaviour
                 shade.sprite = shadow;
                 shade.color = new Color(0f, 0f, 0f, 0.4f);
             }
-            float size = Mathf.Max(0.3f, Mathf.Abs(w.transform.lossyScale.x)) * 1.1f;
+            float size = Mathf.Max(0.3f, Mathf.Abs(w.transform.lossyScale.x));   // the same scale as its planned stone
             wallStones.Add(new WallStone { wall = w, rock = rock, stone = stone, shade = shade, at = w.transform.position,
                                            born = Time.time, size = size });
             MagicPuff(w.transform.position + Vector3.down * size * 0.3f, size * 0.9f, rock.sortingOrder - 1);   // pushing up through the floor
@@ -283,8 +314,9 @@ public class PaperSurvivalFoes : MonoBehaviour
             if (stage != w.stage) { w.stage = stage; w.stone.sprite = magic[stage]; }
             // rising: up out of the ground in held steps, a little overshoot, then settled
             float rise = age < 0.08f ? 0.35f : age < 0.16f ? 0.8f : age < 0.24f ? 1.12f : 1f;
-            w.stone.transform.position = w.at + Vector3.down * (1f - Mathf.Min(1f, rise)) * w.size * 0.35f;
-            w.stone.transform.localScale = new Vector3(w.size, w.size * rise, 1f);
+            float tall = w.size * rise;   // grows up from its base line, so its footprint is the planned one
+            w.stone.transform.position = w.at + Vector3.down * (w.size - tall) * 0.5f;
+            w.stone.transform.localScale = new Vector3(w.size, tall, 1f);
             w.stone.color = FrostField2D.IsFrozen(w.rock) ? Ice : Color.white;
             w.stone.sortingLayerID = w.rock.sortingLayerID;
             w.stone.sortingOrder = w.rock.sortingOrder;
@@ -376,6 +408,12 @@ public class PaperSurvivalFoes : MonoBehaviour
                 puffs.RemoveAt(i);
                 continue;
             }
+            if (p.fizzle)   // a planned stone that could not rise: it crumbles where it was shown
+            {
+                p.sr.transform.localScale = Vector3.one * p.size * Mathf.Lerp(1f, 0.6f, k);
+                p.sr.color = new Color(1f, 1f, 1f, 0.8f * (1f - k));
+                continue;
+            }
             p.sr.transform.localScale = Vector3.one * Mathf.Lerp(p.size * 0.7f, p.size * 1.3f, k);
             p.sr.color = new Color(1f, 1f, 1f, 0.7f * (1f - k));
         }
@@ -391,10 +429,17 @@ public class PaperSurvivalFoes : MonoBehaviour
 
     // The Builder's wall-to-be: its blinking squares drawn as the paper stones about to go up (their
     // colour and blink are the Builder's own)
-    void Stones(Builder b)
+    void Stones(Foe f)
     {
+        var b = (Builder)f.enemy;
         if (Ghosts == null || stones.Length == 0) return;
         if (!(Ghosts.GetValue(b) is List<SpriteRenderer> ghosts)) return;
+        if (ghosts.Count > 0)
+        {
+            f.planned.Clear();
+            foreach (SpriteRenderer g in ghosts)
+                if (g != null) { f.planned.Add(g.transform.position); f.plannedSize = g.transform.lossyScale.x; }
+        }
         foreach (SpriteRenderer g in ghosts)
         {
             if (g == null || stonedGhosts.Contains(g)) continue;
