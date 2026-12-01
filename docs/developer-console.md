@@ -10,6 +10,18 @@ Press the backquote/tilde key (below Esc on most keyboards) to toggle the consol
 
 `money <amount>` adds a whole-number amount to the saved wallet, for example `money 1000`. Negative amounts subtract money; `money 0` shows the current wallet without changing it. Missing/invalid amounts and changes that would overflow the wallet are rejected. This changes the spendable wallet rather than the current round's collected treasure score.
 
+`spawn <enemy> [count]` creates enemies on clear ground near the player in a playing level or survival run (including the standalone Survival scene). Count defaults to 1 and accepts whole numbers from 1 to 20. Names are case insensitive; `gold-hook` also works. Type `spawn` or `spawn help` for the list, and use Tab to complete a name, for example `spawn lau` → `spawn launcher`.
+
+| Enemy | Behavior | Example |
+|---|---|---|
+| `hook` | Walking red hook miner | `spawn hook 2` |
+| `gold_hook` | Gold-collecting cart miner | `spawn gold_hook` |
+| `chaser` | Close-range brawler | `spawn chaser 5` |
+| `launcher` | Fires missiles | `spawn launcher 3` |
+| `builder` | Builds temporary walls | `spawn builder` |
+
+The console stays open and gameplay stays paused until you close it. Enemies use the existing artwork and the current level's enemy settings (including invulnerable chasers where configured). Added enemies count toward attack-level completion. Spawns are temporary and disappear when the scene restarts or changes; they do not edit level files. Menus, the world map, tutorials, and finished rounds reject the command. If there is insufficient clear ground, the console reports how many it could create.
+
 `checkmode True` enables **Space** pause/continue during active gameplay, including tutorials; `checkmode False` disables it and releases any checkmode pause. The argument is required and case insensitive; repeating the same value keeps that setting. Its current status appears in blue in the console as `checkmode: TRUE` or `checkmode: FALSE`. It defaults to `FALSE` each game session and keeps its setting between scenes. Close the console before using Space. Pausing adds no text or overlay to the game screen. Other pause controls stay available. Changing scenes clears the pause.
 
 Press **Tab** to complete an unambiguous command/item prefix: `good ti` becomes `good Time_Machine`, `ch` becomes `checkmode `, and `checkmode t` becomes `checkmode True`. Ambiguous prefixes complete their shared prefix and show the matching choices without choosing one. Press Enter to execute. Spaces separate the command and its argument; multiword item names can use spaces or underscores.

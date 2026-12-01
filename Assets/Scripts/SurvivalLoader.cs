@@ -27,6 +27,8 @@ public class SurvivalLoader : MonoBehaviour
     [Tooltip("What turns up on the map, and how often")]
     public ItemChance[] items;
     public GameObject telegraphDot;
+    [Tooltip("Rock prefab used by console-spawned Builders")]
+    public GameObject builderRock;
 
     [Header("Player")]
     public float playerSpeed = 5f;          // like a level's pig_speed: times gameSpeed and the character's speedScale
@@ -331,6 +333,42 @@ public class SurvivalLoader : MonoBehaviour
         {
             if (SpawnHunter(at)) nextHookAt = Time.time + 0.6f;
         }
+    }
+
+    public int SpawnConsoleEnemies(string kind, int count)
+    {
+        if (player == null || GameManager.Instance == null || !GameManager.Instance.IsPlaying) return 0;
+        // This mode has no sector boundaries or coordinated pack; discard any previous level's grid.
+        EnemyPathfinder.SetSector(default);
+        EnemyPack.Enabled = false;
+        GameObject rock = builderRock;
+        if (items != null)
+            foreach (ItemChance item in items)
+                if (item != null && item.prefab != null && item.prefab.GetComponent<Rock>() != null) { rock = item.prefab; break; }
+        if (kind == "builder" && rock == null) return 0;
+        var factory = new EnemyFactory(new LevelData(), player, AddConsoleHole, rock, gameSpeed);
+        int made = 0;
+        for (; made < count; made++)
+        {
+            if (!EnemySpawnCommand.FindSpot(player.transform.position, null, out Vector2 at) || !factory.Create(kind, at)) break;
+            Physics2D.SyncTransforms();
+        }
+        return made;
+    }
+
+    SurvivalHookAI AddConsoleHole(Vector2 at, float startDelay)
+    {
+        if (telegraphDot == null) return null;
+        SurvivalHookAI ai = HookHole.Build("Console Hunter", at, player.transform, telegraphDot,
+            holeSprite, spriteMaterial, hookExtend * hookSpeedScale * gameSpeed, hookRetract * hookSpeedScale * gameSpeed);
+        ai.startDelay = startDelay;
+        ai.telegraphMin = telegraphMin;
+        ai.telegraphMax = telegraphMax;
+        ai.cooldown = cooldown;
+        ai.overshoot = overshoot;
+        ai.transform.parent.gameObject.SetActive(true);
+        // Console walkers last until defeated or the scene ends, independently of automatic holes.
+        return ai;
     }
 
     bool SpawnHunter(Vector2 around)
