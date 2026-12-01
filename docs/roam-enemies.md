@@ -191,7 +191,11 @@ repainted again to match its thin top-row poses.
   planned stone's size, in held steps with a dust puff. (A gameplay fix, at the user's request: `Builder.Build` used to check each spot just before raising
   its rock, so each new rock blocked its neighbour (spacing 0.70 < rock radius 0.31 + check radius 0.40),
   and a three-rock wall always lost its middle rock. It now decides the free spots before raising any.
-  See `images/roam-enemies/wizard/why_two_stones.png`.) A planned spot that can't rise (the Builder skips
+  See `images/roam-enemies/wizard/why_two_stones.png`.) **The runes only promise what will rise:** every frame of the cast, each planned spot is
+  checked with the Builder's own clear-spot test (`Builder.Free`, the one `Build` uses); a spot someone
+  stands on, or gold or a rock occupies, has its runes go dark at once and come back if it clears. So the
+  runes still lit when the wall goes up are exactly the stones that appear (the user's call: showing the
+  whole plan promised stones the game then skipped). A planned spot that can't rise (the Builder skips
   a spot someone is standing on, and the whole wall fails if it's shoved mid-cast) has its runes fade out
   where they were shown, so the shining stones never outnumber the wall without a reason. Each risen
   stone then steps

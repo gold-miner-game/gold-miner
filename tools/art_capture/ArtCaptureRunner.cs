@@ -337,6 +337,7 @@ public class ArtCaptureRunner : MonoBehaviour
                             if (plan == null) continue;
                             plan.Clear();
                             for (int k = -1; k <= 1; k++) plan.Add(foeAt + new Vector2(1.6f, k * bb.spacing));
+                            plan.Add(foeAt);   // one spot on the player: blocked, so its runes must stay dark and no stone rise there
                             bt.GetField("building", Private)?.SetValue(bb, true);
                             bt.GetField("buildAt", Private)?.SetValue(bb, Time.time + bb.windup);
                             bt.GetField("nextBuild", Private)?.SetValue(bb, Time.time + bb.buildEvery);

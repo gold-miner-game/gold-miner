@@ -48,6 +48,7 @@ public class PaperSurvivalFoes : MonoBehaviour
     static readonly FieldInfo Born = typeof(Missile).GetField("born", BindingFlags.Instance | BindingFlags.NonPublic);
     static readonly FieldInfo Flight = typeof(Missile).GetField("flight", BindingFlags.Instance | BindingFlags.NonPublic);
     static readonly FieldInfo Ghosts = typeof(Builder).GetField("ghosts", BindingFlags.Instance | BindingFlags.NonPublic);
+    static readonly MethodInfo FreeSpot = typeof(Builder).GetMethod("Free", BindingFlags.Instance | BindingFlags.NonPublic);
 
     class Foe
     {
@@ -60,7 +61,7 @@ public class PaperSurvivalFoes : MonoBehaviour
         public bool moving, wasBuilding;
         public float slamUntil, fireUntil, buildStart;
         public Sprite shown;
-        public readonly List<Vector3> planned = new List<Vector3>();   // its wall-to-be, while it casts
+        public readonly List<Vector3> planned = new List<Vector3>();   // its wall-to-be, while it casts (only the spots still free)
         public float plannedSize;
     }
 
@@ -453,12 +454,7 @@ public class PaperSurvivalFoes : MonoBehaviour
         var b = (Builder)f.enemy;
         if (Ghosts == null || stones.Length == 0) return;
         if (!(Ghosts.GetValue(b) is List<SpriteRenderer> ghosts)) return;
-        if (ghosts.Count > 0)
-        {
-            f.planned.Clear();
-            foreach (SpriteRenderer g in ghosts)
-                if (g != null) { f.planned.Add(g.transform.position); f.plannedSize = g.transform.lossyScale.x; }
-        }
+        if (ghosts.Count > 0) f.planned.Clear();
         foreach (SpriteRenderer g in ghosts)
         {
             if (g == null || stonedGhosts.Contains(g)) continue;
@@ -480,6 +476,12 @@ public class PaperSurvivalFoes : MonoBehaviour
             if (isRunes)   // breathing on the beat: a pulse and a little lift, never turned, so the
             {              // stone that rises carries these same runes in this same place
                 if (!runeHome.ContainsKey(g)) { runeHome[g] = g.transform.position; runeBorn[g] = Time.time; }
+                // Only what will really rise: the Builder's own clear-spot test (the one its Build uses) on
+                // this spot; someone standing on it, gold or a rock there: the runes go dark until it clears
+                bool free = FreeSpot == null || (bool)FreeSpot.Invoke(b, new object[] { (Vector2)runeHome[g] });
+                if (!free) { g.color = new Color(1f, 1f, 1f, 0f); continue; }
+                f.planned.Add(runeHome[g]);
+                f.plannedSize = g.transform.lossyScale.x;
                 if (runeSteps != null)   // lit from the sigil out, in held steps, reaching the edge as the stone rises
                 {
                     float progress = (Time.time - runeBorn[g]) / Mathf.Max(0.1f, b.windup);
