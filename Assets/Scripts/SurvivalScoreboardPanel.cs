@@ -24,7 +24,10 @@ public class SurvivalScoreboardPanel : MonoBehaviour
     void Update()
     {
         GameManager gm = GameManager.Instance;
-        if (gm == null || gm.IsPlaying) Destroy(gameObject);
+        if (gm == null || gm.IsPlaying) { Destroy(gameObject); return; }
+        // art: each listed hero's full portrait, made here, before the GUI draws (it can't be made mid-draw)
+        foreach (SurvivalScoreboard.Entry e in SurvivalScoreboard.Rows) HeroPortraits.Get(e.champion);
+        if (row != null) HeroPortraits.Get(row.champion);
     }
 
     void OnGUI()
@@ -34,8 +37,10 @@ public class SurvivalScoreboardPanel : MonoBehaviour
         GUI.depth = -5;
         Styles();
 
-        float boardH = 24f * (Mathf.Min(ShownRows, Mathf.Max(1, SurvivalScoreboard.Rows.Count)) + 1);
-        float w = 380f, h = 128f + boardH;
+        // art: rows tall enough for the hero portraits, and everything inside the felt's stitched edge
+        float boardH = SurvivalScoreboard.RowHeight * (Mathf.Min(ShownRows, Mathf.Max(1, SurvivalScoreboard.Rows.Count)) + 1);
+        const float inset = 28f;   // clear of the felt's stitching
+        float w = 440f, h = 150f + boardH;
         var panel = new Rect(16f, Mathf.Max(16f, (ScreenFrame.GuiHeight - h) * 0.5f), w, h);
         GUI.Box(panel, GUIContent.none, box);
 
@@ -43,13 +48,13 @@ public class SurvivalScoreboardPanel : MonoBehaviour
             : SurvivalScoreboard.Status == SurvivalScoreboard.State.Online ? "all players"
             : SurvivalScoreboard.Status == SurvivalScoreboard.State.Failed ? "offline: this computer only"
             : "loading...";
-        GUI.Label(new Rect(panel.x + 14f, panel.y + 8f, w - 28f, 30f), "SCOREBOARD", title);
-        GUI.Label(new Rect(panel.x + 14f, panel.y + 36f, w - 28f, 22f),
+        GUI.Label(new Rect(panel.x + inset, panel.y + 20f, w - inset * 2f, 30f), "SCOREBOARD", title);
+        GUI.Label(new Rect(panel.x + inset, panel.y + 50f, w - inset * 2f, 22f),
             where + (SurvivalScoreboard.RankOf(row) > 0 ? "   you: #" + SurvivalScoreboard.RankOf(row) : ""), text);
 
-        float fy = panel.y + 62f;
-        GUI.Label(new Rect(panel.x + 14f, fy, w - 28f, 26f), "Playing as " + (row != null ? row.name : SurvivalScoreboard.PlayerName), text);
-        SurvivalScoreboard.Draw(new Rect(panel.x + 14f, fy + 36f, w - 28f, boardH), Icons(), row, text, ShownRows);
+        float fy = panel.y + 76f;
+        GUI.Label(new Rect(panel.x + inset, fy, w - inset * 2f, 26f), "Playing as " + (row != null ? row.name : SurvivalScoreboard.PlayerName), text);
+        SurvivalScoreboard.Draw(new Rect(panel.x + inset, fy + 36f, w - inset * 2f, boardH), Icons(), row, text, ShownRows);
     }
 
     // Each champion's in-game sprite (ChampionSpawner's prefabs, their body), as the icons
@@ -69,18 +74,25 @@ public class SurvivalScoreboardPanel : MonoBehaviour
         return icons;
     }
 
+    // Art: the stitched felt card and the game's own type (display face for the title, body face for the
+    // rows), like the other papercraft info boxes; the flat navy box and default font stay as the fallback
     void Styles()
     {
         if (box != null) return;
-        var back = new Texture2D(1, 1);
-        back.SetPixel(0, 0, new Color(0.118f, 0.165f, 0.247f, 0.92f));
-        back.Apply();
         box = new GUIStyle(GUI.skin.box);
-        box.normal.background = back;
-        title = new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold };
+        if (!ArtLibrary.FeltBox(box))
+        {
+            var back = new Texture2D(1, 1);
+            back.SetPixel(0, 0, new Color(0.118f, 0.165f, 0.247f, 0.92f));
+            back.Apply();
+            box.normal.background = back;
+        }
+        title = new GUIStyle(GUI.skin.label) { fontSize = 24, fontStyle = PaperType.Display != null ? FontStyle.Normal : FontStyle.Bold };
+        if (PaperType.Display != null) title.font = PaperType.Display;
         title.normal.textColor = new Color(1f, 0.84f, 0.42f);
         text = new GUIStyle(GUI.skin.label) { fontSize = 15 };
-        text.normal.textColor = Color.white;
+        if (PaperType.Body != null) text.font = PaperType.Body;
+        text.normal.textColor = ArtLibrary.Cream;
     }
 }
 

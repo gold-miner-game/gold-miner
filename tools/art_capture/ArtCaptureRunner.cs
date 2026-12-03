@@ -16,6 +16,7 @@ using System;
 using System.Collections;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -395,10 +396,15 @@ public class ArtCaptureRunner : MonoBehaviour
                 break;
             case "time": Debug.Log("ART_CAPTURE_TIME " + StoreView.GrantConsoleItem("Time Machine")); break;   // the console's good Time Machine
             case "shield": Debug.Log("ART_CAPTURE_SHIELD " + StoreView.GrantConsoleItem("Shield")); break;   // the console's good Shield
-            case "confirm":
+            case "confirm":    // menu pages: the old new-game confirm (if this menu still has it),
+            case "newname":    // the New Game name entry,
+            case "settings":   // the Settings key list
                 var menu = FindFirstObjectByType<MainMenu>();
                 FieldInfo page = typeof(MainMenu).GetField("page", Private);
-                if (menu != null && page != null) page.SetValue(menu, Enum.Parse(page.FieldType, "ConfirmNew"));
+                string want = action == "confirm" ? "ConfirmNew" : action == "newname" ? "NewName" : "Settings";
+                if (menu != null && page != null && Enum.GetNames(page.FieldType).Contains(want))
+                    page.SetValue(menu, Enum.Parse(page.FieldType, want));
+                else Debug.Log("ART_CAPTURE_NOPAGE " + want);
                 break;
         }
         Debug.Log("ART_CAPTURE_TRIGGER " + action);
