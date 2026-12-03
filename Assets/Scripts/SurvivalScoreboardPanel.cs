@@ -62,8 +62,8 @@ public class SurvivalScoreboardPanel : MonoBehaviour
         Styles();
 
         // art: a card in the middle that fits what the board holds: one column of up to ten runs, a second
-        // column only past ten, your best right under the list, Close at the foot. It grows as the board
-        // fills, so a young board never shows an empty frame
+        // column only past ten; under the list, this run and your best (one "new best" row when they are the
+        // same run); Close at the foot. It grows as the board fills, so a young board never shows an empty frame
         float rowH = SurvivalScoreboard.RowHeight;
         const float inset = 34f, gutter = 40f, oneColumn = 560f;
         int shown = Mathf.Clamp(SurvivalScoreboard.Rows.Count, 1, ShownRows);
@@ -71,7 +71,11 @@ public class SurvivalScoreboardPanel : MonoBehaviour
         float colW = oneColumn - inset * 2f;
         float w = two ? oneColumn * 2f - inset * 2f + gutter : oneColumn;
         float listH = rowH * (Mathf.Min(shown, PerColumn) + 1);
-        float h = 96f + listH + 26f + rowH + 24f + 58f + 30f;
+        string who = row != null ? row.name : SurvivalScoreboard.PlayerName;
+        SurvivalScoreboard.Entry best = SurvivalScoreboard.BestOf(who);
+        bool newBest = row != null && best != null && best.id == row.id;
+        int pinned = row == null || newBest ? 1 : 2;   // this run, your best: one row when they are the same run
+        float h = 96f + listH + pinned * (26f + rowH) + 24f + 58f + 30f;
         var panel = new Rect((ScreenFrame.GuiWidth - w) * 0.5f, Mathf.Max(8f, (ScreenFrame.GuiHeight - h) * 0.5f), w, h);
         GUI.Box(panel, GUIContent.none, box);
 
@@ -79,27 +83,41 @@ public class SurvivalScoreboardPanel : MonoBehaviour
             : SurvivalScoreboard.Status == SurvivalScoreboard.State.Online ? "all players"
             : SurvivalScoreboard.Status == SurvivalScoreboard.State.Failed ? "offline: this computer only"
             : "loading...";
-        string who = row != null ? row.name : SurvivalScoreboard.PlayerName;
         GUI.Label(new Rect(panel.x + inset, panel.y + 22f, w - inset * 2f, 34f), "SCOREBOARD", title);
-        int rank = SurvivalScoreboard.RankOf(row);
         GUI.Label(new Rect(panel.x + inset, panel.y + 58f, w - inset * 2f, 24f),
-            "Top " + ShownRows + ", " + where + (rank > 0 ? "    this run: #" + rank : ""), text);
+            "Top " + ShownRows + ", " + where + "    playing as " + who, text);
 
         float ly = panel.y + 96f;
         SurvivalScoreboard.Draw(new Rect(panel.x + inset, ly, colW, listH), Icons(), row, text, PerColumn, 0);
         if (two)
             SurvivalScoreboard.Draw(new Rect(panel.x + inset + colW + gutter, ly, colW, listH), Icons(), row, text, PerColumn, PerColumn);
 
-        // your best, pinned under the board (rank "-" when it is not in the top 20)
+        // pinned under the board: this run, then your best (rank "-" when off the top 20); when this run is
+        // your best, one row says so
         float by = ly + listH + 26f;
-        GUI.Label(new Rect(panel.x + inset, by - 24f, colW, 22f), "Your best, playing as " + who, text);
-        SurvivalScoreboard.Entry best = SurvivalScoreboard.BestOf(who);
-        if (best != null)
-            SurvivalScoreboard.DrawRow(new Rect(panel.x + inset, by, colW, rowH), best, SurvivalScoreboard.RankOf(best), Icons(), best, text);
-        else GUI.Label(new Rect(panel.x + inset, by, colW, rowH), "No runs yet", text);
+        if (row != null)
+        {
+            Pinned(new Rect(panel.x + inset, by, colW, rowH), newBest ? "This run: new best!" : "This run", row, newBest);
+            by += 26f + rowH;
+        }
+        if (!newBest)
+        {
+            if (best != null) Pinned(new Rect(panel.x + inset, by, colW, rowH), "Your best", best, false);
+            else GUI.Label(new Rect(panel.x + inset, by, colW, rowH), "No runs yet", text);
+        }
 
         var closeRect = new Rect(panel.center.x - 110f, panel.yMax - 30f - 52f, 220f, 52f);
         if (GUI.Button(closeRect, "Close")) Close();
+    }
+
+    // A labelled row under the board; a new best gets its label in gold
+    void Pinned(Rect r, string label, SurvivalScoreboard.Entry e, bool gold)
+    {
+        Color was = text.normal.textColor;
+        if (gold) text.normal.textColor = new Color(1f, 0.84f, 0.42f);
+        GUI.Label(new Rect(r.x, r.y - 24f, r.width, 22f), label, text);
+        text.normal.textColor = was;
+        SurvivalScoreboard.DrawRow(r, e, SurvivalScoreboard.RankOf(e), Icons(), row, text);
     }
 
     // Each champion's in-game sprite (ChampionSpawner's prefabs, their body), as the icons
