@@ -151,6 +151,19 @@ public class ArtCaptureRunner : MonoBehaviour
     {
         const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
         GameManager gm = GameManager.Instance;
+        // "earn<amount>" (survival): bank that much real round gold, then lose the run, so the scoreboard
+        // records and ranks a run with gold (e.g. level_survival:earn1200). Captures never post online
+        // (capture.ps1 empties the scoreboard url), so these runs stay on the capture copy's own board
+        if (action.StartsWith("earn", StringComparison.Ordinal) && int.TryParse(action.Substring(4), out int earned))
+        {
+            if (gm != null)
+            {
+                gm.AddPlayerMoney(earned);
+                typeof(GameManager).GetMethod("EndRound", Private)?.Invoke(gm, new object[] { false, "art capture" });
+            }
+            Debug.Log("ART_CAPTURE_EARN " + earned + " money " + (gm != null ? gm.PlayerMoney : -1));
+            action = "earned";
+        }
         switch (action)
         {
             case "win":
