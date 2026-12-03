@@ -1,12 +1,16 @@
 using UnityEngine;
 
 // Owner: Butian (Survival mode)
-// The Survival scoreboard beside the HUD's end card, once a run of level_survival is over (LevelLoader
-// shows it from RecordRun). The left strip of the screen is free while the card sits in the middle.
+// The Survival scoreboard, once a run of level_survival is over (LevelLoader shows it from RecordRun).
+// Art: it pops out large in the middle, over the HUD's end card: the top 20 in two columns of ten, and your
+// own best run pinned underneath (even when it is off the board). Close (or Enter) puts it away and the end
+// card is there. While it is up, a clear full-screen blocker keeps clicks from reaching the end card below.
 // The name is the save slot's (New Game asks for it), so nothing is typed here; the shared board refreshes on open.
 public class SurvivalScoreboardPanel : MonoBehaviour
 {
-    const int ShownRows = 10;
+    const int ShownRows = SurvivalScoreboard.MaxRows;   // the top 20, in two columns of ten
+    const int PerColumn = 10;
+    GameObject blocker;
 
     SurvivalScoreboard.Entry row;
     Sprite[] icons;
@@ -18,7 +22,24 @@ public class SurvivalScoreboardPanel : MonoBehaviour
         var panel = go.AddComponent<SurvivalScoreboardPanel>();
         panel.row = row;
         SurvivalScoreboard.Refresh(panel);
+        panel.Block();
     }
+
+    // A clear full-screen uGUI image above the HUD: the end card's buttons below can't be clicked through
+    // the board (IMGUI draws on top but doesn't stop uGUI clicks)
+    void Block()
+    {
+        blocker = new GameObject("Scoreboard Click Blocker", typeof(Canvas), typeof(UnityEngine.UI.GraphicRaycaster), typeof(UnityEngine.UI.Image));
+        blocker.transform.SetParent(transform, false);
+        Canvas c = blocker.GetComponent<Canvas>();
+        c.renderMode = RenderMode.ScreenSpaceOverlay;
+        c.sortingOrder = 30000;
+        var img = blocker.GetComponent<UnityEngine.UI.Image>();
+        img.color = new Color(0f, 0f, 0f, 0.35f);   // and a soft dimming of the scene behind the board
+        img.raycastTarget = true;
+    }
+
+    void Close() { Sfx.Ui("ui_click"); Destroy(gameObject); }
 
     // The run record keeps going while it's on screen; a restart or a scene change ends it with the scene
     void Update()
@@ -28,6 +49,9 @@ public class SurvivalScoreboardPanel : MonoBehaviour
         // art: each listed hero's full portrait, made here, before the GUI draws (it can't be made mid-draw)
         foreach (SurvivalScoreboard.Entry e in SurvivalScoreboard.Rows) HeroPortraits.Get(e.champion);
         if (row != null) HeroPortraits.Get(row.champion);
+        SurvivalScoreboard.Entry best = SurvivalScoreboard.BestOf(row != null ? row.name : SurvivalScoreboard.PlayerName);
+        if (best != null) HeroPortraits.Get(best.champion);
+        if (KeyHotkeys.Pressed(KeyCode.Return) || KeyHotkeys.Pressed(KeyCode.KeypadEnter)) Close();
     }
 
     void OnGUI()
@@ -37,24 +61,40 @@ public class SurvivalScoreboardPanel : MonoBehaviour
         GUI.depth = -5;
         Styles();
 
-        // art: rows tall enough for the hero portraits, and everything inside the felt's stitched edge
-        float boardH = SurvivalScoreboard.RowHeight * (Mathf.Min(ShownRows, Mathf.Max(1, SurvivalScoreboard.Rows.Count)) + 1);
-        const float inset = 28f;   // clear of the felt's stitching
-        float w = 440f, h = 150f + boardH;
-        var panel = new Rect(16f, Mathf.Max(16f, (ScreenFrame.GuiHeight - h) * 0.5f), w, h);
+        // art: a big card in the middle: two columns of ten, your best underneath, Close at the foot
+        float rowH = SurvivalScoreboard.RowHeight;
+        const float inset = 34f, gutter = 40f;
+        float w = 1120f, colW = (w - inset * 2f - gutter) * 0.5f;
+        float listH = rowH * (PerColumn + 1);
+        float h = 96f + listH + 26f + rowH + 24f + 58f + 30f;
+        var panel = new Rect((ScreenFrame.GuiWidth - w) * 0.5f, Mathf.Max(8f, (ScreenFrame.GuiHeight - h) * 0.5f), w, h);
         GUI.Box(panel, GUIContent.none, box);
 
         string where = !SurvivalScoreboard.OnlineConfigured ? "this computer only"
             : SurvivalScoreboard.Status == SurvivalScoreboard.State.Online ? "all players"
             : SurvivalScoreboard.Status == SurvivalScoreboard.State.Failed ? "offline: this computer only"
             : "loading...";
-        GUI.Label(new Rect(panel.x + inset, panel.y + 20f, w - inset * 2f, 30f), "SCOREBOARD", title);
-        GUI.Label(new Rect(panel.x + inset, panel.y + 50f, w - inset * 2f, 22f),
-            where + (SurvivalScoreboard.RankOf(row) > 0 ? "   you: #" + SurvivalScoreboard.RankOf(row) : ""), text);
+        string who = row != null ? row.name : SurvivalScoreboard.PlayerName;
+        GUI.Label(new Rect(panel.x + inset, panel.y + 22f, w - inset * 2f, 34f), "SCOREBOARD", title);
+        int rank = SurvivalScoreboard.RankOf(row);
+        GUI.Label(new Rect(panel.x + inset, panel.y + 58f, w - inset * 2f, 24f),
+            "Top " + ShownRows + ", " + where + "      Playing as " + who + (rank > 0 ? "      this run: #" + rank : ""), text);
 
-        float fy = panel.y + 76f;
-        GUI.Label(new Rect(panel.x + inset, fy, w - inset * 2f, 26f), "Playing as " + (row != null ? row.name : SurvivalScoreboard.PlayerName), text);
-        SurvivalScoreboard.Draw(new Rect(panel.x + inset, fy + 36f, w - inset * 2f, boardH), Icons(), row, text, ShownRows);
+        float ly = panel.y + 96f;
+        SurvivalScoreboard.Draw(new Rect(panel.x + inset, ly, colW, listH), Icons(), row, text, PerColumn, 0);
+        if (SurvivalScoreboard.Rows.Count > PerColumn)
+            SurvivalScoreboard.Draw(new Rect(panel.x + inset + colW + gutter, ly, colW, listH), Icons(), row, text, PerColumn, PerColumn);
+
+        // your best, pinned under the board (rank "-" when it is not in the top 20)
+        float by = ly + listH + 26f;
+        GUI.Label(new Rect(panel.x + inset, by - 24f, 300f, 22f), "Your best", text);
+        SurvivalScoreboard.Entry best = SurvivalScoreboard.BestOf(who);
+        if (best != null)
+            SurvivalScoreboard.DrawRow(new Rect(panel.x + inset, by, colW, rowH), best, SurvivalScoreboard.RankOf(best), Icons(), best, text);
+        else GUI.Label(new Rect(panel.x + inset, by, colW, rowH), "No runs yet", text);
+
+        var closeRect = new Rect(panel.center.x - 110f, panel.yMax - 30f - 52f, 220f, 52f);
+        if (GUI.Button(closeRect, "Close")) Close();
     }
 
     // Each champion's in-game sprite (ChampionSpawner's prefabs, their body), as the icons
