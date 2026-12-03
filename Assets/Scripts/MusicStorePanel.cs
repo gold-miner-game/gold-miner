@@ -13,6 +13,8 @@ public class MusicStorePanel : MonoBehaviour
     float timeScaleBefore = 1f;
     string message = "";
     Vector2 scroll;
+    int keyRow = -1;      // keyboard: -1 the radio, 0.. the songs (Up / Down), Enter does the row's button
+    float openedAt;       // keys wait a moment, so nothing pressed while walking in acts on the card
     GUIStyle titleStyle, rowStyle, noteStyle;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -26,6 +28,7 @@ public class MusicStorePanel : MonoBehaviour
         var panel = go.AddComponent<MusicStorePanel>();
         panel.node = node;
         panel.timeScaleBefore = Time.timeScale > 0f ? Time.timeScale : 1f;
+        panel.openedAt = Time.unscaledTime;
         Time.timeScale = 0f;
         Open = panel;
         PlayAnalytics.NodeEnter(node != null ? node.id : "music_store");
@@ -151,12 +154,31 @@ public class MusicStorePanel : MonoBehaviour
 
         string picked = MusicLibrary.SelectedId;
         SoundDirector.Song now = SoundDirector.NowPlaying;
+        var songs = MusicLibrary.Songs;
+
+        // Keyboard twins of the clicks: Esc / E leave, Up / Down pick a row, Enter its Pick / Buy, Q / R back / next on the radio
+        bool rowAction = false;
+        if (Time.unscaledTime - openedAt < 0.2f) { }
+        else if (KeyHotkeys.Pressed(KeyCode.Escape)) { Sfx.Ui("ui_click"); Leave(); return; }
+        if (Time.unscaledTime - openedAt < 0.2f) { }
+        else if (KeyHotkeys.Pressed(KeyCode.UpArrow, KeyCode.W)) keyRow = Mathf.Max(-1, keyRow - 1);
+        else if (KeyHotkeys.Pressed(KeyCode.DownArrow, KeyCode.S)) keyRow = Mathf.Min(songs.Count - 1, keyRow + 1);
+        else if (KeyHotkeys.Pressed(KeyCode.Return, KeyCode.KeypadEnter, KeyCode.E)) rowAction = true;
+        else if (picked == null && SoundDirector.CanSkip && KeyHotkeys.Pressed(KeyCode.Q)) { SoundDirector.PreviousSong(); Sfx.Ui("ui_click"); }
+        else if (picked == null && SoundDirector.CanSkip && KeyHotkeys.Pressed(KeyCode.R)) { SoundDirector.NextSong(); Sfx.Ui("ui_click"); }
+        keyRow = Mathf.Clamp(keyRow, -1, songs.Count - 1);
+        if (rowAction && keyRow == -1 && picked != null) { Sfx.Ui("ui_click"); Pick(null); }
         // The radio first: the clear way back to the game's own rotation
         RadioStrip(new Rect(x, y, w - 16f, RowH), picked == null);
+        if (keyRow == -1) KeyMark(new Rect(x, y, w - 16f, RowH));
         y += RowH + RowGap + 4f;
 
-        var songs = MusicLibrary.Songs;
         float listHeight = box.yMax - 116f - y;
+        if (keyRow >= 0)   // keep the keyboard's row in view
+        {
+            float top = keyRow * (RowH + RowGap);
+            scroll.y = Mathf.Clamp(scroll.y, top + RowH - listHeight, top);
+        }
         var view = new Rect(0f, 0f, w - 16f, songs.Count * (RowH + RowGap));
         scroll = GUI.BeginScrollView(new Rect(x, y, w, listHeight), scroll, view);
         for (int i = 0; i < songs.Count; i++)
@@ -169,19 +191,35 @@ public class MusicStorePanel : MonoBehaviour
             Split(song.title, out string title, out string style);
             string price = owned ? "Owned" : free ? "Free" : "$" + song.price.ToString("N0");
             string action = isPick ? null : !owned && !free ? "Buy" : "Pick";
-            Strip(new Rect(0f, i * (RowH + RowGap), view.width, RowH), recordArt, hearing, title, style, price, isPick, hearing,
-                  action, () =>
-                  {
-                      if (owned) Pick(song.id);
-                      else if (free) { Buy(song); if (MusicLibrary.IsOwned(song.id)) Pick(song.id); }   // a free song: taken and picked in one click (Buy's message stays if it failed)
-                      else Buy(song);
-                  });
+            System.Action act = () =>
+            {
+                if (owned) Pick(song.id);
+                else if (free) { Buy(song); if (MusicLibrary.IsOwned(song.id)) Pick(song.id); }   // a free song: taken and picked in one click (Buy's message stays if it failed)
+                else Buy(song);
+            };
+            Rect row = new Rect(0f, i * (RowH + RowGap), view.width, RowH);
+            Strip(row, recordArt, hearing, title, style, price, isPick, hearing, action, act);
+            if (i == keyRow)
+            {
+                KeyMark(row);
+                if (rowAction && action != null) { Sfx.Ui("ui_click"); act(); }
+            }
         }
         if (songs.Count == 0) GUI.Label(new Rect(0f, 0f, view.width, RowH), "No songs for sale yet", noteStyle);
         GUI.EndScrollView();
 
         GUI.Label(new Rect(x, box.yMax - 104f, w, 30f), message, noteStyle);
-        if (Button(new Rect(box.center.x - 90f, box.yMax - 64f, 180f, 46f), "Leave")) Leave();
+        GUI.Label(new Rect(x, box.yMax - 24f, w, 20f), "Up/Down pick   Enter / E pick or buy   Q/R radio song   Esc leave", noteStyle);
+        if (Button(new Rect(box.center.x - 90f, box.yMax - 64f, 180f, 46f), "Leave [Esc]")) Leave();
+    }
+
+    // The keyboard's row: a gold bar down its left edge
+    static void KeyMark(Rect r)
+    {
+        Color was = GUI.color;
+        GUI.color = new Color(1f, 0.84f, 0.42f);
+        GUI.DrawTexture(new Rect(r.x - 2f, r.y + 4f, 6f, r.height - 8f), Texture2D.whiteTexture);
+        GUI.color = was;
     }
 
     // The radio has track controls in place of the song rows' price and stamps.

@@ -23,7 +23,13 @@ public class MainMenu : MonoBehaviour
     const float ButtonHeight = 54f;
     const float ButtonGap = 14f;
 
-    enum Page { Main, ConfirmNew }
+    enum Page { Main, NewName, Continue, Replace, Settings }
+    const string NameField = "PlayerName";
+    string typedName = "";
+    bool nameFocused;
+    int replaceIndex = -1;   // New Game with three saves: the one it overwrites
+    bool deleting;           // Continue page: 1-3 delete instead of load
+    GUIStyle nameStyle;
 
     Page page = Page.Main;
     Texture2D gradient;
@@ -45,6 +51,9 @@ public class MainMenu : MonoBehaviour
 
     static bool HasProgress => ProgressStore.TutorialDone || ProgressStore.HasPickedCharacter;
 
+    // A save from before the named slots becomes the first slot
+    void Start() { SaveProfiles.AdoptOldSave(HasProgress); }
+
     static bool CanQuit => Application.platform != RuntimePlatform.WebGLPlayer;
 
     void Update()
@@ -58,8 +67,8 @@ public class MainMenu : MonoBehaviour
         }
         Keyboard keyboard = DeveloperConsole.CapturesInput ? null : Keyboard.current;
         if (keyboard == null || SoundPanel.IsOpen) return;   // keys belong to the Sound card while it is open
-        if (keyboard.escapeKey.wasPressedThisFrame && page != Page.Main) page = Page.Main;
-        else if (keyboard.enterKey.wasPressedThisFrame && page == Page.Main) StartGame();
+        if (keyboard.escapeKey.wasPressedThisFrame && page != Page.Main) { page = Page.Main; deleting = false; }
+        else if ((keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame) && page == Page.Main) MainChoice();
     }
 
     // Art: the main button is a felt sticker. Pressing it peels the sticker off, right to left, in
@@ -144,14 +153,23 @@ public class MainMenu : MonoBehaviour
         switch (page)
         {
             case Page.Main: DrawMain(w); break;
-            case Page.ConfirmNew: DrawConfirm(w); break;
+            case Page.NewName: DrawNewName(w); break;
+            case Page.Continue: DrawSlots(w, false); break;
+            case Page.Replace: DrawSlots(w, true); break;
+            case Page.Settings: DrawSettings(w, h); break;
         }
 
-        float best = PlayerPrefs.GetFloat(SurvivalLoader.BestTimeKey, 0f);
-        if (best > 0f)
+        if (page == Page.Main)
         {
-            int s = Mathf.FloorToInt(best);
-            GUI.Label(new Rect(0, h - 40, w, 24), "Best survival  " + (s / 60) + ":" + (s % 60).ToString("00"), footStyle);
+            float best = PlayerPrefs.GetFloat(SurvivalLoader.BestTimeKey, 0f);
+            string who = SaveProfiles.ActiveName;
+            string foot = who != null ? "Last played: " + who : "";
+            if (best > 0f && who != null)
+            {
+                int s = Mathf.FloorToInt(best);
+                foot += "   Best survival  " + (s / 60) + ":" + (s % 60).ToString("00");
+            }
+            if (foot != "") GUI.Label(new Rect(0, h - 40, w, 24), foot, footStyle);
         }
     }
 
@@ -159,47 +177,170 @@ public class MainMenu : MonoBehaviour
     {
         float x = (w - ButtonWidth) * 0.5f;
         float y = 290f;
+        bool saves = SaveProfiles.Slots.Count > 0;
         Rect main = new Rect(x, y, ButtonWidth, ButtonHeight);
-        string mainLabel = HasProgress ? "Continue" : "Start";
+        string mainLabel = saves ? "Continue [Enter]" : "New Game [Enter]";
         if (peeled) { }
         else if (peelStart >= 0f) DrawPeel(main, mainLabel);
-        else if (DrawButton(main, mainLabel, true)) StartGame();
+        else if (DrawButton(main, mainLabel, true)) MainChoice();
         y += ButtonHeight + ButtonGap;
-        if (HasProgress)
+        if (saves)
         {
-            if (DrawButton(new Rect(x, y, ButtonWidth, ButtonHeight), "New Game", false)) page = Page.ConfirmNew;
+            if (DrawButton(new Rect(x, y, ButtonWidth, ButtonHeight), "New Game [N]", false, null, KeyCode.N)) BeginNewGame();
             y += ButtonHeight + ButtonGap;
         }
-        if (DrawButton(new Rect(x, y, ButtonWidth, ButtonHeight), "Sound", false)) SoundPanel.Show();
+        if (DrawButton(new Rect(x, y, ButtonWidth, ButtonHeight), "Settings [S]", false, null, KeyCode.S)) page = Page.Settings;
         y += ButtonHeight + ButtonGap;
-        if (CanQuit && DrawButton(new Rect(x, y, ButtonWidth, ButtonHeight), "Quit", false)) Application.Quit();
+        if (CanQuit && DrawButton(new Rect(x, y, ButtonWidth, ButtonHeight), "Quit [Q]", false, null, KeyCode.Q)) Application.Quit();
     }
 
-    void DrawConfirm(float w)
+    // Enter / the main button: the saves to continue, or a new game when there are none
+    void MainChoice()
     {
-        Rect panel = new Rect((w - 560f) * 0.5f, 290f, 560f, 220f);
+        if (peelStart >= 0f || peeled) return;
+        if (SaveProfiles.Slots.Count > 0) { page = Page.Continue; deleting = false; }
+        else BeginNewGame();
+    }
+
+    void BeginNewGame()
+    {
+        typedName = "";
+        nameFocused = false;
+        if (SaveProfiles.Full) { replaceIndex = -1; page = Page.Replace; }
+        else { replaceIndex = -1; page = Page.NewName; }
+    }
+
+    // New Game: the player's name (it is also their name on the Survival scoreboard)
+    void DrawNewName(float w)
+    {
+        Rect panel = new Rect((w - 560f) * 0.5f, 280f, 560f, 250f);
         DrawPanel(panel);
-        GUI.Label(new Rect(panel.x + 30f, panel.y + 28f, panel.width - 60f, 80f),
-            "Start over?\nThe map, your character and your wallet are reset.", bodyStyle);
+        string what = replaceIndex >= 0 ? "Replaces " + SaveProfiles.Slots[replaceIndex].name + "'s save." : "A new save.";
+        GUI.Label(new Rect(panel.x + 30f, panel.y + 20f, panel.width - 60f, 56f), "Your name\n" + what, bodyStyle);
+
+        Event e = Event.current;
+        if (e.type == EventType.KeyDown && (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter))
+        {
+            e.Use();
+            StartNewGame();
+            return;
+        }
+        GUI.SetNextControlName(NameField);
+        typedName = GUI.TextField(new Rect(panel.x + 90f, panel.y + 92f, panel.width - 180f, 40f), typedName ?? "", 16, nameStyle);
+        if (!nameFocused) { GUI.FocusControl(NameField); nameFocused = true; }
+
         float bw = (panel.width - 90f) * 0.5f;
-        if (DrawButton(new Rect(panel.x + 30f, panel.yMax - 84f, bw, ButtonHeight), "Cancel", false)) page = Page.Main;
-        if (DrawButton(new Rect(panel.x + 60f + bw, panel.yMax - 84f, bw, ButtonHeight), "Start over", true, Danger)) NewGame();
+        if (DrawButton(new Rect(panel.x + 30f, panel.yMax - 84f, bw, ButtonHeight), "Back [Esc]", false)) page = Page.Main;
+        if (DrawButton(new Rect(panel.x + 60f + bw, panel.yMax - 84f, bw, ButtonHeight), "Start [Enter]", true)) StartNewGame();
+    }
+
+    void StartNewGame()
+    {
+        string name = SaveProfiles.Clean(typedName);
+        if (name.Length == 0) return;   // a name is needed
+        if (!SaveProfiles.Create(name, replaceIndex)) return;
+        GUI.FocusControl(null);
+        page = Page.Main;
+        StartGame();   // the sticker peels, then the map (the tutorial first, for a new save)
+    }
+
+    // Continue: up to three saves, 1 / 2 / 3. D switches to deleting. Replace: the one New Game overwrites
+    void DrawSlots(float w, bool replacing)
+    {
+        var slots = SaveProfiles.Slots;
+        float rowH = ButtonHeight, gap = 12f;
+        float h = 96f + slots.Count * (rowH + gap) + ButtonHeight + 30f;
+        Rect panel = new Rect((w - 600f) * 0.5f, 270f, 600f, h);
+        DrawPanel(panel);
+        string head = replacing ? "All " + SaveProfiles.MaxSlots + " saves are used. Pick one to replace:"
+                    : deleting ? "Delete which save? (it can't be undone)" : "Continue as:";
+        GUI.Label(new Rect(panel.x + 30f, panel.y + 24f, panel.width - 60f, 50f), head, bodyStyle);
+
+        float y = panel.y + 80f;
+        for (int i = 0; i < slots.Count; i++)
+        {
+            SaveProfiles.Slot slot = slots[i];
+            string label = (i + 1) + "   " + slot.name + "   " + (slot.saved ?? "");
+            if (deleting && !replacing) label = "Delete " + slot.name + "  [" + (i + 1) + "]";
+            else label += "   [" + (i + 1) + "]";
+            Color? tint = deleting && !replacing ? Danger : (Color?)null;
+            if (DrawButton(new Rect(panel.x + 30f, y, panel.width - 60f, rowH), label, !deleting, tint, KeyCode.Alpha1 + i)
+                || KeyHotkeys.Pressed(KeyCode.Keypad1 + i))
+            {
+                if (replacing) { replaceIndex = i; typedName = ""; nameFocused = false; page = Page.NewName; }
+                else if (deleting)
+                {
+                    SaveProfiles.Delete(i);
+                    deleting = false;
+                    if (SaveProfiles.Slots.Count == 0) page = Page.Main;
+                }
+                else
+                {
+                    SaveProfiles.Pick(i);
+                    page = Page.Main;
+                    StartGame();
+                }
+                return;
+            }
+            y += rowH + gap;
+        }
+
+        float bw = (panel.width - 90f) * 0.5f;
+        float by = panel.yMax - ButtonHeight - 20f;
+        if (DrawButton(new Rect(panel.x + 30f, by, bw, ButtonHeight), "Back [Esc]", false)) { page = Page.Main; deleting = false; }
+        if (!replacing && DrawButton(new Rect(panel.x + 60f + bw, by, bw, ButtonHeight), deleting ? "Cancel delete [D]" : "Delete a save [D]", false, null, KeyCode.D))
+            deleting = !deleting;
+    }
+
+    // Settings: every key the game uses, and the Sound card
+    static readonly string[,] Controls =
+    {
+        { "Move", "W A S D  or  Arrow keys" },
+        { "Character skill", "K  (hold for held skills)" },
+        { "Cut nearby ropes", "J" },
+        { "Pause / back", "Esc" },
+        { "Restart the round", "R" },
+        { "Back to map after a win", "Enter" },
+        { "Talk / play as a friend (camp)", "E  /  Enter" },
+        { "Next line, skip a film", "any key" },
+        { "Story choices", "1 / 2,  Left / Right,  A / D" },
+        { "Store: buy / leave", "1 - 5  /  Esc or E" },
+        { "Music store", "Up/Down or W/S, Enter or E, Esc" },
+        { "Pause menu", "S sound, R restart, Q quit" },
+        { "Sound card", "Up/Down pick, Left/Right volume, M mute" },
+        { "Developer console", "` (needs a login)" },
+    };
+
+    void DrawSettings(float w, float h)
+    {
+        int n = Controls.GetLength(0);
+        float rowH = 26f;
+        Rect panel = new Rect((w - 760f) * 0.5f, 262f, 760f, Mathf.Min(h - 280f, 74f + n * rowH + ButtonHeight + 30f));
+        DrawPanel(panel);
+        var left = new GUIStyle(bodyStyle) { alignment = TextAnchor.MiddleLeft, fontSize = 16, wordWrap = false };
+        var right = new GUIStyle(left) { fontStyle = FontStyle.Bold };
+        right.normal.textColor = Gold;
+        GUI.Label(new Rect(panel.x, panel.y + 14f, panel.width, 30f), "Controls", bodyStyle);
+        float y = panel.y + 48f;
+        for (int i = 0; i < n; i++)
+        {
+            GUI.Label(new Rect(panel.x + 40f, y, 330f, rowH), Controls[i, 0], left);
+            GUI.Label(new Rect(panel.x + 380f, y, panel.width - 420f, rowH), Controls[i, 1], right);
+            y += rowH;
+        }
+        float bw = (panel.width - 90f) * 0.5f;
+        float by = panel.yMax - ButtonHeight - 16f;
+        if (DrawButton(new Rect(panel.x + 30f, by, bw, ButtonHeight), "Back [Esc]", false)) page = Page.Main;
+        if (DrawButton(new Rect(panel.x + 60f + bw, by, bw, ButtonHeight), "Sound [S]", false, null, KeyCode.S)) SoundPanel.Show();
     }
 
     void Play()
     {
-        // Continuing keeps one-time stories seen. NewGame resets them with the save.
+        // The picked save is already in place (SaveProfiles); the map opens on it
         GameFlow.Instance.OpenMap();
     }
 
-    // A fresh save: no cleared nodes, no character, no money. The run record is rebuilt on role pick
-    void NewGame()
-    {
-        ProgressStore.ResetAll();
-        GameFlow.Instance.OpenMap();
-    }
-
-    bool DrawButton(Rect rect, string label, bool primary, Color? tint = null)
+    bool DrawButton(Rect rect, string label, bool primary, Color? tint = null, KeyCode hotkey = KeyCode.None)
     {
         bool hot = rect.Contains(Event.current.mousePosition);
         Color before = GUI.backgroundColor;
@@ -217,7 +358,8 @@ public class MainMenu : MonoBehaviour
         }
         buttonStyle.normal.textColor = hot ? Gold : (crafted ? Cream : TextBright);
         if (tint != null) buttonStyle.normal.textColor = TextBright;
-        bool pressed = GUI.Button(rect, label, buttonStyle);
+        bool pressed = GUI.Button(rect, label, buttonStyle)
+                    || (hotkey != KeyCode.None && KeyHotkeys.Pressed(hotkey));
         if (pressed) Sfx.Ui("ui_click");   // sound
         return pressed;
     }
@@ -269,6 +411,7 @@ public class MainMenu : MonoBehaviour
         buttonStyle = new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
         bodyStyle = new GUIStyle(GUI.skin.label) { fontSize = 17, wordWrap = true, alignment = TextAnchor.UpperCenter };
         bodyStyle.normal.textColor = TextBright;
+        nameStyle = new GUIStyle(GUI.skin.textField) { fontSize = 24, alignment = TextAnchor.MiddleCenter };
         footStyle = new GUIStyle(GUI.skin.label) { fontSize = 15, alignment = TextAnchor.MiddleCenter };
         footStyle.normal.textColor = TextDim;
         if (crafted) { taglineStyle.normal.textColor = Cream; footStyle.normal.textColor = Cream; }

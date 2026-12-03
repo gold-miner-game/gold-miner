@@ -25,6 +25,21 @@ public class Hook : MonoBehaviour
              "(a maze miner's neighbouring walls). 0: every rock stops the hook (the world map's eye miners)")]
     public float wallGrace = 0.25f;
 
+    // The rock rule decides which enemy this hook belongs to (docs/roam-enemies.md): a hook that a rock
+    // here would stop is the Burrow Bandit's iron grapple on a chain; one that flies over rocks (or a
+    // level with no blocking rocks) is the mine-shaft miner's brass claw. PaperMiners / PaperClaws read
+    // this once, when they first dress the hook, so every hook looks like the kind it plays as.
+    public bool StopsAtRocks
+    {
+        get
+        {
+            if (passRocks) return false;
+            foreach (Rock rock in FindObjectsByType<Rock>(FindObjectsSortMode.None))
+                if (rock != null && rock.isActiveAndEnabled && !rock.hookPasses) return true;
+            return false;
+        }
+    }
+
     [Header("Look")]
     public Color defaultColor = Color.yellow;
     public Material lineMaterial;    // defaults to the material of this object's sprite

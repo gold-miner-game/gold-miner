@@ -156,7 +156,10 @@ public class PaperMiners : MonoBehaviour
         // PaperMineCart draws it, so no timber frame, winch or rim cat here
         if (hole != null && hole.GetComponent<RedEnemy>() != null) { walkers.Add(hook); return true; }
         bool onMap = MapHub.Active != null || UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "world_map";
-        if (onMap && duck != null && aim != null && strain != null)
+        // A miner that rocks stop is a Burrow Bandit wherever it is (Hook.StopsAtRocks); one whose hook
+        // flies over rocks keeps the mine shaft and brass claw
+        bool burrow = onMap || hook.StopsAtRocks;
+        if (burrow && duck != null && aim != null && strain != null)
         {
             Component owner = brain != null ? (Component)brain : hole;
             SpriteRenderer disc = owner != null ? owner.GetComponent<SpriteRenderer>() : null;

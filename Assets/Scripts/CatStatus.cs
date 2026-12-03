@@ -8,6 +8,8 @@ public class CatStatus : CrossLevelStatus
     float rollCooldown = 1f;
     bool seeded;
 
+    public override int getBaseHp() { return 2; }
+
     public virtual float getRollSpeedMultiplier() { return rollSpeedMultiplier; }
     public virtual void setRollSpeedMultiplier(float value) { rollSpeedMultiplier = value; }
 

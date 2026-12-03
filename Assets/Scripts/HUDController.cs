@@ -1131,14 +1131,16 @@ public class HUDController : MonoBehaviour
         // Sound: the papercraft Sound card (volumes, mute, now playing with back / next) over a hidden card
         pauseCard = card;
         y -= PopupButtonHeight + buttonGap;
-        PopupButton(card, PopupStyle.Secondary, "Sound", null, size, new Vector2(0f, y), OpenSoundFromPause);
+        KeyHotkeys.Bind(PopupButton(card, PopupStyle.Secondary, "Sound", "S", size, new Vector2(0f, y), OpenSoundFromPause),
+            UnityEngine.InputSystem.Key.S);
         if (!hub)
         {
             y -= PopupButtonHeight + buttonGap;
             PopupButton(card, PopupStyle.Secondary, "Restart", "R", size, new Vector2(0f, y), RestartFromPause);
         }
         y -= PopupButtonHeight + buttonGap;
-        PopupButton(card, PopupStyle.Danger, hub ? "Quit to Menu" : "Quit to Map", null, size, new Vector2(0f, y), QuitToMap);
+        KeyHotkeys.Bind(PopupButton(card, PopupStyle.Danger, hub ? "Quit to Menu" : "Quit to Map", "Q", size, new Vector2(0f, y), QuitToMap),
+            UnityEngine.InputSystem.Key.Q);
         top -= buttonsHeight;
 
         if (!hub)
@@ -1357,11 +1359,18 @@ public class HUDController : MonoBehaviour
             // Keep face color white so TMP <color=#FF8C14> stays orange (Label.Apply multiplies tint).
             livesText.color = Color.white;
             livesText.text = !rowStyle
-                ? "Life: <color=#FFFFFF>" + baseLives + "</color> <color=#FF8C14>+" + bonus + "</color>"
-                : "<color=#FFFFFF>" + mark + baseLives + "</color> <color=#FF8C14>+" + bonus + "</color>";
+                ? "Life: <color=#FFFFFF>" + baseLives + "</color> <color=#FF8C14>+" + bonus + "</color>" + MaxOf(gm, shownLives)
+                : "<color=#FFFFFF>" + mark + baseLives + "</color> <color=#FF8C14>+" + bonus + "</color>" + MaxOf(gm, shownLives);
         }
-        else if (!rowStyle) { livesText.text = "Life: " + gm.Lives; lives.Apply(moneyFlashScale); }
-        else { livesText.text = (StatRows || lifeRow != null ? "\u00D7" : "x") + gm.Lives; lives.Apply(moneyFlashScale); }
+        else if (!rowStyle) { livesText.text = "Life: " + gm.Lives + MaxOf(gm, gm.Lives); lives.Apply(moneyFlashScale); }
+        else { livesText.text = (StatRows || lifeRow != null ? "\u00D7" : "x") + gm.Lives + MaxOf(gm, gm.Lives); lives.Apply(moneyFlashScale); }
+    }
+
+    // "/max": health is out of the round's max health (GameManager.MaxLives)
+    static string MaxOf(GameManager gm, int shown)
+    {
+        int max = Mathf.Max(gm.MaxLives, shown);
+        return max > 0 && max < 100 ? "/" + max : "";
     }
 
     // The map node's name ("LEVEL 4") when the map sent us here, else "LV 4/10" for editor N/P play;
@@ -1773,7 +1782,7 @@ public class HUDController : MonoBehaviour
         else
         {
             AddButton(PopupStyle.Primary, "Retry", "R", RetryLevel);
-            if (map) AddButton(PopupStyle.Secondary, "Back to Map", null, LeaveAfterLoss);
+            if (map) AddButton(PopupStyle.Secondary, "Back to Map", "Esc", LeaveAfterLoss);
         }
 
         // Rows top-down, 20 px apart: (height, builder at the row's center y)
@@ -1859,7 +1868,9 @@ public class HUDController : MonoBehaviour
         float x = -rect.sizeDelta.x * 0.5f + width * 0.5f;
         foreach (var b in buttons)
         {
-            PopupButton(rect, b.style, b.text, b.key, new Vector2(width, PopupButtonHeight), new Vector2(x, 0f), b.click);
+            Button made = PopupButton(rect, b.style, b.text, b.key, new Vector2(width, PopupButtonHeight), new Vector2(x, 0f), b.click);
+            // Enter and R are handled by HandlePopupKeys / GameManager; Esc (Back to Map after a loss) is this button's own
+            if (b.key == "Esc") KeyHotkeys.Bind(made, UnityEngine.InputSystem.Key.Escape);
             x += width + gap;
         }
     }

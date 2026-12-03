@@ -1,0 +1,260 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Text;
+using UnityEngine;
+using UnityEngine.Networking;
+
+// Owner: Butian (Survival mode)
+// The Survival scoreboard, shared by every player: one row per finished run with the player's name,
+// the champion played (its in-game sprite as the icon), the time survived and the gold eaten, ranked
+// by gold, then by time.
+//
+// Online: rows go to a shared table over HTTPS (a Supabase project's REST API, see
+// docs/survival-scoreboard.md), so any player on any computer, the web build included, sees the same
+// board. The address and the public key come from Resources/Online/scoreboard.json; without that file
+// (or offline) the board falls back to this computer's own runs (PlayerPrefs) and says so.
+//
+// The real Survival is level_survival (LevelLoader's waves): LevelLoader.RecordRun calls Record when
+// a run ends, and SurvivalScoreboardPanel shows the board beside the HUD's end card.
+public static class SurvivalScoreboard
+{
+    public const string LocalKey = "survival_scoreboard";
+    public const int MaxRows = 20;
+
+    static readonly string[] championNames = { "Mr. Hyde", "JK. Rolling", "Scrat", "Rero Rero", "Elsa", "Hulk" };
+
+    [Serializable]
+    public class Entry
+    {
+        public string id;        // a fresh GUID per run
+        public string name;
+        public int champion;     // ChampionSpawner index
+        public float seconds;
+        public int money;
+    }
+
+    [Serializable] class Board { public List<Entry> rows = new List<Entry>(); }
+    [Serializable] class Config { public string url = ""; public string key = ""; public string table = "survival_scores"; }
+
+    static Board local;
+    static Config config;
+    static List<Entry> online;   // the shared board as last fetched; null until then
+
+    public enum State { Local, Loading, Online, Failed }
+    public static State Status { get; private set; } = State.Local;
+
+    public static bool OnlineConfigured
+    {
+        get
+        {
+            if (config == null)
+            {
+                TextAsset file = Resources.Load<TextAsset>("Online/scoreboard");
+                try { config = file != null ? JsonUtility.FromJson<Config>(file.text) : new Config(); }
+                catch (Exception) { config = new Config(); }
+                if (config == null) config = new Config();
+            }
+            return !string.IsNullOrEmpty(config.url) && !string.IsNullOrEmpty(config.key);
+        }
+    }
+
+    // The player's name: the save slot picked on the main menu (New Game asks for it)
+    public static string PlayerName => Clean(SaveProfiles.ActiveName);
+
+    public static string ChampionName(int index) =>
+        index >= 0 && index < championNames.Length ? championNames[index] : "?";
+
+    // What the panel shows: the shared board when it has been fetched, else this computer's runs
+    public static IReadOnlyList<Entry> Rows => online ?? Local().rows;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() { local = null; config = null; online = null; Status = State.Local; }
+
+    // ---- Recording a run ----
+
+    // A finished run: saved here at once, sent to the shared board, then the board is fetched again
+    public static Entry Record(MonoBehaviour runner, int champion, float seconds, int money)
+    {
+        var e = new Entry
+        {
+            id = Guid.NewGuid().ToString("N"), name = PlayerName, champion = champion,
+            seconds = Mathf.Max(0f, seconds), money = Mathf.Max(0, money),
+        };
+        Local().rows.Add(e);
+        SaveLocal();
+        if (online != null) { online.Add(e); Sort(online); }
+        if (runner != null && OnlineConfigured) runner.StartCoroutine(SendThenFetch(e));
+        return e;
+    }
+
+    // 1-based rank of a row on the board shown, 0 if not on it
+    public static int RankOf(Entry e)
+    {
+        if (e == null) return 0;
+        IReadOnlyList<Entry> rows = Rows;
+        for (int i = 0; i < rows.Count; i++) if (rows[i].id == e.id) return i + 1;
+        return 0;
+    }
+
+    // Fetch the shared board (the panel calls this when it opens)
+    public static void Refresh(MonoBehaviour runner)
+    {
+        if (runner != null && OnlineConfigured) runner.StartCoroutine(Fetch());
+    }
+
+    // ---- This computer's copy ----
+
+    static Board Local()
+    {
+        if (local != null) return local;
+        string json = PlayerPrefs.GetString(LocalKey, "");
+        try { local = string.IsNullOrEmpty(json) ? new Board() : JsonUtility.FromJson<Board>(json); }
+        catch (Exception) { local = null; }
+        if (local == null || local.rows == null) local = new Board();
+        local.rows.RemoveAll(r => r == null || string.IsNullOrEmpty(r.id));   // rows from an older format
+        return local;
+    }
+
+    static void SaveLocal()
+    {
+        Board b = Local();
+        Sort(b.rows);
+        if (b.rows.Count > MaxRows) b.rows.RemoveRange(MaxRows, b.rows.Count - MaxRows);
+        PlayerPrefs.SetString(LocalKey, JsonUtility.ToJson(b));
+        PlayerPrefs.Save();
+    }
+
+    static void Sort(List<Entry> rows) =>
+        rows.Sort((x, y) => y.money != x.money ? y.money.CompareTo(x.money) : y.seconds.CompareTo(x.seconds));
+
+    static string Clean(string name)
+    {
+        name = (name ?? "").Trim();
+        if (name.Length > 16) name = name.Substring(0, 16);
+        return name.Length == 0 ? "Player" : name;
+    }
+
+    // ---- The shared board (Supabase REST: POST / PATCH / GET on <url>/rest/v1/<table>) ----
+
+    static string TableUrl => config.url.TrimEnd('/') + "/rest/v1/" + config.table;
+
+    static UnityWebRequest Request(string method, string url, string body)
+    {
+        var request = new UnityWebRequest(url, method) { downloadHandler = new DownloadHandlerBuffer(), timeout = 10 };
+        if (body != null) request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(body));
+        request.SetRequestHeader("apikey", config.key);
+        request.SetRequestHeader("Authorization", "Bearer " + config.key);
+        request.SetRequestHeader("Content-Type", "application/json");
+        request.SetRequestHeader("Prefer", "return=minimal");
+        return request;
+    }
+
+    static IEnumerator SendThenFetch(Entry e)
+    {
+        Status = State.Loading;
+        using (UnityWebRequest request = Request("POST", TableUrl, JsonUtility.ToJson(e)))
+        {
+            yield return request.SendWebRequest();
+            if (request.result != UnityWebRequest.Result.Success)
+                Debug.LogWarning("Survival scoreboard: couldn't send the run (" + request.error + ")");
+        }
+        yield return Fetch();
+    }
+
+    static IEnumerator Fetch()
+    {
+        if (Status != State.Online) Status = State.Loading;
+        string url = TableUrl + "?select=id,name,champion,seconds,money&order=money.desc,seconds.desc&limit=" + MaxRows;
+        using (UnityWebRequest request = Request("GET", url, null))
+        {
+            yield return request.SendWebRequest();
+            if (request.result != UnityWebRequest.Result.Success)
+            {
+                Status = online != null ? State.Online : State.Failed;
+                Debug.LogWarning("Survival scoreboard: couldn't load the shared board (" + request.error + ")");
+                yield break;
+            }
+            Board fetched = null;
+            try { fetched = JsonUtility.FromJson<Board>("{\"rows\":" + request.downloadHandler.text + "}"); }
+            catch (Exception) { }
+            if (fetched == null || fetched.rows == null) { Status = online != null ? State.Online : State.Failed; yield break; }
+            Sort(fetched.rows);
+            online = fetched.rows;
+            Status = State.Online;
+        }
+    }
+
+    // ---- Drawing (IMGUI, inside SurvivalScoreboardPanel.OnGUI) ----
+
+    // The board as a table: rank, icon, name (champion), time, gold. `icons` are the champion sprites by
+    // index (null gets a plain coloured square). `highlight` is this run's row
+    public static void Draw(Rect area, Sprite[] icons, Entry highlight, GUIStyle text, int maxRows)
+    {
+        IReadOnlyList<Entry> rows = Rows;
+        float rowH = 24f;
+        float x = area.x, y = area.y, w = area.width;
+        float cRank = 28f, cIcon = 28f, cTime = 50f, cMoney = 74f;
+        float cName = w - cRank - cIcon - cTime - cMoney;
+
+        var head = new GUIStyle(text) { alignment = TextAnchor.MiddleLeft, fontStyle = FontStyle.Bold };
+        var cell = new GUIStyle(text) { alignment = TextAnchor.MiddleLeft, wordWrap = false, clipping = TextClipping.Clip };
+        var right = new GUIStyle(cell) { alignment = TextAnchor.MiddleRight };
+        var rightHead = new GUIStyle(head) { alignment = TextAnchor.MiddleRight };
+
+        GUI.Label(new Rect(x, y, cRank, rowH), "#", head);
+        GUI.Label(new Rect(x + cRank + cIcon, y, cName, rowH), "Name", head);
+        GUI.Label(new Rect(x + w - cMoney - cTime, y, cTime, rowH), "Time", rightHead);
+        GUI.Label(new Rect(x + w - cMoney, y, cMoney, rowH), "Gold", rightHead);
+        y += rowH;
+
+        if (rows.Count == 0) { GUI.Label(new Rect(x, y, w, rowH), Status == State.Loading ? "Loading..." : "No runs yet", cell); return; }
+
+        for (int i = 0; i < rows.Count && i < maxRows; i++)
+        {
+            Entry e = rows[i];
+            Color keep = GUI.color;
+            if (highlight != null && e.id == highlight.id) GUI.color = new Color(1f, 0.85f, 0.3f);
+            GUI.Label(new Rect(x, y, cRank, rowH), (i + 1).ToString(), cell);
+            DrawIcon(new Rect(x + cRank + 2f, y + 2f, rowH - 4f, rowH - 4f), icons, e.champion);
+            GUI.Label(new Rect(x + cRank + cIcon, y, cName, rowH), e.name + " (" + ChampionName(e.champion) + ")", cell);
+            GUI.Label(new Rect(x + w - cMoney - cTime, y, cTime, rowH), Clock(e.seconds), right);
+            GUI.Label(new Rect(x + w - cMoney, y, cMoney, rowH), "$" + e.money.ToString("N0"), right);
+            GUI.color = keep;
+            y += rowH;
+        }
+    }
+
+    static readonly Color[] fallback =
+    {
+        new Color(0.55f, 0.35f, 0.75f), new Color(0.95f, 0.6f, 0.2f), new Color(0.6f, 0.45f, 0.3f),
+        new Color(0.35f, 0.75f, 0.35f), new Color(0.55f, 0.8f, 0.95f), new Color(0.35f, 0.65f, 0.3f),
+    };
+
+    static void DrawIcon(Rect r, Sprite[] icons, int champion)
+    {
+        Sprite s = icons != null && champion >= 0 && champion < icons.Length ? icons[champion] : null;
+        if (s != null && s.texture != null)
+        {
+            Rect t = s.textureRect;
+            Texture tex = s.texture;
+            var uv = new Rect(t.x / tex.width, t.y / tex.height, t.width / tex.width, t.height / tex.height);
+            float aspect = t.width / Mathf.Max(1f, t.height);   // keep the sprite's shape inside the square
+            Rect fit = aspect >= 1f
+                ? new Rect(r.x, r.y + (r.height - r.height / aspect) * 0.5f, r.width, r.height / aspect)
+                : new Rect(r.x + (r.width - r.width * aspect) * 0.5f, r.y, r.width * aspect, r.height);
+            GUI.DrawTextureWithTexCoords(fit, tex, uv);
+            return;
+        }
+        Color keep = GUI.color;
+        GUI.color = champion >= 0 && champion < fallback.Length ? fallback[champion] : Color.gray;
+        GUI.DrawTexture(r, Texture2D.whiteTexture);
+        GUI.color = keep;
+    }
+
+    public static string Clock(float seconds)
+    {
+        int s = Mathf.FloorToInt(seconds);
+        return (s / 60) + ":" + (s % 60).ToString("00");
+    }
+}

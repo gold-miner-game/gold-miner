@@ -741,6 +741,11 @@ public class LevelLoader : MonoBehaviour
             gm.SetNewRecordLine("New best: " + time + " survived, wave " + wave);
         }
         else gm.SetNewRecordLine("Survived " + time + ", wave " + wave);
+
+        // The shared scoreboard: every run, whoever plays it, ranked by gold (SurvivalScoreboard)
+        if (GameFlow.InSurvivalNode || LevelName().ToLowerInvariant().Contains("survival"))
+            SurvivalScoreboardPanel.Show(SurvivalScoreboard.Record(SurvivalScoreboardRunner.Instance,
+                ChampionSpawner.Chosen >= 0 ? ChampionSpawner.Chosen : ChampionSpawner.MrHyde, gm.TimeSurvived, gm.PlayerMoney));
     }
 
     bool AddGoldRound(Vector2 at) => CreateEnemy("gold_hook", at);
@@ -1546,6 +1551,8 @@ public class LevelLoader : MonoBehaviour
         }
         CrossLevelStatus player = CrossLevelStatus.Ensure();
         int levelLives = BaseLives(gm);
+        // The champion's own max health replaces the usual count (not in a no-lose level like 999)
+        if (player.getBaseHp() > 0 && levelLives < 100) levelLives = player.getBaseHp();
         int bonus = player.getBraceBonusLives();
         player.setLives(levelLives + player.getExtraLives());
         player.setInvincibleTime(level.Param("invincible_time", player.getInvincibleTime()));

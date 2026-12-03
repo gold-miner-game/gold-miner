@@ -42,6 +42,8 @@ public class GameFlow : MonoBehaviour
     // True while the first-time tutorialLevels run is playing (not a map Battle node).
     public bool InTutorialRun => tutorialStep >= 0;
     // True while a world map Battle node is being played (read without creating a GameFlow)
+    // True while the map's Survival node is being played (its scoreboard records the run)
+    public static bool InSurvivalNode => instance != null && instance.CurrentNode != null && instance.CurrentNode.type == NodeType.Survival;
     public static bool InMapBattle => instance != null && instance.CurrentNode != null && instance.CurrentNode.type == NodeType.Battle;
 
     Flow flow = Flow.None;

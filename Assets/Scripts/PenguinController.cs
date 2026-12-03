@@ -13,6 +13,11 @@ public class PenguinController : PlayerCharacter
     public Transform visualRoot;
     [Min(0f), Tooltip("Time to smoothly finish a nearby turn after its first 45 degrees. Quick taps keep the diagonal heading; movement is unchanged.")]
     public float nearbyTurnDelay = .12f;
+    [Header("Ice")]
+    [Min(1f), Tooltip("Speed multiplier while Elsa is on ice (touching or passing through anything frozen)")]
+    public float iceSpeedMultiplier = 1.3f;
+    // On ice this step: touching or passing through a frozen body (UpdateFrozenCollisions)
+    public bool OnIce => frostWanted.Count > 0;
     Vector2 headingInput;
     bool finishingNearbyTurn;
     float finishHeadingAt;
@@ -54,7 +59,8 @@ public class PenguinController : PlayerCharacter
     protected override Vector2 Velocity(Vector2 input)
     {
         UpdateFrozenCollisions();
-        return HasSkill && skillSlot.ActiveSkill.BlocksMovement ? Vector2.zero : base.Velocity(input);
+        if (HasSkill && skillSlot.ActiveSkill.BlocksMovement) return Vector2.zero;
+        return base.Velocity(input) * (OnIce ? iceSpeedMultiplier : 1f);
     }
     protected override void OnStopped()
     {
@@ -85,7 +91,7 @@ public class PenguinController : PlayerCharacter
             Physics2D.OverlapBox(area.center, (Vector2)area.size + Vector2.one * reach * 2f, 0f, filter, frostNearby);
             foreach (Collider2D other in frostNearby)
             {
-                if (other.transform.IsChildOf(transform) || !FrozenEnemyBody(other)) continue;
+                if (other.transform.IsChildOf(transform) || !FrozenBody(other)) continue;
                 var pair = (player: own, enemy: other);
                 frostWanted.Add(pair);
                 if (frostIgnored.Contains(pair)) Physics2D.IgnoreCollision(own, other, true);
@@ -110,7 +116,8 @@ public class PenguinController : PlayerCharacter
                 ? Mathf.Max(normalDrawingOrder, FrostPassageOrder) : normalDrawingOrder;
     }
 
-    static bool FrozenEnemyBody(Collider2D collider)
+    // Any ice block: a frozen enemy, or anything else the breath froze (rocks, walls, carts...)
+    static bool FrozenBody(Collider2D collider)
     {
         // A hook keeps its own ice-breaking hit rules even when its owner is frozen.
         if (collider.GetComponentInParent<Hook>() != null) return false;
@@ -119,7 +126,12 @@ public class PenguinController : PlayerCharacter
         MinerAI miner = collider.GetComponentInParent<MinerAI>();
         if (miner != null && miner.IsFrozen) return true;
         SurvivalHookAI survival = collider.GetComponentInParent<SurvivalHookAI>();
-        return survival != null && survival.IsFrozen;
+        if (survival != null && survival.IsFrozen) return true;
+        // The world map's green barriers (locked areas) stay solid, as they do for Hulk's charge
+        Rock rock = collider.GetComponentInParent<Rock>();
+        if (rock != null && rock.RhinoProof) return false;
+        // Other solid things: frozen when any of their own renderers carries frost
+        return FrostField2D.IsFrozen(collider.transform);
     }
 
     void UpdateHeading()

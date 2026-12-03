@@ -20,6 +20,8 @@ public class SoundPanel : MonoBehaviour
     System.Action onClose;
     System.Func<bool> closeWhen;
     readonly bool[] dragging = new bool[3];
+    int keyRow;           // keyboard: the volume row Up / Down picks, Left / Right changes
+    float openedAt;       // keys wait a moment, so the key that opened the card doesn't act on it
     static readonly SoundDirector.Volume[] Channels = { SoundDirector.Volume.Music, SoundDirector.Volume.Sfx, SoundDirector.Volume.Ui };
     static readonly string[] Names = { "Music", "Sound effects", "Menu sounds" };
     static readonly string[] Icons = { "Music/Icon_Note", "Music/Icon_Bell", "Music/Icon_Hand" };
@@ -42,6 +44,7 @@ public class SoundPanel : MonoBehaviour
         instance = go.AddComponent<SoundPanel>();
         instance.onClose = onClose;
         instance.closeWhen = closeWhen;
+        instance.openedAt = Time.unscaledTime;
     }
 
     // A drag cut short (the window lost focus, the card closed): keep the level, no stray preview later
@@ -72,7 +75,32 @@ public class SoundPanel : MonoBehaviour
         if (closeWhen != null && closeWhen()) { Close(); return; }
         if (DeveloperConsole.CapturesInput) return;   // the console owns the keys (its Esc closes only itself)
         var k = UnityEngine.InputSystem.Keyboard.current;
-        if (k != null && k.escapeKey.wasPressedThisFrame && closeWhen == null) Close();   // the menu's card; the pause popup handles its own Esc
+        if (k != null && k.escapeKey.wasPressedThisFrame && closeWhen == null) { Close(); return; }   // the menu's card; the pause popup handles its own Esc
+        if (k == null || Time.unscaledTime - openedAt < 0.15f) return;
+        // Keyboard twins of every click: Enter = Done, M = mute, Q / E = back / next song,
+        // Up / Down = pick a volume, Left / Right = 5% down / up
+        if (k.enterKey.wasPressedThisFrame || k.numpadEnterKey.wasPressedThisFrame) { Sfx.Ui("ui_click"); Close(); return; }
+        if (k.mKey.wasPressedThisFrame)
+        {
+            bool mute = SoundDirector.Muted;
+            SoundDirector.Muted = !mute;
+            PlayerPrefs.Save();
+            if (mute) Sfx.Ui("ui_click");
+        }
+        if (SoundDirector.CanSkip && k.qKey.wasPressedThisFrame) { SoundDirector.PreviousSong(); Sfx.Ui("ui_click"); }
+        if (SoundDirector.CanSkip && k.eKey.wasPressedThisFrame) { SoundDirector.NextSong(); Sfx.Ui("ui_click"); }
+        if (k.upArrowKey.wasPressedThisFrame || k.wKey.wasPressedThisFrame) keyRow = (keyRow + Channels.Length - 1) % Channels.Length;
+        if (k.downArrowKey.wasPressedThisFrame || k.sKey.wasPressedThisFrame) keyRow = (keyRow + 1) % Channels.Length;
+        int step = (k.rightArrowKey.wasPressedThisFrame || k.dKey.wasPressedThisFrame ? 1 : 0)
+                 - (k.leftArrowKey.wasPressedThisFrame || k.aKey.wasPressedThisFrame ? 1 : 0);
+        if (step != 0)
+        {
+            SoundDirector.Volume ch = Channels[keyRow];
+            SoundDirector.SetVolume(ch, Mathf.Clamp01(Mathf.Round((SoundDirector.GetVolume(ch) + step * 0.05f) * 100f) / 100f));
+            PlayerPrefs.Save();
+            if (ch == SoundDirector.Volume.Sfx) Sfx.Play("coin_small");
+            else if (ch == SoundDirector.Volume.Ui) Sfx.Ui("ui_click");
+        }
     }
 
     void OnGUI()
@@ -92,6 +120,7 @@ public class SoundPanel : MonoBehaviour
 
         float x = box.x + 34f, w = box.width - 68f, y = box.y + 20f;
         GUI.Label(new Rect(x, y, w, 46f), "Sound", title);
+        GUI.Label(new Rect(x, y + 30f, w, 22f), "Up/Down pick   Left/Right volume   M mute   Q/E song", small);
         y += 58f;
 
         for (int i = 0; i < Channels.Length; i++)
@@ -111,7 +140,7 @@ public class SoundPanel : MonoBehaviour
         }
         Texture mi = mute ? muted : speaker;
         if (mi != null) GUI.DrawTexture(new Rect(muteRect.x + 12f, muteRect.y + 5f, 36f, 36f), mi, ScaleMode.ScaleToFit, true);
-        GUI.Label(new Rect(muteRect.x + 60f, muteRect.y, muteRect.width - 70f, muteRect.height), mute ? "Muted: tap to hear again" : "Mute all", ink);
+        GUI.Label(new Rect(muteRect.x + 60f, muteRect.y, muteRect.width - 70f, muteRect.height), mute ? "Muted: tap to hear again [M]" : "Mute all [M]", ink);
         y += 66f;
 
         // Now playing, with back / next
@@ -131,7 +160,7 @@ public class SoundPanel : MonoBehaviour
         if (ArrowButton(new Rect(np.xMax - 64f, np.y + 9f, 54f, 44f), next, ">>")) { SoundDirector.NextSong(); Sfx.Ui("ui_click"); }
         GUI.enabled = true;
 
-        if (GUI.Button(new Rect(box.center.x - 90f, box.yMax - 64f, 180f, 46f), "Done")) { Sfx.Ui("ui_click"); Close(); }
+        if (GUI.Button(new Rect(box.center.x - 90f, box.yMax - 64f, 180f, 46f), "Done [Enter]")) { Sfx.Ui("ui_click"); Close(); }
     }
 
     // A paper cap with the painted back / next arrow (faded with the rest when skipping is off)
@@ -151,7 +180,11 @@ public class SoundPanel : MonoBehaviour
     {
         SoundDirector.Volume ch = Channels[i];
         if (icons[i] != null) GUI.DrawTexture(new Rect(r.x, r.y + 4f, 36f, 36f), icons[i], ScaleMode.ScaleToFit, true);
-        GUI.Label(new Rect(r.x + 46f, r.y, 150f, r.height), Names[i], label);
+        // The keyboard's row is marked with a gold tick
+        Color nameWas = label.normal.textColor;
+        if (i == keyRow) label.normal.textColor = Gold;
+        GUI.Label(new Rect(r.x + 46f, r.y, 150f, r.height), (i == keyRow ? "> " : "") + Names[i], label);
+        label.normal.textColor = nameWas;
         var bar = new Rect(r.x + 200f, r.y + 14f, r.width - 270f, 16f);
         float v = SoundDirector.GetVolume(ch);
 

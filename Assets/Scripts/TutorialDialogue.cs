@@ -230,9 +230,13 @@ public class TutorialDialogue : MonoBehaviour
             // Fallback if EventSystem / GraphicRaycaster miss the buttons: 1/2 or left/right click halves.
             if (!DeveloperConsole.CapturesInput && Keyboard.current != null)
             {
-                if (Keyboard.current.digit1Key.wasPressedThisFrame || Keyboard.current.numpad1Key.wasPressedThisFrame)
+                // 1 / Left / A picks the left choice, 2 / Right / D the right one (arrows and WASD alike)
+                Keyboard k = Keyboard.current;
+                if (k.digit1Key.wasPressedThisFrame || k.numpad1Key.wasPressedThisFrame
+                    || k.leftArrowKey.wasPressedThisFrame || k.aKey.wasPressedThisFrame)
                     PickChoiceAt(0);
-                else if (Keyboard.current.digit2Key.wasPressedThisFrame || Keyboard.current.numpad2Key.wasPressedThisFrame)
+                else if (k.digit2Key.wasPressedThisFrame || k.numpad2Key.wasPressedThisFrame
+                    || k.rightArrowKey.wasPressedThisFrame || k.dKey.wasPressedThisFrame)
                     PickChoiceAt(1);
             }
             if (!DeveloperConsole.CapturesInput && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame

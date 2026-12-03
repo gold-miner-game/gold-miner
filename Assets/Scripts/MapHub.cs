@@ -145,11 +145,14 @@ public class MapHub : MonoBehaviour
     void Start()
     {
         TutorialEvents.Fire(TutorialEvents.MapOpen);
-        QuitChrome.Create(QuitChrome.MapOffset(), () =>
+        var quit = QuitChrome.Create(QuitChrome.MapOffset(), () =>
         {
             Time.timeScale = 1f;
             GameFlow.Instance.OpenMenu();
         });
+        // Keyboard: Esc quits to the menu, unless a card on top (music store, sound) or a story has it
+        KeyHotkeys.Bind(quit, () => MusicStorePanel.Open == null && !SoundPanel.IsOpen && !TutorialDialogue.Playing
+                                    && focusRoot == null, Key.Escape);
         if (lastPortal == null) return;
         TutorialEvents.Fire(TutorialEvents.MapBackFrom(lastPortal));
         if (ProgressStore.IsCompleted(lastPortal)) TutorialEvents.Fire(TutorialEvents.MapCleared(lastPortal));

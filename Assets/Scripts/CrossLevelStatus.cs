@@ -291,6 +291,10 @@ public class CrossLevelStatus : MonoBehaviour
     public virtual int getLives() { return lives; }
     public virtual void setLives(int value) { lives = value; }
 
+    // The champion's own max health in battles and Survival; 0 = the level's default (3).
+    // JK. Rolling (CatStatus) has 2, Hulk (RhinoStatus) has 4.
+    public virtual int getBaseHp() { return 0; }
+
     public virtual int getExtraLives() { return extraLives; }
     public virtual void setExtraLives(int value) { extraLives = value; }
 

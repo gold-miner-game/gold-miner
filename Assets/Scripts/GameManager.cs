@@ -23,6 +23,9 @@ public class GameManager : MonoBehaviour
     public bool UsesMoneyTarget => !endless && !timeUpWins && MoneyTarget > 0;
     public bool MoneyTargetReached => UsesMoneyTarget && PlayerMoney >= MoneyTarget;
     public int Lives { get; private set; }
+    // Health is capped: a round starts full (Lives == MaxLives) and healing never goes past it.
+    // The store's Life good raises the cap by 1 (AddMaxLife / the loaders' starting total).
+    public int MaxLives { get; private set; }
     // Bonus lives from Brace this round (orange on the HUD / over-head bar).
     public int BonusLives { get; private set; }
     // Set on settle when this round beats the level's best (player − miner) margin.
@@ -66,6 +69,7 @@ public class GameManager : MonoBehaviour
         Instance = this;
         TimeLeft = roundTime;
         Lives = startingLives;
+        MaxLives = startingLives;
         BonusLives = 0;
         NewRecordLine = "";
         IsPlaying = true;
@@ -81,11 +85,13 @@ public class GameManager : MonoBehaviour
     public void SetLives(int lives)
     {
         Lives = Mathf.Max(1, lives);
+        if (Lives > MaxLives) MaxLives = Lives;
     }
 
     // LevelLoader sets startingLives after Awake; call this so Lives matches the braced total.
     public void SyncLivesFromStart()
     {
+        MaxLives = startingLives;
         Lives = startingLives;
     }
 
@@ -149,11 +155,23 @@ public class GameManager : MonoBehaviour
     public void RestoreHubTotals(int playerMoney, int lives)
     {
         PlayerMoney = Mathf.Max(0, playerMoney);
-        if (lives > 0) Lives = lives;
+        if (lives > 0) { Lives = lives; if (Lives > MaxLives) MaxLives = Lives; }
     }
-    public void AddLife()
+
+    // A heal (a Life pickup): +1, never past MaxLives. False when already full, so the pickup stays.
+    public bool AddLife()
+    {
+        if (!IsPlaying || Lives >= MaxLives) return false;
+        Lives++;
+        if (!LevelLoader.Tutorial && CrossLevelStatus.Active != null) CrossLevelStatus.Active.setLives(Lives);
+        return true;
+    }
+
+    // The store's Life good bought mid-round: +1 max health, and that new point comes filled.
+    public void AddMaxLife()
     {
         if (!IsPlaying) return;
+        MaxLives++;
         Lives++;
         if (!LevelLoader.Tutorial && CrossLevelStatus.Active != null) CrossLevelStatus.Active.setLives(Lives);
     }

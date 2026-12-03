@@ -71,7 +71,7 @@ public class StoreView : MonoBehaviour
         StoreView view = Ensure();
         view.onLeave = leave;
         view.canvas.gameObject.SetActive(true);
-        view.leaveLabel.text = "Leave";
+        view.leaveLabel.text = "Leave [Esc]";
         view.HideTip();
         view.FillShelf();
         view.Refresh();
@@ -127,6 +127,8 @@ public class StoreView : MonoBehaviour
             PlayAnalytics.StoreLeave();
             if (onLeave != null) onLeave();
         });
+        // Keyboard: Esc or E leaves (the shelf's goods are 1..5, FillShelf)
+        KeyHotkeys.Bind(leaveButton, UnityEngine.InputSystem.Key.Escape, UnityEngine.InputSystem.Key.E);
         canvas.gameObject.SetActive(false);
     }
 
@@ -343,6 +345,10 @@ public class StoreView : MonoBehaviour
                 parent => DrawIcon(parent, icon, color));
             items.Add(item);
             itemOffers.Add(offer);
+            // Keyboard: the goods are 1, 2, 3... left to right (shown after the price)
+            KeyHotkeys.Bind(item.GetComponent<Button>(), KeyHotkeys.Digit(i), KeyHotkeys.Numpad(i));
+            Transform priceLabel = item.transform.Find("Price");
+            if (priceLabel != null && i < 9) priceLabel.GetComponent<Text>().text += "  [" + (i + 1) + "]";
         }
     }
 
@@ -506,7 +512,7 @@ public class StoreView : MonoBehaviour
             new ShopOffer
             {
                 id = "brace", title = "Life", price = 400,
-                description = "+1 life next level (orange bonus).",
+                description = "+1 max health next level (orange).",
                 icon = "life", color = new Color(0.9f, 0.15f, 0.15f)
             },
             new ShopOffer
@@ -544,7 +550,7 @@ public class StoreView : MonoBehaviour
         GameManager round = GameManager.Instance;
         if (used && id == "brace" && CrossLevelStatus.StoreRoundActive)
         {
-            round.AddLife();
+            round.AddMaxLife();
             round.SetBonusLives(round.BonusLives + 1);
         }
         if (id == "time_machine" && skill.active && CrossLevelStatus.StoreRoundActive)

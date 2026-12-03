@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -28,8 +30,17 @@ public class DeveloperConsole : MonoBehaviour
     string CheckModeStatus => "checkmode: " + (checkMode ? "TRUE" : "FALSE");
     string StopMotionStatus => StopMotion.Enabled ? "stopmotion: ON (8 poses/s)" : "stopmotion: OFF (characters smooth, gait off)";
 
+    // --- Login: the console asks for a username and password once per game launch -----------------
+    // Only the SHA-256 of the one allowed account is kept here, never the words themselves.
+    const string UserHash = "6ccac97f1a1042d3afc410b055903577b4f4cf4f4dca47ac27d58522074bd8f8";
+    const string PassHash = "7b6ea9ceadb5aa2c2e4938c441b940e191a7fe0e9af05e22f50ea386a095b907";
+    static bool loggedIn;          // this launch only: not saved, so the next launch asks again
+    string loginUser = "", loginPass = "";
+    bool typingPassword;
+    string loginMessage = "";
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() { instance = null; consumedFrame = -1; }
+    static void ResetStatics() { instance = null; consumedFrame = -1; loggedIn = false; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Install()
@@ -65,6 +76,7 @@ public class DeveloperConsole : MonoBehaviour
             return;
         }
         if (keyboard.escapeKey.wasPressedThisFrame) { SetOpen(false); return; }
+        if (!loggedIn) { UpdateLogin(); return; }
         if (keyboard.backspaceKey.wasPressedThisFrame && command.Length > 0)
             command = command.Substring(0, command.Length - 1);
         if (keyboard.tabKey.wasPressedThisFrame) CompleteCommand();
@@ -75,13 +87,57 @@ public class DeveloperConsole : MonoBehaviour
     void ReceiveText(char character)
     {
         if (!open || char.IsControl(character) || character == '`' || character == '~') return;
+        if (!loggedIn)
+        {
+            if (typingPassword) { if (loginPass.Length < 40) loginPass += character; }
+            else if (loginUser.Length < 40) loginUser += character;
+            return;
+        }
         if (command.Length < 120) command += character;
+    }
+
+    // Username, then password: Tab / Enter moves on, Enter on the password checks both
+    void UpdateLogin()
+    {
+        if (keyboard.backspaceKey.wasPressedThisFrame)
+        {
+            if (typingPassword && loginPass.Length > 0) loginPass = loginPass.Substring(0, loginPass.Length - 1);
+            else if (!typingPassword && loginUser.Length > 0) loginUser = loginUser.Substring(0, loginUser.Length - 1);
+        }
+        if (keyboard.tabKey.wasPressedThisFrame) typingPassword = !typingPassword;
+        if (!keyboard.enterKey.wasPressedThisFrame && !keyboard.numpadEnterKey.wasPressedThisFrame) return;
+        if (!typingPassword) { typingPassword = true; return; }
+        if (Sha256(loginUser.Trim()) == UserHash && Sha256(loginPass) == PassHash)
+        {
+            loggedIn = true;
+            loginMessage = "";
+            feedback = "Logged in as " + loginUser.Trim() + ". " + Commands;
+        }
+        else
+        {
+            loginMessage = "Wrong username or password.";
+            typingPassword = false;
+        }
+        loginUser = loggedIn ? "" : loginUser;
+        loginPass = "";
+    }
+
+    static string Sha256(string text)
+    {
+        using (SHA256 sha = SHA256.Create())
+        {
+            byte[] hash = sha.ComputeHash(Encoding.UTF8.GetBytes(text ?? ""));
+            var hex = new StringBuilder(hash.Length * 2);
+            foreach (byte b in hash) hex.Append(b.ToString("x2"));
+            return hex.ToString();
+        }
     }
 
     void SetOpen(bool value)
     {
         consumedFrame = Time.frameCount;
         open = value;
+        if (!loggedIn) { loginPass = ""; typingPassword = loginUser.Length > 0; }   // never keep a half-typed password
         if (value)
         {
             previousTimeScale = Time.timeScale;
@@ -269,6 +325,21 @@ public class DeveloperConsole : MonoBehaviour
     void DrawConsole(int id)
     {
         var style = new GUIStyle(GUI.skin.label) { fontSize = 22, wordWrap = true, richText = false };
+        if (!loggedIn)
+        {
+            GUI.Label(new Rect(28, 45, 1224, 40), "Log in to use the console. Tab switches field, Enter continues, Esc closes.", style);
+            GUI.Box(new Rect(24, 100, 640, 48), GUIContent.none);
+            GUI.Label(new Rect(36, 106, 620, 40), "Username: " + loginUser + (typingPassword ? "" : "_"), style);
+            GUI.Box(new Rect(24, 160, 640, 48), GUIContent.none);
+            GUI.Label(new Rect(36, 166, 620, 40), "Password: " + new string('*', loginPass.Length) + (typingPassword ? "_" : ""), style);
+            if (loginMessage != "")
+            {
+                var warn = new GUIStyle(style);
+                warn.normal.textColor = new Color(1f, 0.4f, 0.35f);
+                GUI.Label(new Rect(28, 225, 1200, 40), loginMessage, warn);
+            }
+            return;
+        }
         GUI.Label(new Rect(28, 45, 1224, 80), feedback, style);
         GUI.Box(new Rect(24, 136, 1232, 48), GUIContent.none);
         GUI.Label(new Rect(36, 142, 1200, 40), "> " + command + "_", style);

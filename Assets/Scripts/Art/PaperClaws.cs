@@ -157,7 +157,8 @@ public class PaperClaws : MonoBehaviour
         Transform ropeT = hook.transform.Find("Rope");
         LineRenderer rope = ropeT != null ? ropeT.GetComponent<LineRenderer>() : null;
         Transform outlineT = hook.transform.Find("RopeOutline");
-        bool map = grappleArt != null && OnMap();
+        // The grapple goes on every hook that rocks stop (Hook.StopsAtRocks), not only the world map's
+        bool map = grappleArt != null && (OnMap() || hook.StopsAtRocks);
         claws.Add(new Claw
         {
             hook = hook, left = left, right = right,

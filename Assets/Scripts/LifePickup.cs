@@ -27,8 +27,9 @@ public class LifePickup : MonoBehaviour
         if (taken || player == null) return false;
         if (GameManager.Instance == null || !GameManager.Instance.IsPlaying) return false;
 
+        // Already at max health: the heart stays on the ground for later
+        if (!GameManager.Instance.AddLife()) return false;
         taken = true;   // the body and tail can touch it in the same frame: only one Life
-        GameManager.Instance.AddLife();
         Sfx.Play("life_pickup", transform.position);   // sound
         Destroy(gameObject);
         return true;

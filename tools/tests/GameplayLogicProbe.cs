@@ -1,0 +1,330 @@
+// Logic checks for the 2026-12-02 gameplay batch, played in the real scenes (Boot -> Menu -> map nodes).
+// Copy into Assets/ of an ISOLATED project (own productName, analytics off) and run:
+//   Unity -batchmode -projectPath <copy> -executeMethod GameplayLogicProbe.Run -logFile <log>
+// Writes <copy>/logic-report.txt and exits 0 when every check passes, 1 otherwise.
+// The Survival check posts one real row named "LogicTest-*" to the shared board: delete it afterwards.
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.UI;
+
+public class GameplayLogicProbe : MonoBehaviour
+{
+    const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+    readonly List<string> lines = new List<string>();
+    int failures;
+
+    public static void Run()
+    {
+        if (PlayerSettings.productName != "GoldMinerLogicTest" ||
+            !File.ReadAllText("Assets/Scripts/PlayAnalytics.cs").Contains("const string FormUrl = \"\";"))
+            throw new InvalidOperationException("Run only in the isolated GoldMinerLogicTest project with analytics off.");
+        SessionState.SetBool("LogicProbe.Pending", true);
+        EditorSceneManager.OpenScene("Assets/Scenes/Boot.unity");
+        EditorApplication.EnterPlaymode();
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Install()
+    {
+        if (!SessionState.GetBool("LogicProbe.Pending", false)) return;
+        SessionState.SetBool("LogicProbe.Pending", false);
+        var go = new GameObject("Logic Probe");
+        DontDestroyOnLoad(go);
+        go.AddComponent<GameplayLogicProbe>();
+    }
+
+    void Check(string what, bool ok, string detail = "")
+    {
+        lines.Add((ok ? "PASS " : "FAIL ") + what + (detail != "" ? "  (" + detail + ")" : ""));
+        if (!ok) failures++;
+        Debug.Log("[LogicProbe] " + lines[lines.Count - 1]);
+    }
+
+    IEnumerator Start()
+    {
+        // "-probeOnly Hotkeys" runs one step (by name) instead of all of them
+        string only = null;
+        string[] args = Environment.GetCommandLineArgs();
+        for (int i = 0; i < args.Length - 1; i++) if (args[i] == "-probeOnly") only = args[i + 1];
+        var steps = new List<(string name, Func<IEnumerator> run)>
+        {
+            ("Profiles", Profiles), ("MaxHealth", MaxHealth), ("CharacterHp", CharacterHp), ("HookRule", HookRule),
+            ("Elsa", Elsa), ("Survival", Survival), ("Console", Console), ("Hotkeys", Hotkeys),
+        };
+        foreach (var step in steps)
+        {
+            if (only != null && step.name != only) continue;
+            Exception error = null;
+            yield return Guard(step.run(), e => error = e);
+            if (error != null) Check("step threw", false, error.GetType().Name + ": " + error.Message);
+        }
+        lines.Add(failures == 0 ? "ALL PASSED" : failures + " FAILED");
+        File.WriteAllLines(Path.Combine(Directory.GetCurrentDirectory(), "logic-report.txt"), lines);
+        EditorApplication.Exit(failures == 0 ? 0 : 1);
+    }
+
+    // Runs a step, catching exceptions from its MoveNext
+    static IEnumerator Guard(IEnumerator step, Action<Exception> onError)
+    {
+        while (true)
+        {
+            object current;
+            try { if (!step.MoveNext()) break; current = step.Current; }
+            catch (Exception e) { onError(e); break; }
+            yield return current;
+        }
+    }
+
+    static IEnumerator Frames(int n) { for (int i = 0; i < n; i++) yield return null; }
+
+    // Enter a map node and wait for its round (GameManager + the player) to be up
+    IEnumerator Enter(string nodeId)
+    {
+        Time.timeScale = 1f;
+        MapNode node = GameFlow.Instance.Map.Find(nodeId);
+        if (node == null) { Check("node " + nodeId + " exists", false); yield break; }
+        GameFlow.Instance.EnterNode(node);
+        float until = Time.realtimeSinceStartup + 20f;
+        yield return null;
+        while (Time.realtimeSinceStartup < until &&
+               (GameManager.Instance == null || FindFirstObjectByType<PlayerCharacter>() == null))
+            yield return null;
+        yield return Frames(30);
+    }
+
+    // ---- 1 + New Game / Continue: three named saves ----
+    IEnumerator Profiles()
+    {
+        float until = Time.realtimeSinceStartup + 20f;
+        while (FindFirstObjectByType<MainMenu>() == null && Time.realtimeSinceStartup < until) yield return null;
+        Check("menu opened from Boot", FindFirstObjectByType<MainMenu>() != null);
+        PlayerPrefs.DeleteAll();   // the isolated product's prefs only
+        typeof(SaveProfiles).GetField("list", Any).SetValue(null, null);
+
+        Check("blank name refused", !SaveProfiles.Create("   "));
+        Check("create A", SaveProfiles.Create("LogicTest-A"));
+        CrossLevelStatus.Active.setWallet(100);
+        ProgressStore.MarkCompleted("battle_02");
+        Check("create B", SaveProfiles.Create("LogicTest-B"));
+        Check("B starts with $0", CrossLevelStatus.Active.getWallet() == 0, "$" + CrossLevelStatus.Active.getWallet());
+        Check("B starts with no progress", !ProgressStore.IsCompleted("battle_02"));
+        CrossLevelStatus.Active.setWallet(50);
+        SaveProfiles.Pick(0);
+        yield return null;
+        Check("continue A: wallet back", CrossLevelStatus.Active.getWallet() == 100, "$" + CrossLevelStatus.Active.getWallet());
+        Check("continue A: progress back", ProgressStore.IsCompleted("battle_02"));
+        Check("continue A: name", SaveProfiles.ActiveName == "LogicTest-A", SaveProfiles.ActiveName);
+        SaveProfiles.Pick(1);
+        yield return null;
+        Check("continue B: wallet kept", CrossLevelStatus.Active.getWallet() == 50, "$" + CrossLevelStatus.Active.getWallet());
+        Check("create C", SaveProfiles.Create("LogicTest-C"));
+        Check("three saves = full", SaveProfiles.Full && SaveProfiles.Slots.Count == 3);
+        Check("a fourth without replacing is refused", !SaveProfiles.Create("LogicTest-X"));
+        Check("replace save 2", SaveProfiles.Create("LogicTest-D", 1));
+        Check("save names A, D, C", SaveProfiles.Slots[0].name == "LogicTest-A" && SaveProfiles.Slots[1].name == "LogicTest-D"
+              && SaveProfiles.Slots[2].name == "LogicTest-C");
+        Check("replaced save starts at $0", CrossLevelStatus.Active.getWallet() == 0);
+        SaveProfiles.Delete(2);
+        Check("delete leaves two", SaveProfiles.Slots.Count == 2);
+        SaveProfiles.Pick(0);
+        PlayerPrefs.SetInt("gm.dev.unlockEverything", 1);   // every hero playable for the next checks
+        yield return null;
+    }
+
+    // ---- 1: health is max health; healing capped; the store's Life adds 1 max health ----
+    IEnumerator MaxHealth()
+    {
+        ProgressStore.SelectedCharacter = "0";   // Mr. Hyde
+        yield return Enter("battle_02");
+        GameManager gm = GameManager.Instance;
+        if (gm == null) { Check("battle_02 round started", false); yield break; }
+        gm.invincibleTime = 0f;
+        Check("starts at full health 3/3", gm.Lives == 3 && gm.MaxLives == 3, gm.Lives + "/" + gm.MaxLives);
+        Check("heal at full is refused", !gm.AddLife() && gm.Lives == 3);
+        gm.PlayerHit();
+        Check("a hit takes 1", gm.Lives == 2 && gm.MaxLives == 3, gm.Lives + "/" + gm.MaxLives);
+        Check("heal after a hit works", gm.AddLife() && gm.Lives == 3);
+        Check("heal can't pass max", !gm.AddLife() && gm.Lives == 3);
+        CrossLevelStatus.Active.setWallet(10000);
+        string granted = StoreView.GrantConsoleItem("Life");
+        Check("store Life: +1 max health, filled", gm.MaxLives == 4 && gm.Lives == 4, gm.Lives + "/" + gm.MaxLives + " " + granted);
+        Check("heal still capped at the new max", !gm.AddLife() && gm.Lives == 4);
+        var pickup = new GameObject("TestHeart", typeof(SpriteRenderer)).AddComponent<LifePickup>();
+        Check("heart stays on the ground at full health", !pickup.TryPickUp(FindFirstObjectByType<PlayerCharacter>()));
+        gm.PlayerHit();
+        Check("heart heals when hurt", pickup.TryPickUp(FindFirstObjectByType<PlayerCharacter>()) && gm.Lives == 4);
+    }
+
+    // ---- 2: JK. Rolling 2 HP, Hulk 4 HP ----
+    IEnumerator CharacterHp()
+    {
+        ProgressStore.SelectedCharacter = "1";   // JK. Rolling
+        yield return Enter("battle_02");
+        Check("JK. Rolling has 2 max health", GameManager.Instance != null && GameManager.Instance.MaxLives == 2,
+              GameManager.Instance != null ? GameManager.Instance.MaxLives.ToString() : "no round");
+        ProgressStore.SelectedCharacter = "5";   // Hulk
+        yield return Enter("battle_02");
+        Check("Hulk has 4 max health", GameManager.Instance != null && GameManager.Instance.MaxLives == 4,
+              GameManager.Instance != null ? GameManager.Instance.MaxLives.ToString() : "no round");
+    }
+
+    // ---- 5: hooks that rocks stop are Burrow Bandits with the grapple; hooks that fly over keep the claw ----
+    IEnumerator HookRule()
+    {
+        ProgressStore.SelectedCharacter = "0";
+        yield return Enter("battle_02");
+        yield return new WaitForSecondsRealtime(1f);   // the art scans every 0.5 s
+        Hook[] hooks = FindObjectsByType<Hook>(FindObjectsSortMode.None);
+        Check("level 2: every hook flies over rocks", hooks.Length > 0 && Array.TrueForAll(hooks, h => !h.StopsAtRocks), hooks.Length + " hooks");
+        Check("level 2: no Burrow Bandits", GameObject.Find("Burrow Cat") == null);
+
+        yield return Enter("battle_07");   // the Ring
+        yield return new WaitForSecondsRealtime(1f);
+        hooks = FindObjectsByType<Hook>(FindObjectsSortMode.None);
+        int stopped = 0;
+        foreach (Hook h in hooks) if (h.StopsAtRocks) stopped++;
+        Check("Ring: rocks stop the hooks", stopped > 0, stopped + "/" + hooks.Length);
+        int burrows = 0;
+        foreach (Transform t in FindObjectsByType<Transform>(FindObjectsSortMode.None)) if (t.name == "Burrow Cat") burrows++;
+        Check("Ring: those miners are Burrow Bandits", burrows > 0, burrows + " burrow cats");
+    }
+
+    // ---- 3: Elsa walks through any frozen block, 1.3x faster on ice; green barriers stay solid ----
+    IEnumerator Elsa()
+    {
+        ProgressStore.SelectedCharacter = "4";
+        yield return Enter("battle_07");
+        var elsa = FindFirstObjectByType<PenguinController>();
+        if (elsa == null) { Check("Elsa spawned", false); yield break; }
+        Rock rock = null;
+        foreach (Rock r in FindObjectsByType<Rock>(FindObjectsSortMode.None))
+            if (r.isActiveAndEnabled && !r.RhinoProof && r.GetComponent<Collider2D>() != null) { rock = r; break; }
+        if (rock == null) { Check("a rock to freeze", false); yield break; }
+
+        // A green barrier stone next to it, frozen the same way
+        GameObject green = Instantiate(rock.gameObject, rock.transform.position + Vector3.up * 0.01f, Quaternion.identity);
+        green.GetComponent<Rock>().hookPasses = true;
+
+        Vector2 at = rock.transform.position;
+        for (int i = 0; i < 20; i++)
+        {
+            Time.timeScale = 1f;
+            FrostField2D.Expose(elsa.transform, at + Vector2.left * 1.5f, Vector2.right, 3f, 40f);
+            yield return null;
+        }
+        Check("the rock is frozen", FrostField2D.IsFrozen(rock.transform));
+        MethodInfo frozenBody = typeof(PenguinController).GetMethod("FrozenBody", Any);
+        Check("Elsa may pass the frozen rock", (bool)frozenBody.Invoke(null, new object[] { rock.GetComponent<Collider2D>() }));
+        Check("Elsa may not pass a frozen green barrier",
+              !(bool)frozenBody.Invoke(null, new object[] { green.GetComponent<Collider2D>() }));
+
+        MethodInfo velocity = typeof(PenguinController).GetMethod("Velocity", Any);
+        Destroy(green);
+        yield return null;
+        elsa.transform.position = (Vector3)at + Vector3.left * 0.4f;
+        Physics2D.SyncTransforms();
+        var onIce = (Vector2)velocity.Invoke(elsa, new object[] { Vector2.right });
+        float speed = elsa.CurrentSpeed;
+        Check("on ice: 1.3x speed", Mathf.Abs(onIce.magnitude - speed * 1.3f) < 0.01f, onIce.magnitude + " vs " + speed);
+        elsa.transform.position = (Vector3)at + Vector3.left * 30f;
+        Physics2D.SyncTransforms();
+        var offIce = (Vector2)velocity.Invoke(elsa, new object[] { Vector2.right });
+        Check("off ice: normal speed", Mathf.Abs(offIce.magnitude - speed) < 0.01f, offIce.magnitude + " vs " + speed);
+    }
+
+    // ---- 2: Survival records the run under the save's name, shared online ----
+    IEnumerator Survival()
+    {
+        ProgressStore.SelectedCharacter = "5";   // Hulk
+        yield return Enter("survival");
+        GameManager gm = GameManager.Instance;
+        if (gm == null) { Check("survival round started", false); yield break; }
+        Check("Survival: Hulk has 4 max health", gm.MaxLives == 4, gm.MaxLives.ToString());
+        float until = Time.realtimeSinceStartup + 20f;
+        while (gm.TimeSurvived < 1f && Time.realtimeSinceStartup < until) { Time.timeScale = 1f; yield return null; }
+        gm.Crush("logic test");
+        yield return Frames(5);
+        var panel = FindFirstObjectByType<SurvivalScoreboardPanel>();
+        Check("scoreboard shows when the run ends", panel != null);
+        var row = panel != null ? typeof(SurvivalScoreboardPanel).GetField("row", Any).GetValue(panel) as SurvivalScoreboard.Entry : null;
+        Check("run recorded under the save's name", row != null && row.name == "LogicTest-A" && row.champion == 5,
+              row != null ? row.name + " / champion " + row.champion : "no row");
+        Check("online board configured", SurvivalScoreboard.OnlineConfigured);
+        until = Time.realtimeSinceStartup + 20f;
+        while (SurvivalScoreboard.Status != SurvivalScoreboard.State.Online && SurvivalScoreboard.Status != SurvivalScoreboard.State.Failed
+               && Time.realtimeSinceStartup < until) yield return null;
+        yield return new WaitForSecondsRealtime(1f);
+        bool found = false;
+        foreach (var e in SurvivalScoreboard.Rows) if (row != null && e.id == row.id) found = true;
+        Check("run is on the shared online board", SurvivalScoreboard.Status == SurvivalScoreboard.State.Online && found,
+              SurvivalScoreboard.Status + ", " + SurvivalScoreboard.Rows.Count + " rows");
+    }
+
+    // ---- 6: console login ----
+    IEnumerator Console()
+    {
+        MethodInfo sha = typeof(DeveloperConsole).GetMethod("Sha256", Any);
+        string user = (string)typeof(DeveloperConsole).GetField("UserHash", Any).GetValue(null);
+        string pass = (string)typeof(DeveloperConsole).GetField("PassHash", Any).GetValue(null);
+        Check("console accepts psyztou", (string)sha.Invoke(null, new object[] { "psyztou" }) == user);
+        Check("console accepts Quui553e", (string)sha.Invoke(null, new object[] { "Quui553e" }) == pass);
+        Check("console refuses a wrong password", (string)sha.Invoke(null, new object[] { "quui553e" }) != pass);
+        Check("console starts locked", !(bool)typeof(DeveloperConsole).GetField("loggedIn", Any).GetValue(null));
+        yield break;
+    }
+
+    // ---- 4: a key clicks its button ----
+    IEnumerator Hotkeys()
+    {
+        float wait = Time.realtimeSinceStartup + 20f;   // after Boot has opened the menu, so no scene change wipes the button
+        while (GameManager.Instance == null && FindFirstObjectByType<MainMenu>() == null && Time.realtimeSinceStartup < wait) yield return null;
+        yield return Frames(5);
+        // Batch mode has no focused Game view: let the simulated keys through anyway
+        InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+        InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+        Keyboard keyboard = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
+        var canvas = new GameObject("Probe Canvas", typeof(Canvas));
+        var go = new GameObject("Probe Button", typeof(RectTransform), typeof(Image), typeof(Button));
+        go.transform.SetParent(canvas.transform, false);
+        int clicks = 0;
+        Button button = go.GetComponent<Button>();
+        button.onClick.AddListener(() => clicks++);
+        KeyHotkeys.Bind(button, Key.Q);
+        yield return null;
+        // Batch mode runs no input update on its own, so push the key through by hand, then let the
+        // button's ButtonHotkey.Update run as it does every frame in the game
+        MethodInfo tick = typeof(ButtonHotkey).GetMethod("Update", Any);
+        ButtonHotkey hotkey = go.GetComponent<ButtonHotkey>();
+        InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Q));
+        InputSystem.Update();
+        bool seen = keyboard.qKey.wasPressedThisFrame;
+        tick.Invoke(hotkey, null);
+        Check("Q clicks a button bound to Q", clicks == 1, clicks + " clicks, key seen: " + seen + ", keyboard is current: " + (Keyboard.current == keyboard));
+        InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+        InputSystem.Update();
+        tick.Invoke(hotkey, null);
+        Check("holding / releasing doesn't click again", clicks == 1, clicks + " clicks");
+        InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.W));
+        InputSystem.Update();
+        tick.Invoke(hotkey, null);
+        Check("another key doesn't click it", clicks == 1, clicks + " clicks");
+        InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+        InputSystem.Update();
+        button.interactable = false;
+        InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Q));
+        InputSystem.Update();
+        tick.Invoke(hotkey, null);
+        Check("a disabled button ignores its key", clicks == 1, clicks + " clicks");
+        Destroy(canvas);
+    }
+}
+#endif

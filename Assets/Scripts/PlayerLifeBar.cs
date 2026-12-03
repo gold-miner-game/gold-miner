@@ -36,7 +36,7 @@ public class PlayerLifeBar : MonoBehaviour
     void Update()
     {
         GameManager gm = GameManager.Instance;
-        if (gm != seenFor) { seenFor = gm; most = gm != null ? Mathf.Max(gm.Lives, gm.startingLives) : 0; }
+        if (gm != seenFor) { seenFor = gm; most = gm != null ? Mathf.Max(gm.Lives, gm.MaxLives) : 0; }
 
         int lives = gm != null ? gm.Lives : 0;
         int bonus = gm != null ? gm.BonusLives : 0;
@@ -46,7 +46,7 @@ public class PlayerLifeBar : MonoBehaviour
         int filled = lives;
         if (bonus > 0 && gm != null && gm.BonusLives <= 0) filled = lives + bonus;
 
-        most = Mathf.Max(most, filled, gm != null ? gm.startingLives : 0);
+        most = Mathf.Max(most, filled, gm != null ? gm.MaxLives : 0);
         bool show = gm != null && most > 0 && most <= maxSegments && isActiveAndEnabled;
         if (!show) { if (bar != null) bar.gameObject.SetActive(false); return; }
 
