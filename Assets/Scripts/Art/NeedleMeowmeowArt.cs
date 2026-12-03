@@ -109,7 +109,7 @@ public class NeedleMeowmeowArt : MonoBehaviour
         {
             thread = t.gameObject.AddComponent<LineRenderer>();
             thread.useWorldSpace = true;
-            thread.widthMultiplier = 0.07f;
+            thread.widthMultiplier = 0.018f;   // as thin as the thread drawn on its pictures
             thread.positionCount = 0;
             thread.numCapVertices = 2;
             thread.sortingOrder = 1;   // under the cat, over the floor

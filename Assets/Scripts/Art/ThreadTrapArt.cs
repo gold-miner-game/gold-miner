@@ -26,7 +26,7 @@ public class ThreadTrapArt : MonoBehaviour
     public Vector2 To => to;
 
     public static readonly Color Red = new Color(0.85f, 0.12f, 0.12f);   // the needle's own thread
-    const float Width = 0.035f;           // a sewing thread: fine. Solid, pinned and raised is what tells it from the aim stitch
+    const float Width = 0.018f;           // the thread drawn on the cat's own pictures (about 6 px of 576, drawn at 0.75)
     const float Lift = 0.09f;             // how far below the thread its shadow lies (ankle height)
     const float KnotSpacing = 1.7f;
     const float KnotSize = 0.17f;      // the picture's square; the knot itself is about 0.12

@@ -137,7 +137,7 @@ different job for the Needle from three proposals: **it doesn't attack the hero;
   Launcher attack you. The Needle slowly turns the mine into a web you have to manage.
 
 **What it looks like** (`ThreadTrapArt`, built): it must never read as the miners' hook aim (a thin red
-*dashed* line on the floor) or a hook's twine. So the thread is solid, thicker red twine raised to ankle
+*dashed* line on the floor) or a hook's twine. So the thread is a solid red sewing thread, as fine as the one drawn on the cat itself, hanging with a slight sag and raised to ankle
 height (a soft shadow lies a little below it). It has a felt-headed sewing pin at each end (`Fx/Pin`) and
 red wool knots along it (`Fx/Thread_Knot`) that jiggle on the stop-motion beat, so a still trap reads as
 live.
