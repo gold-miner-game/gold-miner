@@ -63,6 +63,26 @@ public class NeedleMeowmeowArt : MonoBehaviour
     static readonly Vector2 StitchSize = new Vector2(0.21f, 0.09f);
 
     public void SetPose(Pose next) { pose = next; }
+
+    // Where the needle's eye is now, in world space: a thread trap's free end follows it (ThreadTrapArt.Pull).
+    // Measured on the pose pictures (pixels from the 576 px picture's middle, 256 px a unit, drawn at 0.75)
+    public Vector3 NeedleEye
+    {
+        get
+        {
+            Vector2 px;
+            switch (pose)
+            {
+                case Pose.Dash: px = new Vector2(117f, -7f); break;
+                case Pose.Stab: px = new Vector2(76f, 3f); break;
+                default: px = new Vector2(67f, -2f); break;
+            }
+            Vector3 local = new Vector3(px.x, px.y, 0f) / 256f * BodyScale;
+            if (aim.x < -0.05f) local.x = -local.x;
+            Transform b = body != null ? body.transform : null;
+            return transform.position + (b == null ? local : b.localRotation * local + b.localPosition);
+        }
+    }
     public void Aim(Vector2 direction) { if (direction.sqrMagnitude > 0.0001f) aim = direction.normalized; }
 
     void Awake()

@@ -118,6 +118,50 @@ the real values are the gameplay owner's call. HookHealth will find the Body ren
 
 Sprites: `python tools/art/make_needle.py` (sources `images/roam-enemies/needle_*.png`).
 
+### Proposed job: the thread trapper (art built, gameplay for the gameplay owner)
+
+Why it changed: the sprint-stab idea above is the boxer's job. `RedSquare` already stops, winds up with
+a line showing its path, and rushes in a straight line (`square_rush`, about 0.4 s wind-up and 0.4 s
+rush). A second "wind up, then dash" enemy would be the boxer holding a needle. The user picked a
+different job for the Needle from three proposals: **it doesn't attack the hero; it changes the map.**
+
+**The idea, for the gameplay owner to shape** (every rule and number here is a suggestion):
+
+- The Needle runs between two solid things (rocks, walls), pushes a pin in at each end, and leaves a
+  red thread strung tight between them. It keeps a few traps up at a time and re-strings when one goes.
+- Walking into a thread snags the hero: a slow, a short stop, or a hit (the owner's choice).
+- The hook snips a thread it crosses. The hook's job is the counter, so the trap stays fun, not a wall.
+- The Needle itself is fragile and keeps away from the hero. Catching it while it strings (the dash) is
+  the reward.
+- How it differs: the Builder's walls block you, a thread lets you through at a cost, and the boxer and
+  Launcher attack you. The Needle slowly turns the mine into a web you have to manage.
+
+**What it looks like** (`ThreadTrapArt`, built): it must never read as the miners' hook aim (a thin red
+*dashed* line on the floor) or a hook's twine. So the thread is solid, thicker red twine raised to ankle
+height (a soft shadow lies a little below it). It has a felt-headed sewing pin at each end (`Fx/Pin`) and
+red wool knots along it (`Fx/Thread_Knot`) that jiggle on the stop-motion beat, so a still trap reads as
+live.
+
+![trap mock-up](images/roam-enemies/needle_trap_mockup.png)
+
+| Call | Picture |
+| --- | --- |
+| `ThreadTrapArt.Begin(pin)` | the first pin goes in; the thread starts there |
+| `trap.Pull(needle.NeedleEye)` | every frame while the cat runs (dash pose): the free end follows its needle's eye |
+| `trap.Tie(pin)` | the second pin goes in (stab pose): the thread pulls tight and its knots appear |
+| `trap.Snag(point)` | something walked into it: it twangs, bent toward the point, then settles (0.45 s) |
+| `trap.Snip(point)` | cut: the two halves curl back to their pins with snipped ends (`Fx/Thread_End`), then the pins pop out lying down (`Fx/Pin_Fallen`), fade and it is gone (about 1 s; it destroys itself) |
+| `trap.Clear()` | gone at once |
+
+`trap.From`, `trap.To` and `trap.state` (Pulling, Tied, Snipped) are there for the gameplay script's
+collision checks. The art has no collider; the thread is a straight line from `From` to `To`.
+`NeedleMeowmeowArt.NeedleEye` gives the needle's eye in world space for the current pose.
+
+Capture actions (art review, no gameplay): `world_map:needletrap` (mid-dash, pulling the thread),
+`needletrap_tied`, `needletrap_snag`, `needletrap_snip`, `needletrap_pop`, each shot at a 3 s trigger
+wait. Pieces: `python tools/art/make_needle_trap.py` (TapNow sheets
+`images/roam-enemies/needle_trap_sheet_a.png` and `_b.png`).
+
 ## World map: the Burrow Bandit with a grapple (built)
 
 The parked burrow design from the sheet above is now built, for the world map's two eye miners. They are

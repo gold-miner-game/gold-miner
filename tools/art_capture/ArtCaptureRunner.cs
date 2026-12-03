@@ -235,6 +235,13 @@ public class ArtCaptureRunner : MonoBehaviour
                     needle.previewCycle = true;
                 }
                 break;
+            // the Needle's thread trap (art only), shot at a 3 s trigger wait: mid-dash pulling the thread,
+            // tied tight with its knots, snagged (bent), and snipped (curling back), then its pins popping
+            case "needletrap":      new GameObject("Capture trap").AddComponent<CaptureThreadTrap>().dashAt = 2.6f; break;
+            case "needletrap_tied": new GameObject("Capture trap").AddComponent<CaptureThreadTrap>(); break;
+            case "needletrap_snag": { var c = new GameObject("Capture trap").AddComponent<CaptureThreadTrap>(); c.snagAt = 2.88f; break; }
+            case "needletrap_snip": { var c = new GameObject("Capture trap").AddComponent<CaptureThreadTrap>(); c.snipAt = 2.8f; break; }
+            case "needletrap_pop":  { var c = new GameObject("Capture trap").AddComponent<CaptureThreadTrap>(); c.snipAt = 2.2f; break; }
             case "round":   // roam: put the player a few steps from the nearest walking hook hole (Red Round / Gold Round) and wake it
                 var walkers = FindObjectsByType<RedEnemy>(FindObjectsSortMode.None);
                 var hero = FindFirstObjectByType<PlayerCharacter>();
@@ -430,6 +437,62 @@ public class ArtCaptureRunner : MonoBehaviour
         File.WriteAllBytes(Path.Combine(outDir, name + ".png"), shot.EncodeToPNG());
         Destroy(shot);
         Debug.Log("ART_CAPTURE_SAVED " + name);
+    }
+}
+
+// Capture only: the Needle Meowmeow strings a thread trap beside the player, for reviewing the trap's art
+// (there is no gameplay for it yet). It prowls, winds up, dashes from one pin to the other pulling the
+// thread, pins it (Tie), then the trap is snagged and snipped at the given times (seconds after the start;
+// negative: never). The shot is taken at the capture's trigger wait, so the times pick what it shows.
+public class CaptureThreadTrap : MonoBehaviour
+{
+    public float dashAt = 0.6f, snagAt = -1f, snipAt = -1f;
+    const float WindTime = 0.6f, DashTime = 0.8f, StabTime = 0.35f;
+    NeedleMeowmeowArt cat;
+    ThreadTrapArt trap;
+    Vector2 a, b;
+    float t0;
+    bool snagged, snipped;
+
+    void Start()
+    {
+        var who = FindFirstObjectByType<PlayerCharacter>();
+        Vector2 at = who != null ? (Vector2)who.transform.position : Vector2.zero;
+        a = at + new Vector2(-3.2f, 1.6f);
+        b = at + new Vector2(3.2f, 2.3f);
+        var go = new GameObject("NeedleMeowmeow (capture)");
+        go.transform.position = a;
+        cat = go.AddComponent<NeedleMeowmeowArt>();
+        cat.Aim(b - a);
+        cat.telegraphLength = Vector2.Distance(a, b);
+        t0 = Time.time;
+    }
+
+    void Update()
+    {
+        float t = Time.time - t0;
+        if (t < dashAt - WindTime) { cat.SetPose(NeedleMeowmeowArt.Pose.Prowl); return; }
+        if (t < dashAt) { cat.SetPose(NeedleMeowmeowArt.Pose.Windup); return; }
+        if (trap == null && !snipped) trap = ThreadTrapArt.Begin(a);
+        if (t < dashAt + DashTime)
+        {
+            cat.SetPose(NeedleMeowmeowArt.Pose.Dash);
+            cat.transform.position = Vector2.Lerp(a, b, (t - dashAt) / DashTime);
+            trap.Pull(cat.NeedleEye);
+            return;
+        }
+        if (t < dashAt + DashTime + StabTime)
+        {
+            cat.transform.position = b;
+            cat.SetPose(NeedleMeowmeowArt.Pose.Stab);
+            if (trap != null) trap.Pull(cat.NeedleEye);
+            return;
+        }
+        if (trap != null && trap.state == ThreadTrapArt.State.Pulling) trap.Tie(b);
+        cat.SetPose(NeedleMeowmeowArt.Pose.Prowl);
+        cat.Aim(Vector2.left);
+        if (!snagged && snagAt >= 0f && t >= snagAt && trap != null) { snagged = true; trap.Snag(Vector2.Lerp(a, b, 0.45f) + Vector2.down * 0.4f); }
+        if (!snipped && snipAt >= 0f && t >= snipAt && trap != null) { snipped = true; trap.Snip(Vector2.Lerp(a, b, 0.55f)); }
     }
 }
 
