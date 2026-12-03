@@ -61,11 +61,16 @@ public class SurvivalScoreboardPanel : MonoBehaviour
         GUI.depth = -5;
         Styles();
 
-        // art: a big card in the middle: two columns of ten, your best underneath, Close at the foot
+        // art: a card in the middle that fits what the board holds: one column of up to ten runs, a second
+        // column only past ten, your best right under the list, Close at the foot. It grows as the board
+        // fills, so a young board never shows an empty frame
         float rowH = SurvivalScoreboard.RowHeight;
-        const float inset = 34f, gutter = 40f;
-        float w = 1120f, colW = (w - inset * 2f - gutter) * 0.5f;
-        float listH = rowH * (PerColumn + 1);
+        const float inset = 34f, gutter = 40f, oneColumn = 560f;
+        int shown = Mathf.Clamp(SurvivalScoreboard.Rows.Count, 1, ShownRows);
+        bool two = shown > PerColumn;
+        float colW = oneColumn - inset * 2f;
+        float w = two ? oneColumn * 2f - inset * 2f + gutter : oneColumn;
+        float listH = rowH * (Mathf.Min(shown, PerColumn) + 1);
         float h = 96f + listH + 26f + rowH + 24f + 58f + 30f;
         var panel = new Rect((ScreenFrame.GuiWidth - w) * 0.5f, Mathf.Max(8f, (ScreenFrame.GuiHeight - h) * 0.5f), w, h);
         GUI.Box(panel, GUIContent.none, box);
@@ -78,16 +83,16 @@ public class SurvivalScoreboardPanel : MonoBehaviour
         GUI.Label(new Rect(panel.x + inset, panel.y + 22f, w - inset * 2f, 34f), "SCOREBOARD", title);
         int rank = SurvivalScoreboard.RankOf(row);
         GUI.Label(new Rect(panel.x + inset, panel.y + 58f, w - inset * 2f, 24f),
-            "Top " + ShownRows + ", " + where + "      Playing as " + who + (rank > 0 ? "      this run: #" + rank : ""), text);
+            "Top " + ShownRows + ", " + where + (rank > 0 ? "    this run: #" + rank : ""), text);
 
         float ly = panel.y + 96f;
         SurvivalScoreboard.Draw(new Rect(panel.x + inset, ly, colW, listH), Icons(), row, text, PerColumn, 0);
-        if (SurvivalScoreboard.Rows.Count > PerColumn)
+        if (two)
             SurvivalScoreboard.Draw(new Rect(panel.x + inset + colW + gutter, ly, colW, listH), Icons(), row, text, PerColumn, PerColumn);
 
         // your best, pinned under the board (rank "-" when it is not in the top 20)
         float by = ly + listH + 26f;
-        GUI.Label(new Rect(panel.x + inset, by - 24f, 300f, 22f), "Your best", text);
+        GUI.Label(new Rect(panel.x + inset, by - 24f, colW, 22f), "Your best, playing as " + who, text);
         SurvivalScoreboard.Entry best = SurvivalScoreboard.BestOf(who);
         if (best != null)
             SurvivalScoreboard.DrawRow(new Rect(panel.x + inset, by, colW, rowH), best, SurvivalScoreboard.RankOf(best), Icons(), best, text);
