@@ -26,8 +26,8 @@ public class ThreadTrapArt : MonoBehaviour
     public Vector2 To => to;
 
     public static readonly Color Red = new Color(0.85f, 0.12f, 0.12f);   // the needle's own thread
-    const float Width = 0.075f;           // about the aim stitch's weight: solid, pinned and raised is what tells them apart
-    const float Lift = 0.11f;             // how far below the thread its shadow lies (ankle height)
+    const float Width = 0.035f;           // a sewing thread: fine. Solid, pinned and raised is what tells it from the aim stitch
+    const float Lift = 0.09f;             // how far below the thread its shadow lies (ankle height)
     const float KnotSpacing = 1.7f;
     const float KnotSize = 0.17f;      // the picture's square; the knot itself is about 0.12
     const float PinHeight = 0.55f;     // the picture's square, centred on the head: the pin itself is about 0.35 tall
@@ -118,7 +118,7 @@ public class ThreadTrapArt : MonoBehaviour
         l.alignment = LineAlignment.TransformZ;
         l.startColor = l.endColor = c;
         l.positionCount = 0;
-        ArtLibrary.Twine(l, 9f, true);
+        ArtLibrary.Twine(l, 28f, true);   // a fine twist: at the hooks' 9 a unit it reads as a ribbed bar
         return l;
     }
 
@@ -177,7 +177,8 @@ public class ThreadTrapArt : MonoBehaviour
         {
             float t = i / (float)(Points - 1);
             float w = t < at ? t / at : (1f - t) / (1f - at);   // a tent, peaked where it was hit
-            return normal * depth * w;
+            float sag = 0.06f * 4f * t * (1f - t);   // thread hangs a little, a rod would not
+            return normal * depth * w + Vector2.down * sag;
         });
 
         // the knots ride the thread and jiggle on the beat, so a still trap still reads as live
@@ -186,7 +187,7 @@ public class ThreadTrapArt : MonoBehaviour
             float t = (i + 1f) / (knots.Count + 1f);
             Vector2 p = Vector2.Lerp(from, to, t);
             float w = t < at ? t / at : (1f - t) / (1f - at);
-            p += normal * depth * w;
+            p += normal * depth * w + Vector2.down * (0.06f * 4f * t * (1f - t));   // on the thread's sag
             float jig = ((frame + i) & 1) == 0 ? 0.025f : -0.025f;   // flips on each picture of the beat
             knots[i].transform.position = p + normal * jig;
         }
