@@ -222,7 +222,10 @@ public static class SurvivalScoreboard
                 Strip(new Rect(x - 6f, y + 1f, w + 12f, rowH - 2f));   // art: your run on a strip of gold paper
                 GUI.color = new Color(1f, 0.97f, 0.88f);   // your row: bright cream on the gold strip, readable
             }
-            GUI.Label(new Rect(x, y, cRank, rowH), (i + 1).ToString(), cell);
+            // art: the top three wear felt rosettes (gold, silver, bronze) in place of their number
+            Sprite medal = i < 3 ? ArtLibrary.Get(i == 0 ? "UI/Medal_Gold" : i == 1 ? "UI/Medal_Silver" : "UI/Medal_Bronze") : null;
+            if (medal != null) GUI.DrawTexture(new Rect(x - 2f, y + 1f, rowH - 2f, rowH - 2f), medal.texture, ScaleMode.ScaleToFit);
+            else GUI.Label(new Rect(x, y, cRank, rowH), (i + 1).ToString(), cell);
             DrawIcon(new Rect(x + cRank + 2f, y + 2f, rowH - 4f, rowH - 4f), icons, e.champion);
             GUI.Label(new Rect(x + cRank + cIcon, y, cName, rowH), e.name + " (" + ChampionName(e.champion) + ")", cell);
             GUI.Label(new Rect(x + w - cMoney - cTime, y, cTime, rowH), Clock(e.seconds), right);
