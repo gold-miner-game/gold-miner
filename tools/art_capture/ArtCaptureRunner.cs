@@ -474,6 +474,7 @@ public class CaptureThreadTrap : MonoBehaviour
         if (t < dashAt - WindTime) { cat.SetPose(NeedleMeowmeowArt.Pose.Prowl); return; }
         if (t < dashAt) { cat.SetPose(NeedleMeowmeowArt.Pose.Windup); return; }
         if (trap == null && !snipped) trap = ThreadTrapArt.Begin(a);
+        cat.stringing = true;   // one thread: the trap's, no sewn trail beside it
         if (t < dashAt + DashTime)
         {
             cat.SetPose(NeedleMeowmeowArt.Pose.Dash);

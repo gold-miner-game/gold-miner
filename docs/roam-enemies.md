@@ -147,7 +147,7 @@ live.
 | Call | Picture |
 | --- | --- |
 | `ThreadTrapArt.Begin(pin)` | the first pin goes in; the thread starts there |
-| `trap.Pull(needle.NeedleEye)` | every frame while the cat runs (dash pose): the free end follows its needle's eye |
+| `trap.Pull(needle.NeedleEye)` | every frame while the cat runs (dash pose): the free end follows its needle's eye. Set `needle.stringing = true` while it strings, so its dash sews no trail of its own and the trap's is the only thread |
 | `trap.Tie(pin)` | the second pin goes in (stab pose): the thread pulls tight and its knots appear |
 | `trap.Snag(point)` | something walked into it: it twangs, bent toward the point, then settles (0.45 s) |
 | `trap.Snip(point)` | cut: the two halves curl back to their pins with snipped ends (`Fx/Thread_End`), then the pins pop out lying down (`Fx/Pin_Fallen`), fade and it is gone (about 1 s; it destroys itself) |

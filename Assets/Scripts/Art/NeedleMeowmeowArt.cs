@@ -33,6 +33,9 @@ public class NeedleMeowmeowArt : MonoBehaviour
     [Tooltip("World units the wind-up's stitched line reaches: set it to the sprint distance")]
     public float telegraphLength = 4f;
 
+    [Tooltip("On while it strings a thread trap (ThreadTrapArt): the trap's thread is the only thread, so the dash sews no trail of its own")]
+    public bool stringing;
+
     [Header("Look")]
     public Sprite prowl, windup, dash, stab, stuck, hit;
     public Color threadColor = new Color(0.85f, 0.12f, 0.12f);
@@ -150,7 +153,7 @@ public class NeedleMeowmeowArt : MonoBehaviour
     void EnterPose()
     {
         bool wasSewing = shownPose == Pose.Dash || shownPose == Pose.Stab;
-        bool sewing = pose == Pose.Dash || pose == Pose.Stab;
+        bool sewing = (pose == Pose.Dash || pose == Pose.Stab) && !stringing;
         if (sewing && !wasSewing) { sewn.Clear(); fadeFrom = -1f; }
         if (!sewing && wasSewing) fadeFrom = Time.time;
         shownPose = pose;
@@ -239,7 +242,7 @@ public class NeedleMeowmeowArt : MonoBehaviour
     // While dashing and stabbing, the needle sews: a red thread laid on the floor along the path
     void Sew()
     {
-        bool sewing = pose == Pose.Dash || pose == Pose.Stab;
+        bool sewing = (pose == Pose.Dash || pose == Pose.Stab) && !stringing;
         if (sewing)
         {
             Vector3 at = transform.position;
