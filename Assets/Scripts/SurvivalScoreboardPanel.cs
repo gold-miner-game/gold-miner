@@ -2,15 +2,17 @@ using UnityEngine;
 
 // Owner: Butian (Survival mode)
 // The Survival scoreboard, once a run of level_survival is over (LevelLoader shows it from RecordRun).
-// Art: it pops out large in the middle, over the HUD's end card: the top 20 in two columns of ten, and your
-// own best run pinned underneath (even when it is off the board). Close (or Enter) puts it away and the end
+// Art: it pops out large in the middle, over the HUD's end card: the top 20 in one column that rolls (ten in
+// view), and your own best run pinned underneath (even when it is off the board). Close (or Enter) puts it away and the end
 // card is there. While it is up, a clear full-screen blocker keeps clicks from reaching the end card below.
 // The name is the save slot's (New Game asks for it), so nothing is typed here; the shared board refreshes on open.
 public class SurvivalScoreboardPanel : MonoBehaviour
 {
-    const int ShownRows = SurvivalScoreboard.MaxRows;   // the top 20, in two columns of ten
-    const int PerColumn = 10;
+    const int ShownRows = SurvivalScoreboard.MaxRows;   // the top 20, in one column that rolls
+    const int PerColumn = 10;                           // rows in view at once
     GameObject blocker;
+    Vector2 scroll;
+    bool aimed;
 
     SurvivalScoreboard.Entry row;
     Sprite[] icons;
@@ -61,16 +63,15 @@ public class SurvivalScoreboardPanel : MonoBehaviour
         GUI.depth = -5;
         Styles();
 
-        // art: a card in the middle that fits what the board holds: one column of up to ten runs, a second
-        // column only past ten; under the list, this run and your best (one "new best" row when they are the
+        // art: a card in the middle that fits what the board holds: one column, up to ten runs in view and the
+        // rest of the top 20 rolling up from below; under the list, this run and your best (one "new best" row when they are the
         // same run); Close at the foot. It grows as the board fills, so a young board never shows an empty frame
         float rowH = SurvivalScoreboard.RowHeight;
-        const float inset = 34f, gutter = 40f, oneColumn = 560f;
-        int shown = Mathf.Clamp(SurvivalScoreboard.Rows.Count, 1, ShownRows);
-        bool two = shown > PerColumn;
-        float colW = oneColumn - inset * 2f;
-        float w = two ? oneColumn * 2f - inset * 2f + gutter : oneColumn;
-        float listH = rowH * (Mathf.Min(shown, PerColumn) + 1);
+        const float inset = 34f, w = 560f;
+        float colW = w - inset * 2f;
+        int count = Mathf.Min(SurvivalScoreboard.Rows.Count, ShownRows);
+        float viewH = rowH * Mathf.Clamp(count, 1, PerColumn);
+        float listH = rowH + viewH;   // the heading, then up to ten rows in view; the rest roll up from below
         string who = row != null ? row.name : SurvivalScoreboard.PlayerName;
         SurvivalScoreboard.Entry best = SurvivalScoreboard.BestOf(who);
         bool newBest = row != null && best != null && best.id == row.id;
@@ -88,9 +89,8 @@ public class SurvivalScoreboardPanel : MonoBehaviour
             "Top " + ShownRows + ", " + where + "    playing as " + who, text);
 
         float ly = panel.y + 96f;
-        SurvivalScoreboard.Draw(new Rect(panel.x + inset, ly, colW, listH), Icons(), row, text, PerColumn, 0);
-        if (two)
-            SurvivalScoreboard.Draw(new Rect(panel.x + inset + colW + gutter, ly, colW, listH), Icons(), row, text, PerColumn, PerColumn);
+        SurvivalScoreboard.Draw(new Rect(panel.x + inset, ly, colW, rowH), Icons(), row, text, 0, 0);   // the heading only
+        List(new Rect(panel.x + inset, ly + rowH, colW, viewH), count);
 
         // pinned under the board: this run, then your best (rank "-" when off the top 20); when this run is
         // your best, one row says so
@@ -108,6 +108,52 @@ public class SurvivalScoreboardPanel : MonoBehaviour
 
         var closeRect = new Rect(panel.center.x - 110f, panel.yMax - 30f - 52f, 220f, 52f);
         if (GUI.Button(closeRect, "Close")) Close();
+    }
+
+    // Art: the top 20 in one column that rolls: ten rows in view, the mouse wheel rolls the rest up, and it
+    // opens rolled to this run. A thin cream thumb at the right shows where in the list you are
+    void List(Rect area, int count)
+    {
+        var rows = SurvivalScoreboard.Rows;
+        float rowH = SurvivalScoreboard.RowHeight;
+        const float pad = 8f;   // room for the gold strip and the rosettes, which reach past the column's edge
+        float contentH = rowH * count;
+        float maxScroll = Mathf.Max(0f, contentH - area.height);
+        if (!aimed && count > 0)
+        {
+            aimed = true;
+            int at = SurvivalScoreboard.RankOf(row);
+            int inView = Mathf.RoundToInt(area.height / rowH);
+            if (at > 0 && at <= count) scroll.y = Mathf.Clamp(at - 1 - (inView - 1) / 2, 0, Mathf.Max(0, count - inView)) * rowH;
+        }
+        var view = new Rect(area.x - pad, area.y, area.width + pad * 2f, area.height);
+        // the wheel rolls one whole row a notch, so the list always rests on whole rows (no half rows at its edges)
+        Event ev = Event.current;
+        if (ev.type == EventType.ScrollWheel && view.Contains(ev.mousePosition) && ev.delta.y != 0f)
+        {
+            scroll.y = Mathf.Clamp(scroll.y + Mathf.Sign(ev.delta.y) * rowH, 0f, maxScroll);
+            ev.Use();
+        }
+        scroll = GUI.BeginScrollView(view, scroll, new Rect(0f, 0f, view.width, contentH), false, false, GUIStyle.none, GUIStyle.none);
+        for (int i = 0; i < count; i++)
+        {
+            float y = i * rowH;
+            if (y + rowH < scroll.y || y > scroll.y + area.height) continue;
+            SurvivalScoreboard.DrawRow(new Rect(pad, y, area.width, rowH), rows[i], i + 1, Icons(), row, text);
+        }
+        GUI.EndScrollView();
+
+        if (maxScroll > 0f && Event.current.type == EventType.Repaint)
+        {
+            var track = new Rect(area.xMax + 14f, area.y + 4f, 3f, area.height - 8f);
+            float thumbH = Mathf.Max(24f, track.height * area.height / contentH);
+            Color keep = GUI.color;
+            GUI.color = new Color(ArtLibrary.Cream.r, ArtLibrary.Cream.g, ArtLibrary.Cream.b, 0.2f);
+            GUI.DrawTexture(track, Texture2D.whiteTexture);
+            GUI.color = new Color(ArtLibrary.Cream.r, ArtLibrary.Cream.g, ArtLibrary.Cream.b, 0.75f);
+            GUI.DrawTexture(new Rect(track.x, track.y + (track.height - thumbH) * scroll.y / maxScroll, track.width, thumbH), Texture2D.whiteTexture);
+            GUI.color = keep;
+        }
     }
 
     // A labelled row under the board; a new best gets its label in gold
