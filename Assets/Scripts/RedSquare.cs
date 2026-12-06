@@ -2,11 +2,11 @@ using UnityEngine;
 
 // Owner: Butian (attack mode)
 // "Red Square": a red block with no hook. Faster than a Red Round; it runs at the player and rams
-// them. A ram costs a Life (GameManager.PlayerHit) unless the player is blocking (Mr. Hyde holding
-// his Space block): then it bounces off with the block's flash and no harm done. Either way it is
+// them. A ram costs a Life (GameManager.PlayerHit) unless the player is protected. Mr. Hyde's
+// K block bounces it off with the block's flash and no harm done. Either way it is
 // knocked back and needs a moment before it charges again. A rolling cat is untouchable and passes
-// through. With HP (square_hp > 0, attack mode) it dies like any HookHealth enemy: Mr. Hyde's Space up
-// close, or the cat rolling into it. With square_hp 0 (survival) nothing can kill it.
+// through. With HP (square_hp > 0) the cat's roll can damage and kill it; the pig's block cannot.
+// With square_hp 0 it has no damageable health.
 public class RedSquare : RedEnemy
 {
     [Tooltip("How far a ram knocks it back, in world units")]

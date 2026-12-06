@@ -2,8 +2,8 @@ using UnityEngine;
 
 // Owner: Butian (attack mode)
 // "Red Round": the tutorial's round hook hole (SurvivalHookAI), red, and walking. Slow, with more HP
-// than a Red Square. Once it has a clear shot (no wall rock in between) within Shoot Range it stops
-// and shoots its red hook at the player; it stands still from the telegraph until the hook is home.
+// than a Red Square by default. It can shoot within Shoot Range when the pack allows targeting;
+// throughWalls bypasses the clear-line check. It stands still from telegraph until the hook is home.
 // On the hole object (ai.gameObject), so the hook comes out of wherever it has walked to.
 [RequireComponent(typeof(SurvivalHookAI))]
 public class RedRound : RedEnemy

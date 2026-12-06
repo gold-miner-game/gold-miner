@@ -5,8 +5,8 @@ using UnityEngine.SceneManagement;
 // Art: every world-map portal gets a landmark that says what it is, instead of the anonymous violet
 // hexagon and star: the camp shelter for Pick Character, a market stall for the Store, the record
 // kiosk for the Music Store, the chalkboard school for the Tutorial, timber mine entrances for the
-// levels, the log fort for Survival, the red-eyed lair for Level 4 (the pack), the stone ring for
-// Level 5. Painted in the keyframe's cut-paper style (Resources/Art/Landmarks/*, tools/art/make_landmarks.py).
+// levels, the log fort for Survival, the red-eyed lair for Level 6 (the pack), the stone ring for
+// Level 7. Painted in the keyframe's cut-paper style (Resources/Art/Landmarks/*, tools/art/make_landmarks.py).
 //   - Same contract as PaperPortalStones: HubPortal's Star renderer is the public signal (off = still a
 //     disguised rock, on = revealing or revealed). While it is a rock nothing changes, so secrets hold.
 //   - Once revealed, the hexagon and star are switched off with forceRenderingOff (HubPortal never
@@ -64,8 +64,8 @@ public class PaperLandmarks : MonoBehaviour
             case "music_store": return "MusicKiosk";
             case "battle_03": return "School";        // the Tutorial
             case "survival": return "Fort";
-            case "battle_05": return "Lair";          // Level 4, the roam map: the pack's lair
-            case "battle_07": return "StoneRing";     // Level 5, the ring only Hulk can smash
+            case "battle_05": return "Lair";          // Level 6, the roam map: the pack's lair
+            case "battle_07": return "StoneRing";     // Level 7: Hulk breaks the ring; Elsa can pass its frozen stones
         }
         switch (node.type)
         {

@@ -10,7 +10,7 @@ public enum NodeType
     Battle,     // a normal Game-scene level; completed on win
     RolePick,   // the character picker; completed on leave
     Store,      // the shop (Zhan Li); completed on leave, re-enterable
-    Survival,   // reserved for Butian's survival mode
+    Survival,   // level-based waves when levelAsset is set; otherwise the standalone Survival scene
     MusicStore, // buy songs and pick one (MusicLibrary); opens on the world map itself, no scene change
 }
 

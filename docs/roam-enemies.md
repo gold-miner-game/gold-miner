@@ -19,7 +19,7 @@ The square's 1x1 box collider is unchanged; the figure is drawn about 1.5 world 
 | Walk | moving: tipped one way, Guard, tipped the other way, Guard, one picture per pose beat | `Brawler_Guard_w1/_w2` |
 | Wind-up | hunting and within 1.8 units of the player: crouched, glove cocked back | `Brawler_Windup` |
 | Punch | the frame a ram lands, held 0.3 s: glove thrust at the camera, paper speed strips | `Brawler_Punch` |
-| Bonk | the ram was blocked (Mr. Hyde's block), or it is shoved by the pig's attack: dizzy, stars | `Brawler_Bonk` |
+| Bonk | the ram was blocked (Mr. Hyde's block), or it is shoved by Hulk's guard: dizzy, stars | `Brawler_Bonk` |
 | (frozen) | Elsa's frost: holds whatever pose and facing it was caught in until it thaws, and the whole brawler turns ice-blue like the frozen miner cats (any patch freezes all of it); the frost patch draws over it | - |
 
 `PaperBrawler` swaps the square's own root sprite and its flipX, so it faces the player. Hits change the
@@ -120,18 +120,18 @@ Sprites: `python tools/art/make_needle.py` (sources `images/roam-enemies/needle_
 
 ## World map: the Burrow Bandit with a grapple (built)
 
-The parked burrow design from the sheet above is now built, for the world map's two eye miners. They are
-a different enemy from the level miners: their hooks stop at the first rock they touch
-(`hook_wall_grace 0`), while level hooks fly over rocks. So they get their own look, and their hook says
-why:
+The burrow design is used by the map's eye miners and by fixed level miners whose
+`Hook.StopsAtRocks` is true. It follows the rock rule, not the level: miner cats pass
+stone, while Bandits' outgoing claws stop on blocking stone. Green `hookPasses`
+rocks still let them through. The burrow and iron grapple show that difference:
 
-- **The cat** (`PaperMiners`, map mode): a charcoal felt Meowmeow with a red bandana in a torn-paper earth
+- **The cat** (`PaperMiners`, burrow look): a charcoal felt Meowmeow with a red bandana in a torn-paper earth
   mound (`Burrow/Duck`, `Aim`, `Pull`; `Hurt` is cut for later). It ducks with glowing eyes while the hook
   rests, pops up glaring while it shoots, and strains while it reels in. There's no timber shaft, winch or
   rim cat. The mound takes the shaft frame's footprint (1.25x the rock-fitted miner size), and it tips on
   the shared beat. Frozen by Elsa, it turns ice-blue and holds its pose. The Pull painting's hemp rope was
   inpainted away (`tools/art/make_burrow.py`), since the chain comes out of the burrow.
-- **The hook** (`PaperClaws`, map mode): a forged-iron four-prong grappling hook with a red felt wrap
+- **The hook** (`PaperClaws`, grapple look): a forged-iron four-prong grappling hook with a red felt wrap
   (`Fx/Grapple`). Its eye ring sits on the line's end, and it points along the shot. It's sized to the small burrow cat:
   0.85 of the claw's reach, where the brass claw is drawn 1.3x. The line is a light iron chain
   (`Tiles/Chain`, a seamless two-link tile, 0.11 wide against the twine's 0.19) instead of the two-ply

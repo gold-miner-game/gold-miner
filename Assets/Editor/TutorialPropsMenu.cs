@@ -280,7 +280,7 @@ public static class TutorialPropsMenu
 
     // The block tutorial (level_01b_block): J.K. Rolling (the Cat) tells Assets/Story/ProfessorCat.txt
     // when the level starts; then the first time a hook takes aim the game freezes on the player
-    // with a SPACE callout (block it); when the destroy stage starts it freezes on the miner to hit
+    // with a legacy SPACE callout (now stale: K blocks); the destroy stage points at a miner
     [MenuItem("Tools/Gold Miner/Tutorial Skills", false, 109)]
     [MenuItem("GameObject/Gold Miner/Tutorial Skills", false, 19)]
     static void CreateSkills(MenuCommand command)
@@ -307,7 +307,7 @@ public static class TutorialPropsMenu
             foreach (Transform h in layout.hooks)
                 CreateHoleObject(block.transform, h.position).name = "Hole " + h.name;
 
-        // Attack: when the destroy stage starts, the miner to walk up to and hit (SPACE next to it)
+        // Legacy destroy-stage callout: SPACE does not attack; the pig has no active damage action.
         TutorialStep attack = CreateLessonStep("Attack", "stage_destroy", null);
         attack.seconds = 1f;
         if (layout != null && layout.hooks != null)

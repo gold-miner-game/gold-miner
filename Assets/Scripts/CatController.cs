@@ -4,9 +4,9 @@ using UnityEngine;
 // The cat (JK. Rolling). Moves, eats and blinks like every character (PlayerCharacter), at the
 // level's speed. Its skill is the roll (from Penny's CatRoll): K dashes at speedMultiplier
 // times the speed for dashDuration, while the artwork spins. WASD can steer the dash.
-// Hooks pass through it while it rolls, without hurting it or being stopped. While rolling it eats every
-// treasure it touches with no digest in between; when the roll ends, one digest starts for everything it
-// ate. If it was already digesting when the roll started, it can't eat during the roll.
+// Hooks pass through it while it rolls, without hurting it or being stopped. Ground pickups still
+// start digestion immediately. Only the virtual Digest(value) path defers digestion until the roll ends;
+// an existing digest prevents eating during the roll.
 // During the cooldown after a roll the cat looks tired (Penny's Player-Tired-08 eyes: thin
 // slits), and K works again when its eyes open.
 public class CatController : PlayerCharacter
@@ -129,7 +129,7 @@ public class CatController : PlayerCharacter
         base.Update();
         if (MoveInput.sqrMagnitude > 0f) lastDirection = MoveInput.normalized;
         // A roll into a miner that can be destroyed (HookHealth: attack mode, the hook holes) hits it,
-        // once per roll (it blinks meanwhile and ignores more hits)
+        // whenever its hit blink has expired (a long roll can hit again).
         if (IsRolling && IsPlaying)
         {
             HookHealth target = HookHealth.InReach(transform.position, rollHitReach);

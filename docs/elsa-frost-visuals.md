@@ -31,7 +31,7 @@ also pause expiration. The effect fades gently near the end of its lifetime.
 - Frozen treasure cannot be collected by ordinary characters, tongues, or hooks.
   Elsa can eat it normally. A hook striking frozen treasure breaks the ice and
   returns empty; a later shot may collect it.
-- Frozen rocks stay solid and resist hook destruction. A hook impact removes their
+- Frozen rocks stay solid for other characters; Elsa can walk through them, except locked green barriers. They resist hook destruction. A hook impact removes their
   ice and returns without breaking the rock. Hulk's active guard breaks the ice
   and immediately smashes ordinary rocks; locked green barriers remain intact.
 - Rope cutting remains available, including Elsa cutting frozen rope sections.

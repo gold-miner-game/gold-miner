@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // Owner: Butian (Survival mode)
-// Runs the Survival scene, the map node after Level 8. It does not use LevelLoader or a level file:
+// Runs the standalone Survival fallback scene. The map's registered Survival uses LevelLoader instead:
 // the map has no edge and the camera follows the picked champion wherever it goes. Hooks keep growing
 // out of the ground around the player, more of them the longer the run lasts, and gold and diamonds
 // keep turning up nearby. A survival hook has one aim, the player: it never takes treasure, so all

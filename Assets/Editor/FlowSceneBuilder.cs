@@ -19,14 +19,14 @@ public static class FlowSceneBuilder
     const string LevelDir = "Assets/Resources/Levels/";
 
     // id, type, level file (null for non-level nodes), display name, map x, map y, prerequisites.
-    // Tutorial (formerly Level 1) -> Level 1 -> Level 2 -> Level 3. Keep the stable ids and source
-    // assets so existing saves keep their progress. Pick Character opens after the tutorial;
-    // the Store opens after Level 2; leaving the Store reveals Level 3.
+    // These are legacy fallback nodes for WorldMap.asset. Runtime order and prerequisites come
+    // from Resources/LevelRegister.json; edit that register when adding or moving levels.
+    // Keep stable ids so existing saves keep their progress.
     // x = branch spread (0..1), y = depth down the trunk (0..1); the controller can draw it either way.
     // GameFlow plays the tutorial before the map opens; its portal allows replays afterward.
     static readonly string[] TutorialLevels = { "level_03" };
 
-    // The world map you walk around in (MapHub): one portal per node below, placed in its grid
+    // The world map you walk around in (MapHub): missing registered portals replace green grid rocks.
     const string HubLevelPath = "Assets/Resources/Hub/world_map.json";
 
     static readonly (string id, NodeType type, string level, string name, float x, float y, string[] prereqs)[] Nodes =

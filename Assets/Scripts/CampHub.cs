@@ -145,7 +145,7 @@ public class CampHub : MonoBehaviour
                 spots.Add(spot);
             }
 
-        // A cave bigger than the screen: one screen in view, following the walker inside it (Level 4's camera)
+        // A cave bigger than the screen: one screen in view, following the walker as in Level 6 (roam).
         float view = data != null && data.TryGetValue("camp_view", out object v) ? ToFloat(v) : 1f;
         GameplayCamera.SetArenaSize(new Vector2(17.78f, 10f) * Mathf.Max(0.5f, view));
         Vector2 size = level.MazeSize;

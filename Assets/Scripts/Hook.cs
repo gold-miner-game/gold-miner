@@ -25,7 +25,7 @@ public class Hook : MonoBehaviour
              "(a maze miner's neighbouring walls). 0: every rock stops the hook (the world map's eye miners)")]
     public float wallGrace = 0.25f;
 
-    // The rock rule decides which enemy this hook belongs to (docs/roam-enemies.md): a hook that a rock
+    // The resolved rock rule chooses the artwork (docs/roam-enemies.md): a hook that a rock
     // here would stop is the Burrow Bandit's iron grapple on a chain; one that flies over rocks (or a
     // level with no blocking rocks) is the mine-shaft miner's brass claw. PaperMiners / PaperClaws read
     // this once, when they first dress the hook, so every hook looks like the kind it plays as.
@@ -504,7 +504,7 @@ public class Hook : MonoBehaviour
         return origin + delta * t;
     }
 
-    // The pig slashes (the attack's sweep) toward the cut, the claw's half stays behind to fade
+    // A visual slash points toward the cut; it does no damage. The claw's half stays behind to fade
     // out, and the miner's half winds home from the cut. Drop the treasure first: it rides the
     // hook's transform
     void CutRope(Vector2 at, PlayerCharacter by)
@@ -569,7 +569,7 @@ public class Hook : MonoBehaviour
         Rock rock = col.GetComponent<Rock>();
         if (rock != null)
         {
-            // Stone cages: the hook flies through. Maze walls still stop a shot.
+            // Pass only when this hook or this rock allows it; otherwise stone stops the outgoing claw.
             if (passRocks || rock.hookPasses) return false;
             // Maze walls sit on neighboring tiles; ignore them until the hook has left its spawn cell
             // so E/M are not instantly blocked by the rocks beside them (wallGrace, 0.25 by default).
@@ -635,7 +635,7 @@ public class Hook : MonoBehaviour
         if (!hitsPig) return false;
         if (!touched.Add(col)) return false;
 
-        // No color check: any hook that touches the pig hurts it.
+        // No color check: an outgoing claw with hitsPig hurts an unprotected player.
         // GameManager decides the outcome (lose a Life, or end the round).
         HitPlayer = true;
         Report("hit");
@@ -689,7 +689,7 @@ public class Hook : MonoBehaviour
         return true;
     }
 
-    // Put the treasure in front of the claw so the closed tips grip its near edge
+    // Release the treasure where it is so the player can collect it.
     void DropCarried()
     {
         if (carried == null) return;

@@ -236,7 +236,7 @@ public class MazeTriggerZone : MonoBehaviour
         Vector2 aim = pig.transform.position;
         yield return miner.FireScripted(aim, true);
 
-        // Must actually block the hook — Space in the QTE window alone is not enough.
+        // Must actually block the hook — pressing K in the QTE window alone is not enough.
         bool blocked = pig.IsBlocking || qteSuccess;
         bool hit = GameManager.Instance != null && GameManager.Instance.Lives < livesBefore;
 

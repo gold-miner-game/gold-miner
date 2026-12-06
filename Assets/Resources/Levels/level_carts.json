@@ -1,5 +1,5 @@
 {
-  "_comment": "Slit Caves (B): three Gold Round carts start around the player on the left. The gold sits in sealed stone caves the player cannot enter; the carts' hooks pass stone (the Gold Round's own rule), so they pull gold out through the walls; steal the loaded returning claws with J cut or K block. Three typed miner-cat hunters aim only at the player and fire over stone (8/8). The slits are narrower than every player character.",
+  "_comment": "Slit Caves (B): three Gold Round carts start around the player on the left. The gold sits in stone caves that block normal walking (Hulk can break stone and Elsa can pass frozen stone); the carts' hooks pass stone (the Gold Round's own rule), so they pull gold out through the walls; steal the loaded returning claws with J cut or K block. Three typed miner-cat hunters aim only at the player and fire over stone (8/8). The slits are narrower than every player character.",
   "guide": "The gold is sealed in stone caves. Only the carts' claws can pull it out. Take it from their claws on the way back.",
   "pig_start": [
     -7.89,

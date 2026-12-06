@@ -4,14 +4,12 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.Serialization;
 
-// Builds the arena from a level file made by tools/sim/gold_miner_heuristic.py (levels command).
-// Put it in the Game scene: before anything else starts it removes the scene's treasure, spawns the
-// level's items from the item prefabs, puts in the player's character (ChampionSpawner) and moves it,
-// makes one miner + hook + telegraph per hook origin (copies of the scene's own, so they keep their
-// look), and applies the level's speeds and timings. N / P load the next / previous level; winning a
-// round moves on to the next one by itself.
-// The tutorial (every level up to the last one with a guide or stages) is always played as Mr. Hyde.
-// Leaving it opens the select scene, where the player picks the character for the rest of the levels.
+// Builds level rules from JSON. A loaded LevelLayout supplies PlayerStart, Hooks and Items where
+// those scene groups exist; only missing groups use the file's layout. ChampionSpawner supplies
+// the player, and each hook origin gets a miner and telegraph. Typed miners apply their rules last.
+// GameFlow chooses tutorials and handles map-node wins: Tutorial returns to the hub, where
+// Pick Character opens the camp. N / P and automatic file advancement are the standalone path.
+// Without GameFlow, tutorialLevels sets the tutorial boundary before the legacy guide/stages scan.
 [DefaultExecutionOrder(-1000)]
 public class LevelLoader : MonoBehaviour
 {
@@ -229,7 +227,7 @@ public class LevelLoader : MonoBehaviour
         return ChampionSpawner.Chosen >= 0 ? ChampionSpawner.Chosen : ChampionSpawner.MrHyde;
     }
 
-    // The tutorial is everything up to the last level with a guide or stages (level_01b_block)
+    // Editor fallback: tutorialLevels decides the boundary; only without it are guides/stages scanned.
     int FindLastTutorial()
     {
         int last = -1;
@@ -251,7 +249,7 @@ public class LevelLoader : MonoBehaviour
         return last;
     }
 
-    // In the world map's order (eat, dodge, block, then the battles), so playing without the map
+    // In tutorialLevels order, then the register's node order, so playing without the map
     // goes through the levels the way the map does. By name alone level_01 came before
     // level_01a_dodge. Levels not on the map follow, by name.
     static TextAsset[] LoadFromResources()
@@ -287,7 +285,7 @@ public class LevelLoader : MonoBehaviour
         {
             // The world map walks as the character picked on the role-pick screen (Mr. Hyde until
             // then); it still counts as a tutorial, so no run record is touched there
-            // Attack mode always plays as Mr. Hyde (his block is the attack), whoever was picked; the
+            // Legacy attack mode always plays as Mr. Hyde, whose block does no damage; the
             // picked character's record stays, so the wallet and the store's upgrades carry on
             int picked = SavedChampion();
             bool pigOnly = level.Param("pig_only", 0f) > 0.5f;
@@ -778,7 +776,7 @@ public class LevelLoader : MonoBehaviour
         spawned.Add(go);
     }
 
-    // --- Survival levels ("survival": 1, level 2 onward) ---------------------------------------------
+    // --- Legacy timed survival levels ("survival": 1); the map Survival node uses "waves" ------------
     // Survival mode (SurvivalLoader) made finite, on a sector like attack mode's ("arena_width" x
     // "arena_height", the camera following the player, the level scene's wall rocks in the way):
     // the survival look (its dark ground and faint grid lines), Red Squares chasing from the start
@@ -998,7 +996,7 @@ public class LevelLoader : MonoBehaviour
         t -= 1f;
         return 1f + t * t * ((s + 1f) * t + s);
     }
-    // --- Compete levels ("compete": 1, level 3 onward) -----------------------------------------------
+    // --- Compete levels ("compete": 1), including Level 1 and the world map --------------------------
     // Race for the gold with HookHole circle miners (Level 1 dodge-hole look: dark rim, not green).
     // MinerAI: yellow telegraph/rope at treasure, red at the player. Gold hooked goes to the miners.
     // Time moving with the player (TimeMovesWithPlayer: standing still slows the whole world down to
@@ -1247,8 +1245,8 @@ public class LevelLoader : MonoBehaviour
         hook.retractSpeed = rule.retract * gameSpeed;
     }
 
-    // V1: two hostile hooks hunt the pig, the others pull gold through the pig's start,
-    // and a per-hook delay keeps the caged gold from leaving with the opening diamond.
+    // pig_hunter indices select player-only miners; setting any disables player aim for the rest.
+    // Level 1's scene has only two hooks, so its hunter indices 2 and 3 match neither miner.
     void ApplyLaneHooks()
     {
         int hunter = Mathf.RoundToInt(level.Param("pig_hunter", -1f));
@@ -1276,8 +1274,8 @@ public class LevelLoader : MonoBehaviour
                 else
                 {
                     miners[i].shootsPlayer = false;
-                    // Still yellow: it aims at treasure. yellow_hits (Level 2+) makes that hook
-                    // cost a life when the tip touches the pig; without it the tip passes through.
+                    // Still yellow: it aims at treasure. yellow_hits enables outgoing claw damage;
+                    // cross_pig below can also enable it when hook_kills is on.
                     miners[i].hook.hitsPig = level.Param("yellow_hits", 0f) > 0.5f;
                 }
             }
@@ -1414,8 +1412,8 @@ public class LevelLoader : MonoBehaviour
         }
     }
 
-    // "hook_hp": the hooks can be destroyed (HookHealth): a solid box, and that many hits of Mr.
-    // Hyde's Space up close. The "destroy" stage goal counts them
+    // "hook_hp": add that much damageable health and a solid box to each miner.
+    // Cat rolls damage it; pig blocks do not. The "destroy" stage goal counts destroyed miners.
     int hooksDestroyed;
 
     void AddHealth(GameObject hook, params GameObject[] parts)
@@ -1503,7 +1501,7 @@ public class LevelLoader : MonoBehaviour
         miner.hook.hitsPig = kills || level.Param("yellow_hits", 0f) > 0.5f;
         // "hunt_player": every shot at the player, and the hook passes over gold (the world map's eye
         // miners guard the one-time gold instead of taking it). Red, so they read as the evil miners.
-        // A yellow miner only goes for gold.
+        // Yellow marks a treasure shot; shootsPlayer and hunter settings decide whether it also aims at the player.
         if (level.Param("hunt_player", 0f) > 0.5f)
         {
             miner.huntPigOnly = true;
@@ -1836,7 +1834,7 @@ public class LevelLoader : MonoBehaviour
     }
 
     // The diamond is already on the hook when the level appears. The pig is standing on that
-    // line and has to block. A greedy level sends this hook back out after the pull.
+    // line and can cut its rope with J, or block at the claw if unlocked. A greedy miner shoots again after the pull.
     void BeginAlreadyCarrying()
     {
         if (miners.Count == 0) return;

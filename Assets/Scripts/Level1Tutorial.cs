@@ -11,9 +11,9 @@ using UnityEngine.UI;
 //   2. Walk down and eat that gold. The hook extends toward the pig the whole way.
 //   3. The money, then the digest timer.
 //   4. That same hook turns red and hits. One life, then the life bar: at 0, they die.
-//   5. A red hook waits on the pig. Two quick Space presses block it, and the hook bounces off.
+//   5. A red hook waits on the pig. K blocks it, and the hook bounces off.
 //   6. Walk onto the rope. Arriving shows "Press [J] to cut the rope." at once, and it stays up.
-//   7. The halfway red flag: reach the target to pass. The line stays for the rest of the level.
+//   7. The halfway red flag marks the money goal; reaching it does not end the round.
 //   After every lesson, stopping shows "Stopping slows the hook." under the pig, with no circle.
 // The evil miner stays hidden here. The same level from the map keeps it.
 public class Level1Tutorial : MonoBehaviour
@@ -201,7 +201,7 @@ public class Level1Tutorial : MonoBehaviour
         Acted("eat_gold", true);
         ShowWasd(false);
 
-        // The pink number just went up. Time stays frozen, so the digest they just started is still on screen.
+        // The pink number just went up. The prompt freezes the world; tutorial digestion keeps running.
         yield return ShowMoney("Reach the red flag target to pass.", 3f, "PlayerMoney", "MoneyBar");
         yield return ShowMoney("Digest takes time.", 2f, "DigestBlock");
 
@@ -210,7 +210,7 @@ public class Level1Tutorial : MonoBehaviour
         yield return Show(new[] { LifeBarAt() }, 0.55f, "The hook takes a life. At 0, you die.", 2f);
         Time.timeScale = 1f;
 
-        // 4. The pig's skill: two quick Space presses bounce the next hook.
+        // 4. The pig's skill: K blocks the next hook.
         yield return TeachBlock(origin);
 
         // 5. Walk to the spot. Arriving opens the cut; cutting opens the eat. No pause between those.
@@ -408,8 +408,8 @@ public class Level1Tutorial : MonoBehaviour
         Hide();
     }
 
-    // A red hook stops just short of the pig. Two quick Space presses block, and it bounces.
-    // A miss does not cost a life. One Space cannot cut this rope, or the first tap would cut it.
+    // A red hook stops just short of the pig. K blocks it, and it bounces.
+    // A miss does not cost a life. J cutting is suppressed until the block lesson ends.
     IEnumerator TeachBlock(Vector2 origin)
     {
         if (hyde == null || miner.hook == null) yield break;

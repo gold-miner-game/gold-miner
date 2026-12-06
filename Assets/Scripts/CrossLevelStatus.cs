@@ -413,7 +413,7 @@ public class CrossLevelStatus : MonoBehaviour
         return id == "swift" || id == "ration" || id == "shield" || id == "brace" || id == "time_machine";
     }
 
-    // Stores the win margin once for this level. The same visit cannot pay twice; the next level can.
+    // Stores the supplied positive amount once per level visit. GameManager banks won rounds separately.
     // Money is kept on this record and in PlayerPrefs, so the store and other scenes see it.
     public virtual void bank(int levelNumber, int amount)
     {

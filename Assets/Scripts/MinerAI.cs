@@ -82,7 +82,7 @@ public class MinerAI : MonoBehaviour
 
     [Header("Targeting")]
     public Strategy strategy = Strategy.Weighted;
-    public bool shootsPlayer = true;   // false: only treasure shots (no-kill levels)
+    public bool shootsPlayer = true;   // false: only treasure shots, unless huntPigOnly overrides it; claw damage is separate
     public bool huntPigOnly;          // never gold: every shot aims at the pig
     public float huntReach;           // 0: stop just past the pig. Above 0: the rope travels at least this far
     public bool aimThroughPig;        // only treasure whose line crosses the pig's start

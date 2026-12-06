@@ -163,7 +163,7 @@ public sealed class EnemyFactory
         ai.telegraphMin = level.Param("gold_telegraph_min", 0.6f);
         ai.telegraphMax = level.Param("gold_telegraph_max", 0.9f);
         ai.cooldown = level.Param("gold_cooldown", 1.0f);
-        // "gold_round_hp" > 0: the player can knock it out (block / roll); 0: it can't be hurt
+        // "gold_round_hp" > 0: the cat can damage it by rolling; 0: it has no damageable health.
         int hp = Mathf.RoundToInt(level.Param("gold_round_hp", 3f));
         HookHealth health = ai.GetComponent<HookHealth>();
         if (hp > 0)

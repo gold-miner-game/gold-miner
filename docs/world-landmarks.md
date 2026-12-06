@@ -11,10 +11,10 @@ each one was. Each revealed portal now shows a landmark in the keyframe's cut-pa
 | Store (`store_1`) | a market stall with a striped paper awning, scales and crates of gold |
 | Music Store (`music_store`) | the record kiosk with a brass gramophone horn and a record on the front |
 | Tutorial (`battle_03`) | the school: a chalkboard easel with a chalk gold nugget and a little bell |
-| Levels 1-3 (other battles) | a timber mine entrance with rails and a lantern |
+| Levels 1-5 (other battles) | a timber mine entrance with rails and a lantern |
 | Survival (`survival`) | a log fort with a red flag |
-| Level 4 (`battle_05`, the roam map) | the pack's lair: a cave with red eyes glowing in the dark |
-| Level 5 (`battle_07`, the ring) | a stone ring with one cracked boulder |
+| Level 6 (`battle_05`, the roam map) | the pack's lair: a cave with red eyes glowing in the dark |
+| Level 7 (`battle_07`, the ring) | a stone ring with one cracked boulder |
 
 `PaperLandmarks` is art only.
 - **Contract:** it follows the same rule as `PaperPortalStones`. The portal's Star renderer is the

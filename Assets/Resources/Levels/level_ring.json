@@ -1,5 +1,5 @@
 {
-  "_comment": "Level 5. The player starts shut inside a ring of wall stones, with three small gold. The rest of the gold and every miner sit outside the ring. wall_rocks: a hook stops on the ring and does not break it. Only Hulk's charge smashes a stone, and that gap is wide enough to walk out.",
+  "_comment": "Level 7. The player starts inside a ring of wall stones with three small gold; the remaining gold and all four miners are outside. These miners' outgoing claws stop on blocking stones but can cross the gaps; returning hooks never hurt. Hulk can break ordinary stones and Elsa can walk through them while frozen.",
   "guide": "The stones have you shut in. Only Hulk can smash them. Only a little gold is in here. The rest of the gold, and the miners, are outside.",
   "pig_start": [
     0.0,

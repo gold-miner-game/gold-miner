@@ -255,7 +255,7 @@ public class MapHub : MonoBehaviour
 
     // A node without a portal in the baked map takes the place of one of its green rocks: the rock is
     // switched off and a hidden portal (a green rock itself until the node unlocks) stands in its spot.
-    // Used for the Music Store, so the world map scene needs no edit.
+    // Used for registered nodes missing a portal, including Music Store, so no scene edit is needed.
     public static HubPortal PortalFromGreenRock(Transform baked, string nodeId, Vector2 near, float tile)
     {
         return PortalFromGreenRock(baked, baked.GetComponentsInChildren<Rock>(), nodeId, near, tile);
@@ -313,8 +313,8 @@ public class MapHub : MonoBehaviour
         }
     }
 
-    // Attack and survival are out of this build. Their walls and floor labels stay in the baked
-    // map until it is rebaked; hide them so only the green compete area is left to walk.
+    // Hide the retired red/yellow mode-area walls and labels from older bakes.
+    // The registered Survival portal remains available; portals are skipped below.
     static void HideRetiredModes(Transform baked)
     {
         foreach (SpriteRenderer sprite in baked.GetComponentsInChildren<SpriteRenderer>(true))

@@ -1,7 +1,7 @@
 # Hulk charge guard
 
 K keeps the accelerating charge for **0.8 seconds**, followed by a **5-second base
-cooldown**. Level 4 and Survival use the normal cooldown multiplier of 1.
+cooldown**. Level 6 (roam) and Survival use the normal cooldown multiplier of 1.
 
 `HulkChargeGuard` protects a **360-degree circle** from the instant K activates
 until the charge expires. Rock-breaking attacks use a separate **front 60-degree
@@ -22,7 +22,7 @@ following camera, without increasing either gameplay range.
   stop knockback. The contact attack entry point checks protection before HP
   loss. Fixed hook spawns do not move. Each repelled enemy produces the same
   shield impact flash as a blocked claw, once per charge; this feedback is shared
-  by regular levels, Level 4 and Survival and requires no store item.
+  by regular levels, Level 6 (roam) and Survival and requires no store item.
 - Ordinary rocks in the front 60-degree attack immediately lose collision and shatter. Frozen rocks lose ice
   first, then shatter. Green barriers protecting locked regions stay intact.
   Solid walls prevent the guard from affecting rocks or enemies behind them.

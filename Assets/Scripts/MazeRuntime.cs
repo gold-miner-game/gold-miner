@@ -142,7 +142,7 @@ public class MazeRuntime : MonoBehaviour
             if (e.hookSpeed > 0f)
             {
                 miner.hook.extendSpeed = e.hookSpeed;
-                // M's retract must be slow enough to Space-block the stolen gold.
+                // M's retract must be slow enough to K-block the loaded claw and drop its gold.
                 float retractMul = (e.id == "M") ? 0.4f : 1.2f;
                 miner.hook.retractSpeed = e.hookSpeed * retractMul;
                 miner.cooldown = 0.05f;

@@ -1478,7 +1478,7 @@ public class HUDController : MonoBehaviour
         if (record != null && walletText != null) walletText.text = record.WalletLabel();
     }
 
-    // "Active" while the skill runs, then the seconds until Space works again with the bar filling
+    // "Active" while the skill runs, then the seconds until K works again with the bar filling
     // back up, then "Ready". Returns whether the row is shown
     bool UpdateSkill()
     {

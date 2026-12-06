@@ -5,14 +5,14 @@
 The world map's **Pick Character** node no longer opens the old "WHO ARE U" screen. It opens the
 **camp**, a safe cave in the mine where the heroes live. You walk in as your current hero, meet
 the others at their homes, talk to them, and swap to them, hire them, or hear that they are not
-ready yet. There are no hooks, no clock and no run record here.
+ready yet. There are no hooks or round clock. The active record and wallet survive the visit.
 
 ## Layout
 
 `Assets/Resources/Hub/camp.json` is a "grid" level (like the world map) with `"camp": 1`:
 
 - **Size:** 36 x 20 tiles at tile 1.0, about two screens each way. The camera shows one screen and
-  follows you inside the cave, as Level 4 (the roam map) does.
+  follows you inside the cave, as Level 6 (the roam map) does.
 - **Scale:** heroes stand at their battle sizes (each prefab's own scale, Mr. Hyde at 0.8), so they
   sit in a place that fits them instead of a screen-sized box.
 - **Centre:** a campfire plaza, framed by four small rock outcrops.

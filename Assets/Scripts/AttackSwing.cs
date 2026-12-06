@@ -1,9 +1,9 @@
 using UnityEngine;
 
 // Owner: Butian (attack mode)
-// The pig's attack (left click in attack mode, MrHydeController): a white blade that sweeps a sixth
-// of a circle (60 degrees) round the player, fast, centred on the way it attacks. It follows the
-// player while it sweeps, fades at the end and is destroyed. A generated sprite, no art of its own.
+// A visual slash, used by J rope cuts; it does no damage. The caller sets its direction and arc.
+// It follows the player while it sweeps, fades at the end and is destroyed.
+// MrHydeController's unused Attack method also calls it.
 public class AttackSwing : MonoBehaviour
 {
     float duration, arc, startAngle, age;

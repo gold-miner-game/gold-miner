@@ -2,8 +2,8 @@ using System.Collections;
 using UnityEngine;
 
 // World-map level marker on the maze.
-// Level 1: purple portal from the start when WorldMap.IsUnlocked.
-// Level 2: wall rock until its prerequisite node is cleared, then morphs into a purple portal.
+// Legacy MazeRuntime marker: battle_01 or an empty requiresCompleted starts as a portal.
+// Other markers stay stone until requiresCompleted is cleared; entry also checks WorldMap.IsUnlocked.
 // Unlock is ProgressStore completed nodes only — no money threshold.
 public class LevelPortal : MonoBehaviour
 {
@@ -64,7 +64,7 @@ public class LevelPortal : MonoBehaviour
         }
         else
         {
-            // Always a wall rock until Level 1 is won — never show purple early.
+            // Stay a wall rock until this marker's requiresCompleted prerequisite is cleared.
             morphDone = false;
             ApplyStoneLook();
             if (IsRevealed) StartCoroutine(MorphStoneToPortal());

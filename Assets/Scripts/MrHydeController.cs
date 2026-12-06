@@ -35,7 +35,7 @@ public class MrHydeController : PlayerCharacter
         BlockFlash.Show(surface, toward, body != null ? body.bounds.size.x : 1f);
     }
 
-    // --- Attack (left click, any level) -------------------------------------------------------------
+    // --- Unused attack: ReadAttack is empty and gameplay never calls Attack -------------------------
     // A fast sweep of a sixth of a circle round the pig (AttackSwing). It points right, or at the
     // closest enemy when one is in reach, and hits every enemy in reach inside the sweep, pushing it away (Knockback)
 

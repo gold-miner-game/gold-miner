@@ -130,8 +130,8 @@ public class GameFlow : MonoBehaviour
         return false;
     }
 
-    // Completing Level 1 (the tutorial) opens the hub and unlocks Level 2 through its tutorial
-    // prerequisite. An optional afterTutorialNode can still redirect the flow.
+    // Completing Tutorial opens the hub; the register unlocks Level 1 and Pick Character.
+    // An optional afterTutorialNode can still redirect the flow.
     public void FinishTutorialRun()
     {
         GameManager round = GameManager.Instance;
@@ -265,7 +265,7 @@ public class GameFlow : MonoBehaviour
         OpenMap();
     }
 
-    // Leave a node without clearing it (e.g. a store the player decides not to buy from).
+    // Leave without clearing the node. Store's normal Leave uses CompleteCurrentNode even without a purchase.
     public void ReturnToMap()
     {
         OpenMap();
@@ -322,7 +322,7 @@ public class GameFlow : MonoBehaviour
         if (Time.unscaledTime < winAt) return;
         if (tutorialStep >= 0)
         {
-            // Level 1 is the tutorial itself; Level 2 unlocks when the run finishes.
+            // Tutorial completion opens Level 1 and Pick Character through the register.
             MapHub.RefillHp();
             NextTutorial(tutorialStep);
         }

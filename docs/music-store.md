@@ -1,8 +1,8 @@
 # Music store
 
 A store on the world map where the player buys songs with the run wallet, then picks one of the
-songs they own (or the game's own music). This branch has the logic only: no art, no music, and
-**no playback**. Where and how the picked song plays is up to the sound system.
+songs they own (or the game's own music). `MusicStorePanel` draws the record shop; `SoundDirector` plays the selected song through
+`MusicLibrary.SelectedId` and listens for changes.
 
 ## On the map
 
@@ -10,13 +10,13 @@ songs they own (or the game's own music). This branch has the logic only: no art
   (Level 1), the same as Level 2, so it opens at the same moment Level 2 does.
 - Its portal is made at runtime from a green rock: `MapHub.PortalFromGreenRock` switches the
   rock off and puts a hidden `HubPortal` on its spot, so the world map scene is not edited. The rock
-  is the lower tooth just right of Level 2 (`MapHub.musicStoreAt`, world position 0.525, -2.94; the
+  is at cell (19, 18), to the right of Level 3 (`MapHub.musicStoreAt`, world position 0.525, -2.94; the
   nearest green rock within half a tile is used).
 - Until it opens it is a solid green rock like every locked portal; then it gets the usual
   one-time reveal and spotlight.
 - Walking into it opens `MusicStorePanel` on the map itself (no scene change). The map is frozen
   (time scale 0) while it is open. Leave closes it and marks the node visited, like the Store.
-  The panel is a plain IMGUI placeholder for the art pass.
+  The IMGUI panel uses the record-shop artwork.
 
 ## Data: `MusicLibrary`
 

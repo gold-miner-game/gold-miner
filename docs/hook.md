@@ -10,12 +10,13 @@ so it also shows in edit mode. No sprite or prefab is needed.
 ## Behavior
 
 - **Color**: yellow hook = aimed at treasure, red hook = aimed at the pig. Color is passed in by `MinerAI` through `Fire(from, dir, length, color)`.
-- **Path**: flies along the locked telegraph line, to the target plus `overshoot` (0.6).
-- **First valid object rule**: stops at the first treasure, rock or pig on its path. Walls and Life items are passed through.
-  - Treasure: grabbed, the claw closes, and the miner is paid at once.
-  - Rock: flashes and blocks the hook.
-  - Pig: `GameManager.PlayerHit()`, whatever the hook color.
-- **Retract**: an empty hook still reacts to what it touches on the way back. A hook that carries something ignores everything else.
+- **Path**: flies along the locked telegraph line, to the target plus the aimer's configured `overshoot`; hunters can extend this to `huntReach`.
+- **Outgoing claw**: stops at the first valid treasure, blocking rock or player. Life items and colliders without those components are passed through.
+  - Treasure: grabbed when `grabsTreasure` is true; the miner is paid only when it arrives home.
+  - Rock: stops the claw unless `passRocks`, `rock.hookPasses` or the shot's `wallGrace` allows passage. Frost has its own impact rule.
+  - Player: block sends it home; invulnerability lets it pass. Otherwise `hitsPig` enables damage, regardless of color.
+- **Retract**: returning hooks never hurt the player. An empty hook can still grab treasure. Blocking at a loaded claw drops its treasure without cutting the rope; frost can also interrupt the return.
+- **J cut**: cuts every active rope within `cutReach`, on the way out or back, and drops carried treasure. K uses the character's skill; the pig's block only steals when it meets the loaded claw.
 - **Weight**: heavier treasure is pulled back more slowly (speed multipliers below).
 - **Round end**: a hook in flight comes back to the miner instead of freezing.
 

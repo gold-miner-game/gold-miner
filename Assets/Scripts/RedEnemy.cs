@@ -2,9 +2,9 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Owner: Butian (attack mode)
-// What attack mode's enemies share (RedRound, RedSquare): asleep until the player comes within Wake
-// Range (or it is hit), then it walks to the player at Move Speed along an A* path round the rock
-// walls (EnemyPathfinder), replanned as the player moves; it only steers aside for the other enemies. A kinematic body: the player bumps into it, it never gets pushed.
+// Walking enemies use A* round rock walls. Without pack AI they wake within Wake Range or when hit;
+// pack AI wakes all members on its first tick and assigns destinations using sight of the player.
+// Kinematic bodies block the player, but PushBack can move them (for example, Hulk's guard).
 public abstract class RedEnemy : MonoBehaviour
 {
     public float moveSpeed = 1f;
@@ -151,7 +151,7 @@ public abstract class RedEnemy : MonoBehaviour
         }
     }
 
-    // --- Pushed back (the pig's attack) --------------------------------------------------------------
+    // --- Pushed back (Hulk's guard; also callable by the unused pig attack) --------------------------
     Vector2 pushDir;
     float pushSpeed, pushUntil = -1f;
     public bool BeingPushed => Time.time < pushUntil;   // read-only, for the art

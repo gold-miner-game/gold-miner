@@ -1,15 +1,27 @@
-# Level Map & Tutorial Design / 关卡地图与教程设计
+# Historical Alpha proposal / 历史 Alpha 方案
 
-> Owner: Penny · Status: Alpha · Depends on: `CrossLevelStatus` (PR #11, merged)
+> Owner: Penny · Status: archived proposal, not current gameplay
 >
-> 负责人：Penny · 阶段：Alpha · 依赖：`CrossLevelStatus`（PR #11，已合并）
+> 负责人：Penny · 状态：历史方案，不代表当前玩法
 
-This document is the single source of truth for the level-select map and the linear
-tutorial. Teammates building characters (Yukun), the store (Zhan Li), and survival mode
-(Butian) only need the small contracts in sections 5–7.
+This file preserves the old Alpha proposal. Do not use the contracts below to design
+current levels. Runtime order and prerequisites come from `LevelRegister.json`
+through `WorldMap.nodes`; the asset list is only a fallback. See
+[current progression](level-progression.md), [hook behavior](hook.md) and
+[wallet rules](wallet-and-controls.md).
 
-本文档是**关卡选择地图**与**线性教程**的唯一事实来源。做角色（Yukun）、商店（Zhan Li）、
-生存模式（Butian）的队友只需看第 5–7 节的小契约即可对接。
+Current flow: Boot opens Menu; a first start runs Tutorial (`level_03`), then the
+walkable hub. Pick Character opens the camp and can be revisited. Store opens after
+Level 2 (`level_hold`), and leaving it completes its node without a purchase.
+Survival branches after Level 4 (`level_04`) and uses `level_survival` with
+LevelLoader's waves. K uses skills, J cuts ropes; the pig has no attack.
+
+本文保留旧 Alpha 方案，下文契约不适用于当前关卡设计。顺序与前置由
+`LevelRegister.json` 经 `WorldMap.nodes` 读取，资产列表仅作后备。
+当前流程为 Boot → Menu → 首次教程（`level_03`）→ 可行走的大厅。
+选角进入可重复访问的营地；商店在第 2 关后开放，离开即完成，无需购买。
+生存在第 4 关后分支开放，由 LevelLoader 加载 `level_survival` 的波次。
+K 使用技能，J 剪绳；猪没有攻击。以上链接说明当前规则。
 
 ---
 

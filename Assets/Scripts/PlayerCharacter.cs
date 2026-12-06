@@ -112,7 +112,7 @@ public abstract class PlayerCharacter : MonoBehaviour
     public Vector2 MoveInput { get; private set; }
 
     // No GameManager in the scene = always playing (handy in Dev scenes)
-    // Not while the HUD's pause popup has time stopped, so Space can't queue a skill behind it
+    // Not while the HUD's pause popup has time stopped, so K can't queue a skill behind it
     public static bool IsPlaying => !DeveloperConsole.CapturesInput && (GameManager.Instance == null || GameManager.Instance.IsPlaying) && Time.timeScale > 0f;
 
     // The cross-level record, or null in the tutorial (which never touches it) or a Dev scene without one
@@ -307,7 +307,8 @@ public abstract class PlayerCharacter : MonoBehaviour
     // Maze BlockQTE watches digest progress for a named treasure (e.g. D2).
     public string LastEatenId { get; private set; }
 
-    // Called by Treasure when the character eats it. A character can put it off (the cat while rolling)
+    // Virtual digest path: the cat can defer this during a roll.
+    // Ground pickups use DigestTreasure and start digestion immediately.
     public virtual void Digest(int value)
     {
         StartDigest(value);

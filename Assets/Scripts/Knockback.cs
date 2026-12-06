@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Owner: Butian (attack mode)
-// The push of the pig's attack (MrHydeController.Attack) on an enemy that stands still: a miner or a
+// Push helper for the unused MrHydeController.Attack method, for a fixed miner or a
 // hook hole (HookHealth). It slides the enemy away from the pig, stopped by walls, and keeps its
 // resting hook in the moved spot (the hook isn't its child, so it would stay behind). Walking enemies
 // (RedEnemy) take the push in their own movement instead (RedEnemy.PushBack).

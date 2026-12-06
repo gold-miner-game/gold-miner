@@ -4,8 +4,8 @@ using UnityEngine;
 
 // Owner: Butian (attacking the hooks)
 // A hook the player can destroy: a miner (MinerAI) or a hook hole (SurvivalHookAI). It gets a solid
-// box around what it draws, so the player bumps into it. Mr. Hyde's Space next to it (within
-// MrHydeController.attackReach of the box) takes a point off: it blinks. At 0 it stops shooting,
+// box around what it draws, so the player bumps into it. The cat's roll takes a point off;
+// the pig's block does no damage. At 0 it stops shooting,
 // blinks fast for a moment and is gone. LevelLoader adds one to every hook in a level with
 // "hook_hp" (the block tutorial).
 public class HookHealth : MonoBehaviour

@@ -5,15 +5,17 @@
 Current release: **gold-process**. Move with **WASD or arrow keys**, use **K** for
 your character's skill, **J** to cut ropes, and **Escape** to pause.
 
-Progression: **Tutorial → Level 1 → Level 2 → Store → Level 3**. Leaving the store
-reveals Level 3. Level unlocks depend on completion, with no margin requirements.
+Progression: **Tutorial → Level 1 → Level 2 → Store → Level 3 → Level 4 → Level 5 → Level 6 → Level 7**.
+`LevelRegister.json` supplies this order; leaving the store reveals Level 3. Level unlocks depend on completion, with no margin requirements.
 Collected level earnings go into the wallet once per round. Store goods include
 short gameplay previews on hover.
 
 See [browser build instructions](docs/web-release.md) and
 [current progression](docs/level-progression.md).
 
-## Earlier progress report (10/15)
+## Earlier progress report (10/15, historical)
+
+These planning notes predate the current rules below.
 
 ## Game Mechanics
 - With WASD as moving
@@ -44,7 +46,11 @@ Map Design Concepts
 <img width="2182" height="1514" alt="image" src="https://github.com/user-attachments/assets/07d28617-8d5d-457f-8f44-8f76a9d9b8cb" />
 UI Redesign
 
-## Beta Design (goldMiner-beta)
+## Historical beta design (goldMiner-beta)
+
+This is the old design, not the current gameplay contract. Its three tutorials,
+Space skill, pig attack, margin win rule and mode areas are obsolete. See
+[Current gameplay](#current-gameplay) and [current progression](docs/level-progression.md).
 
 Play it: https://gold-miner-game.github.io/gold-miner/goldMiner-beta/
 
@@ -105,67 +111,47 @@ Note: Treasure is collected automatically on contact when the character is not d
 - **Attack (Mr. Hyde)**: Treasure: none. Miner Hook: damages walking hook holes and miners and pushes them back. Player: points at the closest enemy in reach. Miner Score: a destroyed miner stops scoring.
 - **Time Control (Compete)**: Treasure: none. Miner Hook: hooks and telegraphs slow to 6% while the player stands still. Player: time runs at full speed while the player moves. Miner Score: the miners collect more slowly while the player waits.
 
-## Current Status
-![Maze world map](figures/world_map_maze.png)
+## Current gameplay
 
-The maze hub is the world map: walk the grid, clear tutorial lessons (steal / block / knock), collect minerals for the maze bank, then enter Level 1 / Level 2 portals. Sidebar **MONEY** = maze bank + each battle's best (player − miner) margin. **Reset progress** (bottom right) wipes hub + unlock saves.
+The world map is a walkable hub. `WorldMap.nodes` reads
+`Assets/Resources/LevelRegister.json`; the asset's node list is only the fallback.
+Missing registered portals replace green rocks. See [the full sequence](docs/level-progression.md)
+for level files, stable IDs and side-branch unlocks.
 
-![Level 4 in play](figures/example_level.png)
+- **Win:** collect at least half the starting treasure value, rounded up, and survive
+  until the timer ends or all treasure is collected. Reaching the target does not
+  end the round; losing the last Life still loses. Survival uses endless waves
+  with no money target and ends on death.
+- **Wallet:** a won round pays all collected player gold once, including tutorials
+  and replays. Losses pay nothing and do not deduct savings. Map gold pays on pickup.
+- **Controls:** WASD or arrows move, K uses the character skill, J cuts active ropes
+  within reach, R restarts and Escape pauses a battle. The pig has no attack.
+- **Skills:** winning Level 1 unlocks pig block and cat roll. Tutorial can enable
+  block locally. K block at a loaded returning claw drops its gold; J cuts the rope
+  on either leg of the shot. Cat rolls damage enemies with health; pig blocks do not.
+- **Damage:** only outgoing claws hurt, when their `hitsPig` flag is set. Returning
+  hooks never hurt. Red and yellow show the target, not whether the claw is dangerous.
+- **Aiming:** hunters aim only at the player. Other miners can aim at treasure or
+  the player according to their settings. With positive `pig_shot_chance`, player
+  shots roll that chance unless the preceding shot targeted the player; with zero,
+  counted treasure shots decide. Miners allowed to shoot the player also do so when no treasure remains.
+  The shot locks its line before the telegraph.
+- **Stone:** typed miner cats pass it (8/8); typed Burrow Bandits stop at blocking
+  stone (9.5/9.5). Speeds are before the Game scene's 0.8 multiplier. Gold Round walks
+  toward the nearest free, unfrozen gold; its hook passes stone by default and
+  `level_carts` sets 14/9. See [progression notes](docs/level-progression.md) for overrides.
+- **Layout and timing:** level scenes override JSON start, hooks and items. Level 1
+  has two scene miners and neither aims at the player. `still_time_scale` has no
+  effect without `slow_when_still`; a Time Machine item can supply slowdown.
+- **Health and HUD:** the HUD shows the current level, money goal, remaining Lives,
+  skill/digest state and held goods. Starting health comes from the level and
+  character; it is not always three. The Store offers Swift, Ration, Shield,
+  Life and Time Machine.
 
-A snapshot of level 4, a few seconds after the round started.
+The screenshots below show earlier layouts and HUDs, not the current level numbers.
 
-> The level-4 screenshot predates the HUD redesign (PRs #15 and #19), so it still shows the old money bar and the bottom-left dev label. The tables below describe the current HUD.
-
-The screen is split in three: a **top bar** (8% of the height), a **sidebar** on the right (14.3% of the width), and the **arena** in the rest. The camera fits the whole arena into that space, so the HUD never covers a hook or a treasure.
-
-#### Top bar: this round
-
-| Where | What it shows |
-|---|---|
-| Left | **Level**: the map node's name (e.g. `LEVEL 4`) when the round was opened from the World Map, or `LV 4/10` when the Game scene is played in the editor (N / P / R load the next or previous level, or restart). |
-| Centre | **`$0 VS $0`**: the pig's money on the left, the miners' on the right. The side ahead is bold and the side behind is dimmed. A label flashes gold and a `+$600` popup rises when money comes in. |
-| Right | **Timer** (`1:27` of the 1:30 round). It turns red under 10 seconds and pulses every second under 5. |
-| Next to the timer | **Pause**: freezes the round and opens a *Quit Game?* popup. *Cancel* resumes, *Quit* goes back to the World Map. Only when the round was opened from the map. |
-
-#### Sidebar: the pig and the run
-
-A section with nothing to show is hidden (the tutorial has no wallet or items, for example), and dividers only appear between visible sections.
-
-| Section | What it shows |
-|---|---|
-| **LIFE** | `x3`: lives left. Every level starts with 3, and the hit that takes the last one ends the round. Flashes red on a hit, green on a Life pickup. Hidden on rounds without lives. |
-| **WALLET** | The run's money, carried between levels (and saved) and spent in the Store. From Level 1 on, a win adds how much the pig beat the miner by, and a loss takes that same gap away, so it can go below $0 (`-$150`). |
-| **SKILL** | The champion's Space skill (block, roll, tail, tongue): `Active` while it runs, then the seconds until it is ready again with a bar filling up, then `Ready`. |
-| **DIGEST** | `Ready` when the pig can eat, else the seconds left of digesting, in the digest's green. |
-| **ITEMS** | One row per Store item held (`Shield x1`), including one that is armed or running, or `None`. The items are Swift, Ration, Shield and Brace. |
-
-When the round ends, a panel covers only the arena and shows **YOU WIN** or **YOU LOSE**, the reason, the final `Player $ vs Miner $` score (with *"the miner wins ties"* on a tie), and what happens next (*Press R to retry*, *Back to the map...*). The top bar and sidebar stay visible.
-
-In the tutorial, the stage's guide is drawn at the top of the arena with its progress (e.g. `Blocked 2 / 3`), and shrinks to its first line after 8 seconds.
-
-#### Arena
-
-| Where | What it shows |
-|---|---|
-| Centre | **The pig** (the player, moved with W A S D). Pink means it can eat and block. It turns green while digesting and blue while blocking, and the color drains from the ears down as the cooldown runs out. |
-| Yellow circles | **Gold**: small $50, medium $100, large $250. This level has 3 large, 1 medium and 2 small. |
-| Light-blue shape (bottom left) | **Diamond**, $600: the most valuable item on the level. |
-| White squares | **The miners**, one per hook. Each hook's rope starts at its miner. |
-| Yellow lines with a claw | **Hooks in flight**. Yellow means the hook is going for treasure. A red hook is aimed at the pig. |
-| Dotted line | **Predicted path of the next hook**, shown before it fires. Here, the miner at the bottom right is about to go for the diamond (yellow dots). Red dots mean the next shot aims at the pig, so move or block. |
-
-Level 4 has 7 treasures and 3 hooks. The simulator balanced it so the pig wins about 57% of the time. There are 10 levels: 8 normal levels and 2 tutorials (eat, then block/steal).
-
-All the treasure on this level is worth $1,550. The round ends when the time runs out, all the treasure is gone, or the pig loses its last life. The pig wins with more money than the miner.
-
-### When a hook aims at the pig
-![A miner aiming at the pig](figures/aiming_player.png)
-
-Each shot has a 30% chance to aim at the pig instead of treasure (never twice in a row). The miner then shows its path as **red dots**: it is trying to kill the pig. Each hit costs a life, and the third one ends the round.
-
-- **The aim is locked when the red dots appear.** The miner at the top aimed at the spot where the pig was, and the dots run a little past it. The hook will fly along that line no matter where the pig goes.
-- **Two ways to survive:** move out of the red line before the hook fires, as the pig here has already started to do, or press **Space** as the hook arrives to block it (the pig turns blue and the hook bounces off).
-- **Yellow dots** are ordinary shots at treasure. Here, the left miner is going for a large gold and the bottom-right miner for the diamond. They aren't aimed at the pig, but any hook that touches it still costs a life, so don't stand in a yellow path either. If a hook drags treasure past you on the way back, press Space to knock it loose and eat it.
-
+![Earlier maze world map](figures/world_map_maze.png)
+![Earlier level layout](figures/example_level.png)
+![Earlier aiming example](figures/aiming_player.png)
 
 --- Penny Level Map ---
