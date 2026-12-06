@@ -151,6 +151,9 @@ public class HubPortal : MonoBehaviour
     IEnumerator Reveal()
     {
         revealing = true;
+        // A story film opening the map (first visit after the tutorial) plays first: the reveal, its
+        // hint and the camera focus follow once it is over, instead of drawing over the film
+        while (FilmScreen.Playing) yield return null;
         hub.ShowHint(Node.displayName + " appears!");
         if (!ProgressStore.WasRevealed(Node.id)) hub.FocusPortal(this);
         star.enabled = true;

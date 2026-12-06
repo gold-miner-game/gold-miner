@@ -419,6 +419,7 @@ public class MapHub : MonoBehaviour
 
     void OnGUI()
     {
+        if (FilmScreen.Playing) return;   // OnGUI draws over every canvas, the film included
         ScreenFrame.BeginGUI();
         if (hint == "" || Time.time > hintUntil) return;
         if (hintStyle == null)

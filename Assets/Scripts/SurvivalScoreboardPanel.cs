@@ -59,6 +59,7 @@ public class SurvivalScoreboardPanel : MonoBehaviour
     void OnGUI()
     {
         if (DeveloperConsole.IsOpen) return;
+        if (FilmScreen.Playing) return;   // the death film plays first; OnGUI would draw over it
         ScreenFrame.BeginGUI();
         GUI.depth = -5;
         Styles();

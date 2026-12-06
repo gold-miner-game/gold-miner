@@ -1870,6 +1870,7 @@ public class LevelLoader : MonoBehaviour
     void OnGUI()
     {
         if (DeveloperConsole.CapturesInput) return;
+        if (FilmScreen.Playing) return;   // OnGUI draws over every canvas, a film included
         DrawMovementHint();
         // The level label is only logged when the level builds; N / P / R still work in the editor
         if (!showLevelLabel || string.IsNullOrEmpty(label)) return;
