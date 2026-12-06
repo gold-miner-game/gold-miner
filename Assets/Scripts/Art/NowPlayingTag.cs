@@ -48,6 +48,7 @@ public class NowPlayingTag : MonoBehaviour
         float age = Time.unscaledTime - shownAt;
         float total = Slide + Hold + Slide;
         if (age < 0f || age > total || title == "" || DeveloperConsole.CapturesInput) return;
+        if (FilmScreen.Playing) return;   // OnGUI draws over every canvas, a film included
         if (card == null && !Styles()) return;
 
         // Slide in, hold, slide out, a held pose at a time (the stop-motion clock's 8 a second)
