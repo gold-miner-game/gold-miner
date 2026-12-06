@@ -1,6 +1,5 @@
 {
   "_comment": "Hold the Line: after Level 1. Three sealed pens (wall_rocks): a diamond in the centre, a large and a medium in each side pen. Only $200 lies loose against the $750 target, so the player robs the diggers' loaded claws (J cut, K block). Each hook names its enemy type, which sets its rock rule and hook speed: hooks 1 and 2 are miner cats (hooks fly over the pen stones, 8/8), hooks 0 (top) and 3 (bottom) are Burrow Bandits (stone stops their hooks, 9.5/9.5) and hunt the player (pig_hunter 0, pig_hunter_2 3), so the pens are cover from them.",
-  "guide": "The gold is sealed in stone. Only the miners' claws can pull it out. Take it from their claws on the way out. The Bandits' hooks stop at stone.",
   "pig_start": [
     0.0,
     -0.8
