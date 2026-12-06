@@ -71,6 +71,15 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Levels/world_map.unity
     guid: a66fd1a2b6054f1b94b43b4b504b2497
+  - enabled: 1
+    path: Assets/Scenes/Levels/level_ring.unity
+    guid: 3d85160b57422ef459c0fb055fcf5cd9
+  - enabled: 1
+    path: Assets/Scenes/Levels/level_hold.unity
+    guid: be611416f80aa2c4598621c68ae14912
+  - enabled: 1
+    path: Assets/Scenes/Levels/level_carts.unity
+    guid: b451c4df307dbc64e9e99b2930605fdd
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0
