@@ -1,0 +1,17 @@
+{
+  "_comment": "The level register: the map's order in one table. Each row is a map node. A row needs the main-line row above it (its prerequisite) unless it lists \"after\"; a \"branch\" row (side node) is never the row above for the next one. \"level\" is a file in Resources/Levels, \"cell\" its portal's hub grid cell [col, row] (a green rock on the baked map), \"unlocks\" the K skills won with it. Ids are the save file's: never rename one. To add a level: add a row where it goes.",
+  "levels": [
+    {"id": "battle_03", "type": "tutorial", "level": "level_03", "name": "Tutorial", "cell": [12, 12], "after": []},
+    {"id": "role_pick", "type": "role_pick", "name": "Pick Character", "cell": [23, 16], "after": ["tutorial"], "branch": true},
+    {"id": "battle_06", "level": "level_01", "name": "Level 1", "cell": [23, 12], "after": ["tutorial"], "unlocks": ["block", "roll"]},
+    {"id": "music_store", "type": "music_store", "name": "Music Store", "cell": [19, 18], "branch": true, "after": ["battle_06"]},
+    {"id": "battle_hold", "level": "level_hold", "name": "Level 2", "cell": [22, 18]},
+    {"id": "store_1", "type": "store", "name": "Store", "cell": [12, 16]},
+    {"id": "battle_02", "level": "level_02", "name": "Level 3", "cell": [16, 18]},
+    {"id": "battle_04", "level": "level_04", "name": "Level 4", "cell": [13, 18]},
+    {"id": "battle_carts", "level": "level_carts", "name": "Level 5", "cell": [33, 10]},
+    {"id": "survival", "type": "survival", "level": "level_survival", "name": "Survival", "cell": [2, 14], "branch": true, "after": ["battle_04"]},
+    {"id": "battle_05", "level": "level_roam", "name": "Level 6", "cell": [33, 14]},
+    {"id": "battle_07", "level": "level_ring", "name": "Level 7", "cell": [22, 4]}
+  ]
+}

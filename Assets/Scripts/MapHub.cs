@@ -169,13 +169,14 @@ public class MapHub : MonoBehaviour
 
         // Portals: the scene's, else one per grid portal
         var all = new List<HubPortal>();
+        WorldMap map = GameFlow.Instance.Map;
         if (baked != null) all.AddRange(baked.GetComponentsInChildren<HubPortal>());
         if (baked != null && !all.Exists(p => p.nodeId == MusicStoreId))
         {
             HubPortal music = PortalFromGreenRock(baked, MusicStoreId, musicStoreAt, tile);
             if (music != null) all.Add(music);
         }
-        else
+        if (baked == null)
             foreach (LevelData.Portal p in level.portals)
             {
                 var go = new GameObject("Portal_" + p.target);
@@ -187,6 +188,20 @@ public class MapHub : MonoBehaviour
                 portal.labelAbove = p.labelAbove;
                 portal.stoneColor = WallColor(p.stone, wallColor);
                 all.Add(portal);
+            }
+
+        // Use the same cached nodes as GameFlow and portal.Init. The capture/dev Game scene
+        // builds its walls from the grid, so it needs register additions too.
+        if (map != null)
+            foreach (MapNode node in map.nodes)
+            {
+                if (node == null || !node.hubCell.HasValue || all.Exists(p => p.nodeId == node.id)) continue;
+                Vector2Int cell = node.hubCell.Value;
+                Vector2 at = LevelData.GridToWorld(level, cell.x, cell.y);
+                HubPortal portal = baked != null
+                    ? PortalFromGreenRock(baked, node.id, at, tile)
+                    : PortalFromGreenRock(root, FindObjectsByType<Rock>(FindObjectsSortMode.None), node.id, at, tile);
+                if (portal != null) all.Add(portal);
             }
 
         // One-way tiles: the scene's keep their Allowed Dir
@@ -215,7 +230,6 @@ public class MapHub : MonoBehaviour
             if (body != null) body.position = playerAt;
         }
 
-        WorldMap map = GameFlow.Instance.Map;
         foreach (HubPortal portal in all)
         {
             MapNode node = map != null ? map.Find(portal.nodeId) : null;
@@ -244,10 +258,16 @@ public class MapHub : MonoBehaviour
     // Used for the Music Store, so the world map scene needs no edit.
     public static HubPortal PortalFromGreenRock(Transform baked, string nodeId, Vector2 near, float tile)
     {
+        return PortalFromGreenRock(baked, baked.GetComponentsInChildren<Rock>(), nodeId, near, tile);
+    }
+
+    static HubPortal PortalFromGreenRock(Transform baked, IEnumerable<Rock> rocks, string nodeId, Vector2 near, float tile)
+    {
         Rock best = null;
         float bestDistance = tile * 0.5f;
-        foreach (Rock rock in baked.GetComponentsInChildren<Rock>())
+        foreach (Rock rock in rocks)
         {
+            if (rock.gameObject.scene != baked.gameObject.scene) continue;
             if (rock.GetComponentInParent<HubPortal>() != null || !IsGreen(rock)) continue;
             float distance = Vector2.Distance(rock.transform.position, near);
             if (distance <= bestDistance) { best = rock; bestDistance = distance; }

@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Level 1 grants both starting characters their K skills, regardless of the winner.
+// The map register grants K skills, regardless of the winner.
 // The one-time reward demonstrates the winner's own ability: pig block or cat roll.
 // GameManager saves the milestone on victory; the summary captures the pre-round state
 // so that saving immediately cannot hide the first reward animation.
@@ -12,16 +12,40 @@ public class SkillUnlockSummary : MonoBehaviour
 {
     public const string BlockUnlockId = "skill_block";   // saved with the cleared nodes (ProgressStore)
     public const string RollUnlockId = "skill_roll";
-    // Level 1 is a shared milestone: both starting characters receive their own K skill.
-    // The old block flag also migrates saves that cleared Level 1 before roll had its own id.
-    public static bool RollUnlocked => GameUnlocks.IsUnlocked(ProgressStore.IsCompleted(RollUnlockId)
-        || ProgressStore.IsCompleted(BlockUnlockId) || ProgressStore.IsCompleted("battle_06"));
-    public static bool BlockUnlocked => GameUnlocks.IsUnlocked(ProgressStore.IsCompleted(BlockUnlockId)
-        || ProgressStore.IsCompleted("battle_06"));   // Level 1 on the map; includes existing saves.
+    public static bool RollUnlocked => GameUnlocks.IsUnlocked(SkillUnlocked("roll", RollUnlockId));
+    public static bool BlockUnlocked => GameUnlocks.IsUnlocked(SkillUnlocked("block", BlockUnlockId));
+
+    static bool SkillUnlocked(string skill, string flag)
+    {
+        if (ProgressStore.IsCompleted(flag)) return true;
+        WorldMap map = Resources.Load<WorldMap>("WorldMap");
+        bool hasUnlocks = false;
+        if (map != null)
+            foreach (MapNode node in map.nodes)
+            {
+                if (node == null || node.unlocks == null || node.unlocks.Length == 0) continue;
+                hasUnlocks = true;
+                if (System.Array.IndexOf(node.unlocks, skill) >= 0 && ProgressStore.IsCompleted(node.id)) return true;
+            }
+        // Without register rewards, retain Level 1 and the old block-to-roll save migration.
+        return !hasUnlocks && (ProgressStore.IsCompleted("battle_06")
+            || (skill == "roll" && ProgressStore.IsCompleted(BlockUnlockId)));
+    }
 
     public static void UnlockForWin(string levelName)
     {
-        if (levelName != "level_01") return;
+        WorldMap map = Resources.Load<WorldMap>("WorldMap");
+        bool hasUnlocks = false;
+        if (map != null)
+            foreach (MapNode node in map.nodes)
+            {
+                if (node == null || node.unlocks == null || node.unlocks.Length == 0) continue;
+                hasUnlocks = true;
+                if (node.levelAsset == null || node.levelAsset.name != levelName) continue;
+                if (System.Array.IndexOf(node.unlocks, "block") >= 0) ProgressStore.MarkCompleted(BlockUnlockId);
+                if (System.Array.IndexOf(node.unlocks, "roll") >= 0) ProgressStore.MarkCompleted(RollUnlockId);
+            }
+        if (hasUnlocks || levelName != "level_01") return;
         ProgressStore.MarkCompleted(BlockUnlockId);
         ProgressStore.MarkCompleted(RollUnlockId);
     }

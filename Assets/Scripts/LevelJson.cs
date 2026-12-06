@@ -87,6 +87,7 @@ public class LevelData
 
     public Vector2 pigStart = new Vector2(0f, -1f);
     public readonly List<Vector2> hooks = new List<Vector2>();
+    public readonly List<string> hookTypes = new List<string>();
     public readonly List<Item> items = new List<Item>();
     public readonly Dictionary<string, double> parameters = new Dictionary<string, double>();
     public readonly Dictionary<string, object> info = new Dictionary<string, object>();   // the "level" summary
@@ -130,8 +131,24 @@ public class LevelData
         if (root.TryGetValue("pig_start", out object pig)) level.pigStart = ToVector(pig);
         // No "hooks" key: one default hook. An empty list: no miner at all (the eat tutorial)
         if (root.TryGetValue("hooks", out object hooks))
-            foreach (object h in (List<object>)hooks) level.hooks.Add(ToVector(h));
-        else level.hooks.Add(new Vector2(0f, 3.4f));
+            foreach (object h in (List<object>)hooks)
+            {
+                if (h is Dictionary<string, object> hook)
+                {
+                    level.hooks.Add(new Vector2(ToFloat(hook["x"]), ToFloat(hook["y"])));
+                    level.hookTypes.Add(hook.TryGetValue("type", out object type) && type is string name ? name : "");
+                }
+                else
+                {
+                    level.hooks.Add(ToVector(h));
+                    level.hookTypes.Add("");
+                }
+            }
+        else
+        {
+            level.hooks.Add(new Vector2(0f, 3.4f));
+            level.hookTypes.Add("");
+        }
         if (root.TryGetValue("items", out object items)) ReadItems(items, level.items);
         if (root.TryGetValue("enemies", out object enemies) && enemies is List<object> enemyList)
             foreach (object o in enemyList)
@@ -141,7 +158,11 @@ public class LevelData
             }
         if (root.TryGetValue("grid", out object grid) && grid is List<object> rows)
         {
-            if (!root.ContainsKey("hooks")) level.hooks.Clear();   // the hub has no miner, unless its "miners" place some
+            if (!root.ContainsKey("hooks"))   // the hub has no miner, unless its "miners" place some
+            {
+                level.hooks.Clear();
+                level.hookTypes.Clear();
+            }
             ReadGrid(level, rows, root);
         }
         if (root.TryGetValue("stages", out object stages))
@@ -206,6 +227,7 @@ public class LevelData
                 float x = m.TryGetValue("x", out object mx) ? ToFloat(mx) : 0f;
                 float y = m.TryGetValue("y", out object my) ? ToFloat(my) : 0f;
                 level.hooks.Add(GridToWorld(level, x, y));
+                level.hookTypes.Add("");
             }
 
         // "gold": [{"x": col, "y": row}]: one-time small gold on that tile (MapGold, baked into the scene)

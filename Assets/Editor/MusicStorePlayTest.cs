@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -38,8 +39,10 @@ public static class MusicStorePlayTest
         WorldMap map = Resources.Load<WorldMap>("WorldMap");
         MapNode node = map != null ? map.Find(MapHub.MusicStoreId) : null;
         Check(node != null && node.type == NodeType.MusicStore && node.displayName == "Music Store", "WorldMap has the Music Store node");
-        MapNode level2 = map.Find("battle_02");
-        Check(node.prerequisites.Length == 1 && level2 != null && node.prerequisites[0] == level2.prerequisites[0],
+        MapNode level1 = map.nodes.FirstOrDefault(candidate => candidate.type == NodeType.Battle);
+        MapNode level2 = map.nodes.Where(candidate => candidate.type == NodeType.Battle).Skip(1).FirstOrDefault();
+        Check(node.prerequisites.Length == 1 && level1 != null && level2 != null && level2.prerequisites.Length == 1
+            && node.prerequisites[0] == level1.id && level2.prerequisites[0] == level1.id,
             "Music Store opens exactly when Level 2 opens (both need Level 1)");
 
         MusicLibrary.Load(Resources.Load<TextAsset>(MusicLibrary.CatalogueResource));
@@ -124,13 +127,15 @@ public static class MusicStorePlayTest
 
         // Unlock: closed until Level 1 is beaten, open together with Level 2
         WorldMap map = Resources.Load<WorldMap>("WorldMap");
-        MapNode node = map.Find(MapHub.MusicStoreId), level2 = map.Find("battle_02");
+        MapNode node = map.Find(MapHub.MusicStoreId);
+        MapNode level1 = map.nodes.First(candidate => candidate.type == NodeType.Battle);
+        MapNode level2 = map.nodes.Where(candidate => candidate.type == NodeType.Battle).Skip(1).First();
         if (!GameUnlocks.EverythingUnlocked)
         {
             ProgressStore.ClearCompleted(MapHub.MusicStoreId);
-            ProgressStore.ClearCompleted("battle_06");
+            ProgressStore.ClearCompleted(level1.id);
             Check(!map.IsUnlocked(node) && !map.IsUnlocked(level2), "Sealed before Level 1 is beaten");
-            ProgressStore.MarkCompleted("battle_06");
+            ProgressStore.MarkCompleted(level1.id);
             Check(map.IsUnlocked(node) && map.IsUnlocked(level2), "Unsealed together with Level 2");
         }
 

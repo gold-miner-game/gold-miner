@@ -210,6 +210,8 @@ public class LevelLoader : MonoBehaviour
         {
             level.hooks.Clear();
             level.hooks.AddRange(layout.HookOrigins());
+            level.hookTypes.Clear();
+            for (int i = 0; i < level.hooks.Count; i++) level.hookTypes.Add("");
         }
         if (layout.items != null)
         {
@@ -1167,6 +1169,7 @@ public class LevelLoader : MonoBehaviour
             }
             SpawnGreenMiners();
             ApplyLaneHooks();
+            ApplyFixedMinerTypes();
             return;
         }
         if (Survival)
@@ -1185,6 +1188,7 @@ public class LevelLoader : MonoBehaviour
         {
             SpawnMiners();
             ApplyLaneHooks();
+            ApplyFixedMinerTypes();
             return;
         }
         // A level without hooks has no miner: hide the scene's one before its Start runs
@@ -1217,6 +1221,30 @@ public class LevelLoader : MonoBehaviour
             if (miner.pig == null) miner.pig = minerTemplate.pig;
         }
         ApplyLaneHooks();
+        ApplyFixedMinerTypes();
+    }
+
+    static readonly Dictionary<string, (bool passRocks, float extend, float retract)> fixedMinerTypes =
+        new Dictionary<string, (bool passRocks, float extend, float retract)>
+        {
+            { "bandit", (false, 9.5f, 9.5f) },
+            { "cat", (true, 8f, 8f) },
+        };
+
+    // Type rules run last so level-wide and hunter settings cannot override them.
+    void ApplyFixedMinerTypes()
+    {
+        for (int i = 0; i < miners.Count; i++) ApplyFixedMinerType(miners[i].hook, i);
+    }
+
+    void ApplyFixedMinerType(Hook hook, int index)
+    {
+        if (hook == null || index >= level.hookTypes.Count) return;
+        string type = level.hookTypes[index];
+        if (string.IsNullOrEmpty(type) || !fixedMinerTypes.TryGetValue(type, out var rule)) return;
+        hook.passRocks = rule.passRocks;
+        hook.extendSpeed = rule.extend * gameSpeed;
+        hook.retractSpeed = rule.retract * gameSpeed;
     }
 
     // V1: two hostile hooks hunt the pig, the others pull gold through the pig's start,
@@ -1234,7 +1262,7 @@ public class LevelLoader : MonoBehaviour
             {
                 if (IsHunter(i))
                 {
-                    PaintHunter(miners[i]);
+                    PaintHunter(miners[i], i);
                     if (level.Has("hunter_delay"))
                         miners[i].startDelay = level.Param("hunter_delay", miners[i].startDelay);
                     miners[i].cooldown = level.Param("hunter_cooldown", miners[i].cooldown);
@@ -1301,8 +1329,8 @@ public class LevelLoader : MonoBehaviour
         return discSprite;
     }
 
-    // Black center, brown ring, red claw, red rope, red dashed aim.
-    void PaintHunter(MinerAI miner)
+    // Red claw, rope and dashed aim; legacy/cat hunters also have a black center and brown ring.
+    void PaintHunter(MinerAI miner, int index)
     {
         miner.huntPigOnly = true;
         miner.shootsPlayer = true;
@@ -1317,6 +1345,11 @@ public class LevelLoader : MonoBehaviour
         miner.cooldown = 0.35f;
         miner.telegraphMin = 0.3f;
         miner.telegraphMax = 0.45f;
+
+        // Typed Bandits use the same burrow/iron grapple art as hunt_player's map miners.
+        // PaperMiners hides the existing body, but not a HunterRing child; keep both the
+        // extra rim and the legacy body-disc/sorting override out of this type's look.
+        if (index < level.hookTypes.Count && level.hookTypes[index] == "bandit") return;
 
         SpriteRenderer body = miner.GetComponent<SpriteRenderer>();
         Sprite disc = DiscSprite();
@@ -1375,7 +1408,10 @@ public class LevelLoader : MonoBehaviour
     void SpawnHoles()
     {
         for (int i = 0; i < level.hooks.Count; i++)
-            AddHole(level.hooks[i], level.Param("start_delay", 2f) + i * level.Param("hole_stagger", 0.6f));
+        {
+            SurvivalHookAI hole = AddHole(level.hooks[i], level.Param("start_delay", 2f) + i * level.Param("hole_stagger", 0.6f));
+            if (hole != null) ApplyFixedMinerType(hole.hook, i);
+        }
     }
 
     // "hook_hp": the hooks can be destroyed (HookHealth): a solid box, and that many hits of Mr.

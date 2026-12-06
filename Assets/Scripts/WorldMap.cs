@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 // Owner: Penny (Level map & tutorial)
-// The ordered list of nodes on the world map. One asset, edited in the Inspector, so adding a
-// level is: add a node here + drop a level JSON. See docs/level-map-tutorial-design.md.
+// LevelRegister supplies the map order; the asset keeps layout and the fallback node list.
 public enum NodeType
 {
     Tutorial,   // tutorial replay portal; the first visit runs through WorldMap.tutorialLevels
@@ -32,6 +32,8 @@ public class MapNode
     public string[] prerequisites = new string[0];
     [Tooltip("Not open yet: stays locked whatever is cleared, and a hidden portal stays a rock in the wall")]
     public bool comingSoon;
+    [System.NonSerialized] public Vector2Int? hubCell;
+    [System.NonSerialized] public string[] unlocks;
     [Tooltip("Deprecated: unlock is ProgressStore completed prerequisites only. Kept for asset compatibility.")]
     public int unlockCost;
 }
@@ -50,7 +52,66 @@ public class WorldMap : ScriptableObject
              "(MapHub). Empty = the card map in the Map scene.")]
     public TextAsset hubLevel;
 
-    public List<MapNode> nodes = new List<MapNode>();
+    [SerializeField, FormerlySerializedAs("nodes")]
+    private List<MapNode> savedNodes = new List<MapNode>();
+    [System.NonSerialized] List<MapNode> cachedNodes;
+
+    public List<MapNode> nodes => cachedNodes ?? (cachedNodes = ReadNodes());
+
+    List<MapNode> ReadNodes()
+    {
+        TextAsset register = Resources.Load<TextAsset>("LevelRegister");
+        if (register == null) return savedNodes;
+        var root = (Dictionary<string, object>)LevelJson.Parse(register.text);
+        var result = new List<MapNode>();
+        string previous = null;
+        foreach (object entry in (List<object>)root["levels"])
+        {
+            var row = (Dictionary<string, object>)entry;
+            var node = new MapNode
+            {
+                id = (string)row["id"],
+                type = ReadNodeType(row.TryGetValue("type", out object type) ? type as string : null),
+                displayName = row.TryGetValue("name", out object name) ? (string)name : "Level",
+                prerequisites = row.TryGetValue("after", out object after) ? ReadStrings(after)
+                    : previous != null ? new[] { previous } : new string[0],
+                comingSoon = row.TryGetValue("coming_soon", out object soon) && soon is bool comingSoon && comingSoon,
+                unlocks = row.TryGetValue("unlocks", out object unlocks) ? ReadStrings(unlocks) : new string[0],
+            };
+            MapNode saved = savedNodes.Find(n => n != null && n.id == node.id);
+            if (saved != null) node.mapPosition = saved.mapPosition;
+            if (row.TryGetValue("level", out object file) && file is string level && !string.IsNullOrEmpty(level))
+            {
+                node.levelAsset = Resources.Load<TextAsset>("Levels/" + level);
+                if (node.levelAsset == null)
+                    Debug.LogWarning("WorldMap: register row '" + node.id + "' is missing Levels/" + level);
+            }
+            if (row.TryGetValue("cell", out object cell) && cell is List<object> coords && coords.Count == 2)
+                node.hubCell = new Vector2Int(Mathf.RoundToInt((float)(double)coords[0]), Mathf.RoundToInt((float)(double)coords[1]));
+            result.Add(node);
+            // A side branch depends on the main line but never becomes its next prerequisite.
+            if (!(row.TryGetValue("branch", out object branch) && branch is bool side && side)) previous = node.id;
+        }
+        return result;
+    }
+
+    static string[] ReadStrings(object value)
+    {
+        return ((List<object>)value).ConvertAll(item => (string)item).ToArray();
+    }
+
+    static NodeType ReadNodeType(string type)
+    {
+        switch (type)
+        {
+            case "tutorial": return NodeType.Tutorial;
+            case "role_pick": return NodeType.RolePick;
+            case "store": return NodeType.Store;
+            case "survival": return NodeType.Survival;
+            case "music_store": return NodeType.MusicStore;
+            default: return NodeType.Battle;
+        }
+    }
 
     public MapNode Find(string id)
     {

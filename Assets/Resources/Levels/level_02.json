@@ -55,7 +55,7 @@
     "digest_per_value": 0.03,
     "digest_max": 3.0,
     "hook_extend": 8.0,
-    "hook_retract": 6.0,
+    "hook_retract": 8.0,
     "overshoot": 0.25,
     "start_delay": 0.8,
     "telegraph_min": 0.6,

@@ -18,17 +18,21 @@ public static class LevelProgressionSmokeTest
         {
             WorldMap map = Resources.Load<WorldMap>("WorldMap");
             Require(map != null, "WorldMap exists");
-            MapNode tutorial = map.Find("battle_03"), first = map.Find("battle_06"), second = map.Find("battle_02"), third = map.Find("battle_04");
-            Require(tutorial.type == NodeType.Tutorial && tutorial.displayName == "Tutorial", "old Level 1 is Tutorial");
-            Require(first.displayName == "Level 1" && second.displayName == "Level 2" && third.displayName == "Level 3", "levels renumbered");
-            Require(map.nodes.Count(node => node.type == NodeType.Battle) == 3, "three regular levels");
+            Require(Resources.Load<TextAsset>("LevelRegister") != null, "level register exists");
+            MapNode[] battles = map.nodes.Where(node => node.type == NodeType.Battle).ToArray();
+            Require(battles.Length >= 3, "register provides the regular levels around the store");
+            MapNode tutorial = map.Find("battle_03"), first = battles[0], second = battles[1], third = battles[2];
+            Require(tutorial != null && tutorial.type == NodeType.Tutorial && tutorial.displayName == "Tutorial", "old Level 1 is Tutorial");
+            Require(battles.Select((node, index) => node.displayName == "Level " + (index + 1)).All(numbered => numbered),
+                "all regular levels are numbered in register order");
+            Require(tutorial.levelAsset != null && battles.All(node => node.levelAsset != null), "registered tutorial and battle assets exist");
 
             SetState("");
             Require(!map.IsUnlocked(first), "new Level 1 locked before tutorial");
             ProgressStore.MarkCompleted(ProgressStore.TutorialDoneId);
             Require(map.IsUnlocked(first), "finishing tutorial unlocks new Level 1");
             Require(map.IsUnlocked(map.Find("role_pick")), "tutorial unlocks character selection");
-            Require(!map.IsUnlocked(second) && !map.IsUnlocked(third), "later levels remain locked");
+            Require(battles.Skip(1).All(node => !map.IsUnlocked(node)), "later levels remain locked");
             Require(!ProgressStore.WasRevealed(first.id), "new Level 1 remains eligible for reveal animation");
             ProgressStore.RecordBestMargin(first.id, 999999);
             Require(!map.IsUnlocked(second), "high earnings alone do not unlock the next level");
@@ -54,8 +58,10 @@ public static class LevelProgressionSmokeTest
 
             var load = typeof(LevelLoader).GetMethod("LoadFromResources", BindingFlags.Static | BindingFlags.NonPublic);
             var ordered = (TextAsset[])load.Invoke(null, null);
-            Require(ordered.Take(4).Select(asset => asset.name).SequenceEqual(new[] { "level_03", "level_01", "level_02", "level_04" }), "tutorial then regular level order");
-            Debug.Log("LEVEL_PROGRESSION_PASS: Tutorial -> Level 1 -> Level 2 -> Store exit -> Level 3; reveal and legacy saves verified.");
+            TextAsset[] expected = map.tutorialLevels.Concat(map.nodes.Select(node => node.levelAsset))
+                .Where(asset => asset != null).Distinct().ToArray();
+            Require(ordered.Take(expected.Length).SequenceEqual(expected), "tutorial then registered level order, including branches");
+            Debug.Log("LEVEL_PROGRESSION_PASS: Tutorial -> Level 1 -> Level 2 -> Store exit -> Level 3; register order, reveal and legacy saves verified.");
         }
         catch (Exception error)
         {

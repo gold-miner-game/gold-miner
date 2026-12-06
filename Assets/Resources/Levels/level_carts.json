@@ -1,0 +1,962 @@
+{
+  "_comment": "Slit Caves (B): three Gold Round carts start around the player on the left. The gold sits in sealed stone caves the player cannot enter; the carts' hooks pass stone (the Gold Round's own rule), so they pull gold out through the walls; steal the loaded returning claws with J cut or K block. Three typed miner-cat hunters aim only at the player and fire over stone (8/8). The slits are narrower than every player character.",
+  "guide": "The gold is sealed in stone caves. Only the carts' claws can pull it out. Take it from their claws on the way back.",
+  "pig_start": [
+    -7.89,
+    -2.72
+  ],
+  "hooks": [
+    {
+      "type": "cat",
+      "x": -7.76,
+      "y": 1.87
+    },
+    {
+      "type": "cat",
+      "x": 7.76,
+      "y": 3.87
+    },
+    {
+      "type": "cat",
+      "x": 7.76,
+      "y": -3.87
+    }
+  ],
+  "items": [
+    {
+      "type": "Rock",
+      "x": -4.097,
+      "y": -0.951,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -4.097,
+      "y": -0.805,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -4.097,
+      "y": -0.7005,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -4.097,
+      "y": -0.45,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -4.097,
+      "y": 0.45,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -4.097,
+      "y": 0.7005,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -4.097,
+      "y": 0.805,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -4.097,
+      "y": 0.951,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -3.8445,
+      "y": -0.805,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -3.8445,
+      "y": 0.805,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -3.592,
+      "y": -0.805,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -3.592,
+      "y": 0.805,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -3.3395,
+      "y": -0.805,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -3.3395,
+      "y": 0.805,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -3.087,
+      "y": -0.805,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -3.087,
+      "y": 0.805,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -2.8345,
+      "y": -0.805,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -2.8345,
+      "y": 0.805,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -2.582,
+      "y": -0.805,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -2.582,
+      "y": -0.536667,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -2.582,
+      "y": -0.268333,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -2.582,
+      "y": 0.0,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -2.582,
+      "y": 0.268333,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -2.582,
+      "y": 0.536667,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -2.582,
+      "y": 0.805,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -0.135,
+      "y": -1.584,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -0.135,
+      "y": -1.32,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -0.135,
+      "y": -1.056,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -0.135,
+      "y": -0.792,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -0.135,
+      "y": -0.528,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -0.135,
+      "y": -0.264,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -0.135,
+      "y": 0.0,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -0.135,
+      "y": 0.264,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -0.135,
+      "y": 0.528,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -0.135,
+      "y": 0.792,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -0.135,
+      "y": 1.056,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -0.135,
+      "y": 1.32,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -0.135,
+      "y": 1.584,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 0.07,
+      "y": -1.584,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 0.07,
+      "y": 1.584,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 0.143,
+      "y": 0.0,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 0.275,
+      "y": -1.584,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 0.275,
+      "y": 1.584,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 0.421,
+      "y": 0.0,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 0.48,
+      "y": -1.584,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 0.48,
+      "y": 1.584,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 0.699,
+      "y": 0.0,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 0.977,
+      "y": 0.0,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 1.255,
+      "y": 0.0,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 1.533,
+      "y": 0.0,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 1.63,
+      "y": -1.584,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 1.63,
+      "y": 1.584,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 1.811,
+      "y": 0.0,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 1.8595,
+      "y": -1.584,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 1.8595,
+      "y": 1.584,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 2.089,
+      "y": -1.584,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 2.089,
+      "y": -1.32,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 2.089,
+      "y": -1.056,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 2.089,
+      "y": -0.792,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 2.089,
+      "y": -0.528,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 2.089,
+      "y": -0.264,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 2.089,
+      "y": 0.0,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 2.089,
+      "y": 0.264,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 2.089,
+      "y": 0.528,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 2.089,
+      "y": 0.792,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 2.089,
+      "y": 1.056,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 2.089,
+      "y": 1.32,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 2.089,
+      "y": 1.584,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 4.448,
+      "y": -1.419,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 4.448,
+      "y": -1.161,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 4.448,
+      "y": -0.903,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 4.448,
+      "y": -0.645,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 4.448,
+      "y": -0.387,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 4.448,
+      "y": -0.129,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 4.448,
+      "y": 0.129,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 4.448,
+      "y": 0.387,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 4.448,
+      "y": 0.645,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 4.448,
+      "y": 0.903,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 4.448,
+      "y": 1.161,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 4.448,
+      "y": 1.419,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 4.724,
+      "y": -1.419,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 4.724,
+      "y": 1.419,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 5.0,
+      "y": -1.419,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 5.0,
+      "y": 1.419,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 5.276,
+      "y": -1.419,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 5.276,
+      "y": 1.419,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 5.552,
+      "y": -1.419,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 5.552,
+      "y": 1.419,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 5.828,
+      "y": -1.419,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 5.828,
+      "y": 1.419,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 6.104,
+      "y": -1.419,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 6.104,
+      "y": 1.419,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 6.38,
+      "y": -1.419,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 6.38,
+      "y": -1.17675,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 6.38,
+      "y": -0.9345,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 6.38,
+      "y": -0.69225,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 6.38,
+      "y": -0.45,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 6.38,
+      "y": 0.45,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 6.38,
+      "y": 0.69225,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 6.38,
+      "y": 0.9345,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 6.38,
+      "y": 1.17675,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": 6.38,
+      "y": 1.419,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -4.097,
+      "y": 3.022,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -4.097,
+      "y": 3.29425,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -4.097,
+      "y": 3.5665,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -4.097,
+      "y": 3.83875,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -4.097,
+      "y": 4.111,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -4.097,
+      "y": 4.38325,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -4.097,
+      "y": 4.6555,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -4.097,
+      "y": 4.92775,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -4.097,
+      "y": 5.2,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -4.097,
+      "y": -3.02,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -4.097,
+      "y": -3.273667,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -4.097,
+      "y": -3.527333,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -4.097,
+      "y": -3.781,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -4.097,
+      "y": -4.034667,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -4.097,
+      "y": -4.288333,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -4.097,
+      "y": -4.542,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -4.097,
+      "y": -4.795667,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -4.097,
+      "y": -5.049333,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -4.097,
+      "y": -5.303,
+      "scale": 0.4
+    },
+    {
+      "type": "Gold_Large",
+      "x": -3.377,
+      "y": -0.005
+    },
+    {
+      "type": "Gold_Large",
+      "x": 1.265,
+      "y": 0.936
+    },
+    {
+      "type": "Gold_Medium",
+      "x": 0.425,
+      "y": 0.576
+    },
+    {
+      "type": "Gold_Large",
+      "x": 1.305,
+      "y": -0.904
+    },
+    {
+      "type": "Gold_Medium",
+      "x": 0.425,
+      "y": -0.664
+    },
+    {
+      "type": "Diamond",
+      "x": 6.128,
+      "y": 0.021
+    },
+    {
+      "type": "Gold_Large",
+      "x": 5.408,
+      "y": 0.501
+    },
+    {
+      "type": "Gold_Medium",
+      "x": 5.448,
+      "y": -0.419
+    },
+    {
+      "type": "Gold_Small",
+      "x": -1.4297310039401054,
+      "y": 2.35
+    },
+    {
+      "type": "Gold_Small",
+      "x": -1.4297310039401054,
+      "y": -3.5
+    },
+    {
+      "type": "Gold_Small",
+      "x": 3.211414024233818,
+      "y": 2.35
+    },
+    {
+      "type": "Gold_Small",
+      "x": 3.211414024233818,
+      "y": -3.5
+    },
+    {
+      "type": "Gold_Medium",
+      "x": 5.414,
+      "y": 3.6
+    },
+    {
+      "type": "Gold_Medium",
+      "x": 5.414,
+      "y": -3.6
+    },
+    {
+      "type": "Gold_Large",
+      "x": 3.211414024233818,
+      "y": 0.0
+    },
+    {
+      "type": "Rock",
+      "x": -0.135,
+      "y": -1.864,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -0.135,
+      "y": -2.144,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -0.135,
+      "y": -2.424,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -0.135,
+      "y": -2.704,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -0.135,
+      "y": -2.984,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -0.135,
+      "y": -3.264,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -0.135,
+      "y": -3.544,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -0.135,
+      "y": -3.824,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -0.135,
+      "y": -4.104,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -0.135,
+      "y": -4.384,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -0.135,
+      "y": -4.664,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -0.135,
+      "y": -4.944,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -0.135,
+      "y": -5.0,
+      "scale": 0.4
+    }
+  ],
+  "enemies": [
+    {
+      "type": "gold_hook",
+      "x": -6.1,
+      "y": 3.28
+    },
+    {
+      "type": "gold_hook",
+      "x": -6.1,
+      "y": -3.19
+    },
+    {
+      "type": "gold_hook",
+      "x": -7.89,
+      "y": 0.0
+    }
+  ],
+  "params": {
+    "roam": 1,
+    "arena_width": 17.78,
+    "arena_height": 10,
+    "pack_ai": 0,
+    "wall_rocks": 1,
+    "compete": 1,
+    "round_time": 90,
+    "pig_speed": 5.2,
+    "starting_lives": 3,
+    "invincible_time": 0.4,
+    "digest_time": 0.5,
+    "digest_per_value": 0.03,
+    "digest_max": 3.0,
+    "gold_speed": 3.5,
+    "gold_reach": 8.0,
+    "gold_hook_extend": 14,
+    "gold_hook_retract": 9,
+    "gold_telegraph_min": 0.8,
+    "gold_telegraph_max": 1.1,
+    "gold_cooldown": 2.4,
+    "gold_hook_hurts": 1,
+    "gold_round_hp": 20,
+    "enemy_hp_bars": 0,
+    "gold_start_delay": 0.5,
+    "pig_hunter": 0,
+    "pig_hunter_2": 1,
+    "pig_hunter_3": 2,
+    "hunter_delay": 2.0,
+    "hunter_cooldown": 2.2,
+    "hunter_telegraph_min": 0.8,
+    "hunter_telegraph_max": 1.1,
+    "hook_kills": true
+  },
+  "skills": {
+    "block": true,
+    "block_duration": 1.5,
+    "block_cooldown": 0.25
+  }
+}
