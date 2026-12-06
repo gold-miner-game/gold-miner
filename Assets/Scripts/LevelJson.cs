@@ -115,6 +115,20 @@ public class LevelData
     public readonly List<Label> labels = new List<Label>();
     public readonly List<Vector2> mapGold = new List<Vector2>();   // the hub's one-time gold ("gold" spots)
 
+    // Scene hooks supply positions; the file still owns each miner's type, by child index.
+    public void UseHookOrigins(List<Vector2> origins, string source)
+    {
+        if (origins.Count != hooks.Count || hookTypes.Count != hooks.Count)
+        {
+            Debug.LogWarning("LevelLoader: " + source + " has " + origins.Count + " scene hooks, but the file has "
+                             + hooks.Count + " hooks / " + hookTypes.Count + " types; clearing types (indices do not match).");
+            hookTypes.Clear();
+            for (int i = 0; i < origins.Count; i++) hookTypes.Add("");
+        }
+        hooks.Clear();
+        hooks.AddRange(origins);
+    }
+
     public static LevelData Parse(string json)
     {
         var root = LevelJson.Parse(json) as Dictionary<string, object>;

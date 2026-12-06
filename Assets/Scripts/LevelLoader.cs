@@ -205,12 +205,7 @@ public class LevelLoader : MonoBehaviour
     {
         if (layout.playerStart != null) level.pigStart = layout.PlayerStart;
         if (layout.hooks != null)
-        {
-            level.hooks.Clear();
-            level.hooks.AddRange(layout.HookOrigins());
-            level.hookTypes.Clear();
-            for (int i = 0; i < level.hooks.Count; i++) level.hookTypes.Add("");
-        }
+            level.UseHookOrigins(layout.HookOrigins(), layout.gameObject.scene.name);
         if (layout.items != null)
         {
             level.items.Clear();
