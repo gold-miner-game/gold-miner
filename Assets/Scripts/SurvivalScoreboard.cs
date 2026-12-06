@@ -189,17 +189,18 @@ public static class SurvivalScoreboard
 
     // The board as a table: rank, icon, name (champion), time, gold. `icons` are the champion sprites by
     // index (null gets a plain coloured square). `highlight` is this run's row
-    public static void Draw(Rect area, Sprite[] icons, Entry highlight, GUIStyle text, int maxRows)
+    public const float RowHeight = 30f;   // art: tall enough to read the hero portraits
+
+    // The board's heading and the ranks firstRow+1 .. firstRow+maxRows (a column of the big pop-out)
+    public static void Draw(Rect area, Sprite[] icons, Entry highlight, GUIStyle text, int maxRows, int firstRow = 0)
     {
         IReadOnlyList<Entry> rows = Rows;
-        float rowH = 24f;
+        float rowH = RowHeight;
         float x = area.x, y = area.y, w = area.width;
-        float cRank = 28f, cIcon = 28f, cTime = 50f, cMoney = 74f;
-        float cName = w - cRank - cIcon - cTime - cMoney;
+        Columns(w, out float cRank, out float cIcon, out float cTime, out float cMoney, out float cName);
 
         var head = new GUIStyle(text) { alignment = TextAnchor.MiddleLeft, fontStyle = FontStyle.Bold };
         var cell = new GUIStyle(text) { alignment = TextAnchor.MiddleLeft, wordWrap = false, clipping = TextClipping.Clip };
-        var right = new GUIStyle(cell) { alignment = TextAnchor.MiddleRight };
         var rightHead = new GUIStyle(head) { alignment = TextAnchor.MiddleRight };
 
         GUI.Label(new Rect(x, y, cRank, rowH), "#", head);
@@ -207,22 +208,68 @@ public static class SurvivalScoreboard
         GUI.Label(new Rect(x + w - cMoney - cTime, y, cTime, rowH), "Time", rightHead);
         GUI.Label(new Rect(x + w - cMoney, y, cMoney, rowH), "Gold", rightHead);
         y += rowH;
+        Rule(new Rect(x, y - 2f, w, 2f));   // art: a stitched rule under the heading
 
-        if (rows.Count == 0) { GUI.Label(new Rect(x, y, w, rowH), Status == State.Loading ? "Loading..." : "No runs yet", cell); return; }
-
-        for (int i = 0; i < rows.Count && i < maxRows; i++)
+        if (rows.Count == 0)
         {
-            Entry e = rows[i];
-            Color keep = GUI.color;
-            if (highlight != null && e.id == highlight.id) GUI.color = new Color(1f, 0.85f, 0.3f);
-            GUI.Label(new Rect(x, y, cRank, rowH), (i + 1).ToString(), cell);
-            DrawIcon(new Rect(x + cRank + 2f, y + 2f, rowH - 4f, rowH - 4f), icons, e.champion);
-            GUI.Label(new Rect(x + cRank + cIcon, y, cName, rowH), e.name + " (" + ChampionName(e.champion) + ")", cell);
-            GUI.Label(new Rect(x + w - cMoney - cTime, y, cTime, rowH), Clock(e.seconds), right);
-            GUI.Label(new Rect(x + w - cMoney, y, cMoney, rowH), "$" + e.money.ToString("N0"), right);
-            GUI.color = keep;
+            if (firstRow == 0) GUI.Label(new Rect(x, y, w, rowH), Status == State.Loading ? "Loading..." : "No runs yet", cell);
+            return;
+        }
+        for (int i = firstRow; i < rows.Count && i < firstRow + maxRows; i++)
+        {
+            DrawRow(new Rect(x, y, w, rowH), rows[i], i + 1, icons, highlight, text);
             y += rowH;
         }
+    }
+
+    // One row: rank (a felt rosette for the top three, "-" when off the board), the hero's portrait, name,
+    // time and gold; the highlighted run sits on a strip of gold paper
+    public static void DrawRow(Rect r, Entry e, int rank, Sprite[] icons, Entry highlight, GUIStyle text)
+    {
+        if (e == null) return;
+        Columns(r.width, out float cRank, out float cIcon, out float cTime, out float cMoney, out float cName);
+        var cell = new GUIStyle(text) { alignment = TextAnchor.MiddleLeft, wordWrap = false, clipping = TextClipping.Clip };
+        var right = new GUIStyle(cell) { alignment = TextAnchor.MiddleRight };
+        float x = r.x, y = r.y, w = r.width, rowH = r.height;
+        Color keep = GUI.color;
+        if (highlight != null && e.id == highlight.id)
+        {
+            Strip(new Rect(x - 6f, y + 1f, w + 12f, rowH - 2f));   // art: your run on a strip of gold paper
+            GUI.color = new Color(1f, 0.97f, 0.88f);   // bright cream on the gold strip, readable
+        }
+        // art: the top three wear felt rosettes (gold, silver, bronze) in place of their number
+        Sprite medal = rank >= 1 && rank <= 3 ? ArtLibrary.Get(rank == 1 ? "UI/Medal_Gold" : rank == 2 ? "UI/Medal_Silver" : "UI/Medal_Bronze") : null;
+        if (medal != null) GUI.DrawTexture(new Rect(x - 2f, y + 1f, rowH - 2f, rowH - 2f), medal.texture, ScaleMode.ScaleToFit);
+        else GUI.Label(new Rect(x, y, cRank, rowH), rank > 0 ? rank.ToString() : "-", cell);
+        DrawIcon(new Rect(x + cRank + 2f, y + 2f, rowH - 4f, rowH - 4f), icons, e.champion);
+        GUI.Label(new Rect(x + cRank + cIcon, y, cName, rowH), e.name + " (" + ChampionName(e.champion) + ")", cell);
+        GUI.Label(new Rect(x + w - cMoney - cTime, y, cTime, rowH), Clock(e.seconds), right);
+        GUI.Label(new Rect(x + w - cMoney, y, cMoney, rowH), "$" + e.money.ToString("N0"), right);
+        GUI.color = keep;
+    }
+
+    static void Columns(float w, out float cRank, out float cIcon, out float cTime, out float cMoney, out float cName)
+    {
+        cRank = 30f; cIcon = 34f; cTime = 58f; cMoney = 84f;
+        cName = w - cRank - cIcon - cTime - cMoney;
+    }
+
+    // A player's best run (by the board's own order: gold, then time) among the shared board and this
+    // computer's runs, or null. Read-only: it only looks at what is already loaded
+    public static Entry BestOf(string name)
+    {
+        if (string.IsNullOrEmpty(name)) return null;
+        Entry best = null;
+        void Consider(IEnumerable<Entry> list)
+        {
+            if (list == null) return;
+            foreach (Entry e in list)
+                if (e != null && e.name == name && (best == null || e.money > best.money || (e.money == best.money && e.seconds > best.seconds)))
+                    best = e;
+        }
+        Consider(online);
+        Consider(Local().rows);
+        return best;
     }
 
     static readonly Color[] fallback =
@@ -231,8 +278,35 @@ public static class SurvivalScoreboard
         new Color(0.35f, 0.75f, 0.35f), new Color(0.55f, 0.8f, 0.95f), new Color(0.35f, 0.65f, 0.3f),
     };
 
+    // Art: a soft gold band under a highlighted row (a plain wash: the paper card's cut edge, squeezed to a
+    // row's height, ran as a line straight through the text), and a stitched rule (the game's dashed stitch)
+    static void Strip(Rect r)
+    {
+        if (Event.current.type != EventType.Repaint) return;
+        Color keep = GUI.color;
+        GUI.color = new Color(1f, 0.78f, 0.3f, 0.18f);
+        GUI.DrawTexture(r, Texture2D.whiteTexture);
+        GUI.color = new Color(1f, 0.78f, 0.3f, 0.5f);   // a thin gold edge at the left, like a bookmark
+        GUI.DrawTexture(new Rect(r.x, r.y, 4f, r.height), Texture2D.whiteTexture);
+        GUI.color = keep;
+    }
+
+    static void Rule(Rect r)
+    {
+        Sprite stitch = ArtLibrary.Get("Fx/Stitch");
+        if (stitch == null || Event.current.type != EventType.Repaint) return;
+        Color keep = GUI.color;
+        GUI.color = new Color(1f, 0.92f, 0.78f, 0.55f);
+        float dash = 10f, gap = 6f;
+        for (float dx = 0f; dx + dash <= r.width; dx += dash + gap)
+            GUI.DrawTexture(new Rect(r.x + dx, r.y, dash, r.height), stitch.texture, ScaleMode.StretchToFill);
+        GUI.color = keep;
+    }
+
     static void DrawIcon(Rect r, Sprite[] icons, int champion)
     {
+        Texture portrait = HeroPortraits.Peek(champion);   // art: the whole hero, not just its body shape
+        if (portrait != null) { GUI.DrawTexture(r, portrait, ScaleMode.ScaleToFit); return; }
         Sprite s = icons != null && champion >= 0 && champion < icons.Length ? icons[champion] : null;
         if (s != null && s.texture != null)
         {

@@ -16,6 +16,7 @@ using System;
 using System.Collections;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -150,6 +151,19 @@ public class ArtCaptureRunner : MonoBehaviour
     {
         const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
         GameManager gm = GameManager.Instance;
+        // "earn<amount>" (survival): bank that much real round gold, then lose the run, so the scoreboard
+        // records and ranks a run with gold (e.g. level_survival:earn1200). Captures never post online
+        // (capture.ps1 empties the scoreboard url), so these runs stay on the capture copy's own board
+        if (action.StartsWith("earn", StringComparison.Ordinal) && int.TryParse(action.Substring(4), out int earned))
+        {
+            if (gm != null)
+            {
+                gm.AddPlayerMoney(earned);
+                typeof(GameManager).GetMethod("EndRound", Private)?.Invoke(gm, new object[] { false, "art capture" });
+            }
+            Debug.Log("ART_CAPTURE_EARN " + earned + " money " + (gm != null ? gm.PlayerMoney : -1));
+            action = "earned";
+        }
         switch (action)
         {
             case "win":
@@ -395,10 +409,15 @@ public class ArtCaptureRunner : MonoBehaviour
                 break;
             case "time": Debug.Log("ART_CAPTURE_TIME " + StoreView.GrantConsoleItem("Time Machine")); break;   // the console's good Time Machine
             case "shield": Debug.Log("ART_CAPTURE_SHIELD " + StoreView.GrantConsoleItem("Shield")); break;   // the console's good Shield
-            case "confirm":
+            case "confirm":    // menu pages: the old new-game confirm (if this menu still has it),
+            case "newname":    // the New Game name entry,
+            case "settings":   // the Settings key list
                 var menu = FindFirstObjectByType<MainMenu>();
                 FieldInfo page = typeof(MainMenu).GetField("page", Private);
-                if (menu != null && page != null) page.SetValue(menu, Enum.Parse(page.FieldType, "ConfirmNew"));
+                string want = action == "confirm" ? "ConfirmNew" : action == "newname" ? "NewName" : "Settings";
+                if (menu != null && page != null && Enum.GetNames(page.FieldType).Contains(want))
+                    page.SetValue(menu, Enum.Parse(page.FieldType, want));
+                else Debug.Log("ART_CAPTURE_NOPAGE " + want);
                 break;
         }
         Debug.Log("ART_CAPTURE_TRIGGER " + action);

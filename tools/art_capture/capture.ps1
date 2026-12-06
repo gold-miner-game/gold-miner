@@ -1,6 +1,6 @@
 # Screenshots of real game screens for art review, without touching the real project's saves
 # or sending analytics: mirrors the project into a separate capture copy (product name changed,
-# analytics FormUrl emptied), builds a Windows player there, and runs it with ArtCaptureRunner.
+# analytics FormUrl and the Survival scoreboard's online url emptied), builds a Windows player there, and runs it with ArtCaptureRunner.
 #   powershell -File tools/art_capture/capture.ps1 -Scenes "Menu,Select,level_01"
 # A scene entry NAME:action (win, fail, crush, reward, pause, confirm) triggers that moment first;
 # see ArtCaptureRunner.cs.
@@ -43,6 +43,12 @@ if (!$SkipBuild) {
     $text = Get-Content -LiteralPath $analytics -Raw
     $text = $text -replace 'const string FormUrl = "[^"]*";', 'const string FormUrl = "";'
     Set-Content -LiteralPath $analytics -Value $text -NoNewline
+    # ... and the shared Survival scoreboard: a capture's test runs must never reach the team's online
+    # board. With no url the board stays on this capture copy's own computer-only list
+    $board = Join-Path $project 'Assets\Resources\Online\scoreboard.json'
+    if (Test-Path -LiteralPath $board) {
+        Set-Content -LiteralPath $board -Value '{ "url": "", "key": "", "table": "survival_scores" }' -NoNewline
+    }
 
     $env:ART_CAPTURE_EXE = $exe
     $log = Join-Path $Work 'build.log'

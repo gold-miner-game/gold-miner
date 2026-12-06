@@ -160,7 +160,7 @@ public class SoundPanel : MonoBehaviour
         if (ArrowButton(new Rect(np.xMax - 64f, np.y + 9f, 54f, 44f), next, ">>")) { SoundDirector.NextSong(); Sfx.Ui("ui_click"); }
         GUI.enabled = true;
 
-        if (GUI.Button(new Rect(box.center.x - 90f, box.yMax - 64f, 180f, 46f), "Done [Enter]")) { Sfx.Ui("ui_click"); Close(); }
+        if (KeyCaps.Button(new Rect(box.center.x - 90f, box.yMax - 64f, 180f, 46f), "Done [Enter]")) { Sfx.Ui("ui_click"); Close(); }
     }
 
     // A paper cap with the painted back / next arrow (faded with the rest when skipping is off)

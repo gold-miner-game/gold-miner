@@ -226,7 +226,10 @@ public class MainMenu : MonoBehaviour
             return;
         }
         GUI.SetNextControlName(NameField);
+        Color cursorWas = GUI.skin.settings.cursorColor;   // art: a dark ink caret on the paper field
+        GUI.skin.settings.cursorColor = nameStyle.normal.textColor;
         typedName = GUI.TextField(new Rect(panel.x + 90f, panel.y + 92f, panel.width - 180f, 40f), typedName ?? "", 16, nameStyle);
+        GUI.skin.settings.cursorColor = cursorWas;
         if (!nameFocused) { GUI.FocusControl(NameField); nameFocused = true; }
 
         float bw = (panel.width - 90f) * 0.5f;
@@ -316,8 +319,12 @@ public class MainMenu : MonoBehaviour
         int n = Controls.GetLength(0);
         float rowH = 26f;
         Rect panel = new Rect((w - 760f) * 0.5f, 262f, 760f, Mathf.Min(h - 280f, 74f + n * rowH + ButtonHeight + 30f));
+        // art: the rows fit the panel (the panel stops below the logo, so a long list tightens its rows
+        // instead of running under the buttons)
+        rowH = Mathf.Clamp((panel.height - 74f - ButtonHeight - 30f) / Mathf.Max(1, n), 15f, 26f);
+        int rowFont = Mathf.Clamp(Mathf.RoundToInt(rowH * 0.62f), 11, 16);
         DrawPanel(panel);
-        var left = new GUIStyle(bodyStyle) { alignment = TextAnchor.MiddleLeft, fontSize = 16, wordWrap = false };
+        var left = new GUIStyle(bodyStyle) { alignment = TextAnchor.MiddleLeft, fontSize = rowFont, wordWrap = false };
         var right = new GUIStyle(left) { fontStyle = FontStyle.Bold };
         right.normal.textColor = Gold;
         GUI.Label(new Rect(panel.x, panel.y + 14f, panel.width, 30f), "Controls", bodyStyle);
@@ -358,7 +365,9 @@ public class MainMenu : MonoBehaviour
         }
         buttonStyle.normal.textColor = hot ? Gold : (crafted ? Cream : TextBright);
         if (tint != null) buttonStyle.normal.textColor = TextBright;
-        bool pressed = GUI.Button(rect, label, buttonStyle)
+        // art: the title screen stays soft: menu buttons show their words only, never key hints. The keys work
+        // the same, and the Settings page's controls list is where they are shown
+        bool pressed = GUI.Button(rect, KeyCaps.Plain(label), buttonStyle)
                     || (hotkey != KeyCode.None && KeyHotkeys.Pressed(hotkey));
         if (pressed) Sfx.Ui("ui_click");   // sound
         return pressed;
@@ -412,6 +421,15 @@ public class MainMenu : MonoBehaviour
         bodyStyle = new GUIStyle(GUI.skin.label) { fontSize = 17, wordWrap = true, alignment = TextAnchor.UpperCenter };
         bodyStyle.normal.textColor = TextBright;
         nameStyle = new GUIStyle(GUI.skin.textField) { fontSize = 24, alignment = TextAnchor.MiddleCenter };
+        // art: a paper card with dark ink in the game's body type, instead of Unity's white text box
+        if (ArtLibrary.PaperBox(nameStyle))
+        {
+            nameStyle.hover.background = nameStyle.focused.background = nameStyle.active.background = nameStyle.normal.background;
+            Color ink = new Color(0.24f, 0.16f, 0.1f);
+            nameStyle.normal.textColor = nameStyle.hover.textColor = nameStyle.focused.textColor = nameStyle.active.textColor = ink;
+            nameStyle.padding = new RectOffset(18, 18, 6, 6);
+            if (PaperType.Body != null) nameStyle.font = PaperType.Body;
+        }
         footStyle = new GUIStyle(GUI.skin.label) { fontSize = 15, alignment = TextAnchor.MiddleCenter };
         footStyle.normal.textColor = TextDim;
         if (crafted) { taglineStyle.normal.textColor = Cream; footStyle.normal.textColor = Cream; }

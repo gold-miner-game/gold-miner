@@ -304,6 +304,7 @@ public class PaperRocks : MonoBehaviour
             for (int j = i + 1; j < nodes.Count; j++)
                 if (((Vector2)(nodes[i].at - nodes[j].at)).sqrMagnitude < DenseSpacing * DenseSpacing)
                 { nodes[i].neighbours.Add(nodes[j]); nodes[j].neighbours.Add(nodes[i]); }
+        DropShortcuts(nodes);
         var seen = new HashSet<Node>();
         foreach (Node first in nodes)
         {
@@ -318,6 +319,26 @@ public class PaperRocks : MonoBehaviour
             wall.chains.Add(chain);
             Repack(chain);
         }
+    }
+    // Where rocks sit closer than the packing reach (a tight corner, a row end almost on a column), three of
+    // them all link to each other. That triangle made a junction, the wall split into several paths over
+    // the same ground, and their stones piled on each other (Level 1's rock boxes). A link is dropped when
+    // a third rock is nearer to both its ends: the triangle's long side goes and the wall stays one chain.
+    // Equal sides are kept (a strict test), so an even honeycomb keeps every link; the wall stays connected.
+    static void DropShortcuts(List<Node> nodes)
+    {
+        var drop = new List<(Node, Node)>();
+        foreach (Node a in nodes)
+            foreach (Node b in a.neighbours)
+            {
+                if (a.id >= b.id) continue;
+                float ab = ((Vector2)(a.at - b.at)).sqrMagnitude;
+                foreach (Node c in a.neighbours)
+                    if (c != b && b.neighbours.Contains(c)
+                        && ((Vector2)(a.at - c.at)).sqrMagnitude < ab && ((Vector2)(b.at - c.at)).sqrMagnitude < ab)
+                    { drop.Add((a, b)); break; }
+            }
+        foreach ((Node a, Node b) in drop) { a.neighbours.Remove(b); b.neighbours.Remove(a); }
     }
     static void BuildPaths(Chain chain)
     {

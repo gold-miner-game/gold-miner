@@ -504,13 +504,13 @@ public class CampHub : MonoBehaviour
                 ? (said.StartsWith("[") ? said : "\"" + said + "\"") : Blurb(near);
             GUI.Label(new Rect(card.x + 26, card.y + 54, card.width - 52, 60), body, bodyStyle);
             // Every key hint lives here on the talk card; the pop-out is only the clip
-            if (GUI.Button(new Rect(card.x + 26, card.y + 116, 170, 38), "[E] Talk")) Talk(near);
+            if (KeyCaps.Button(new Rect(card.x + 26, card.y + 116, 170, 38), "[E] Talk")) Talk(near);
             string ask = near.state == State.NotReady ? "Not ready yet"
                        : !popOut ? "[Enter] Sure, show me!"
                        : near.state == State.Ready ? "[Enter] Play as " + Names[near.index]
                        : "[Enter] Hire  $" + CharacterUnlocks.Price(near.index).ToString("N0");
             GUI.enabled = near.state != State.NotReady;
-            if (GUI.Button(new Rect(card.x + 212, card.y + 116, 300, 38), ask)) Choose(near);
+            if (KeyCaps.Button(new Rect(card.x + 212, card.y + 116, 300, 38), ask)) Choose(near);
             GUI.enabled = true;
             if (popOut && CharacterSkillDemo.Supports(near.index))
                 CharacterSkillDemo.ShowInFrame(this, near.index,
