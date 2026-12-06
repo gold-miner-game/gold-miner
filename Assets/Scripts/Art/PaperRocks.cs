@@ -63,7 +63,17 @@ public class PaperRocks : MonoBehaviour
         public readonly List<Node> nodes = new List<Node>();
         public readonly List<Path> paths = new List<Path>();
         public readonly List<Drawing> drawings = new List<Drawing>();
+        public readonly List<Plan> plans = new List<Plan>();
         public GameObject root;
+    }
+    // A stone planned along a path, settled against the others (and the treasure) before it is drawn
+    sealed class Plan
+    {
+        public Vector3 at;
+        public float diameter;
+        public Node nearest;
+        public List<Node> covers;
+        public bool dropped;
     }
     sealed class Drawing
     {
@@ -394,6 +404,15 @@ public class PaperRocks : MonoBehaviour
         chain.root = new GameObject("Packed wall paper");
         chain.root.transform.SetParent(transform, false);
         chain.root.AddComponent<FrostIgnore2D>();
+        chain.plans.Clear();
+        treasure.Clear();
+        Scene scene = chain.nodes.Count > 0 && chain.nodes[0].rock != null ? chain.nodes[0].rock.gameObject.scene : default;
+        foreach (Treasure t in FindObjectsByType<Treasure>(FindObjectsSortMode.None))
+        {
+            if (t == null || t.gameObject.scene != scene) continue;
+            Renderer r = t.GetComponentInChildren<Renderer>();
+            treasure.Add((t.transform.position, r != null ? Mathf.Min(r.bounds.extents.x, r.bounds.extents.y) * 0.85f : 0.2f));
+        }
         foreach (Path path in chain.paths)
         {
             int missing = -1;
@@ -410,6 +429,57 @@ public class PaperRocks : MonoBehaviour
                 else if (run.Count > 0) { Pack(chain, run, false); run.Clear(); }
             }
             if (run.Count > 0) Pack(chain, run, false);
+        }
+        Settle(chain.plans);
+        foreach (Plan plan in chain.plans)
+            if (!plan.dropped) CreateDrawing(chain, plan.at, plan.diameter, plan.nearest, plan.covers);
+    }
+
+    // Stones are spaced along their path, so round a corner, or where walls meet (a T or an H), two can sit
+    // closer in a straight line than along the wall and overlap. So before drawing, a stone that overlaps a
+    // bigger one shrinks in place (never below what covers its own rock); one lying
+    // almost wholly inside a bigger one is merged into it (which takes over its rocks). Treasure is kept
+    // clear while packing (Room).
+    // Art only: which rocks a stone hides changes, never a rock.
+    const float MinDiameter = 0.44f;   // a 0.4 rock and a little paper round it
+    // the treasure lying in this wall's scene when it was packed: where it is, and its size
+    readonly List<(Vector2 at, float radius)> treasure = new List<(Vector2, float)>();
+    // The widest stone that fits at a point without covering any treasure
+    float Room(Vector2 at)
+    {
+        float room = float.PositiveInfinity;
+        foreach (var t in treasure) room = Mathf.Min(room, 2f * (Vector2.Distance(at, t.at) - t.radius - 0.05f));
+        return room;
+    }
+    void Settle(List<Plan> plans)
+    {
+        if (plans.Count == 0) return;
+        // bigger stones first: they stay, the smaller ones give way
+        var order = new List<Plan>(plans);
+        order.Sort((a, b) => b.diameter != a.diameter ? b.diameter.CompareTo(a.diameter) : PositionHash(a.at).CompareTo(PositionHash(b.at)));
+        var placed = new List<Plan>();
+        foreach (Plan p in order)
+        {
+            for (int pass = 0; pass < 2 && !p.dropped; pass++)
+                foreach (Plan q in placed)
+                {
+                    Vector2 away = (Vector2)(p.at - q.at);
+                    float distance = away.magnitude;
+                    float allowed = 2f * (distance - q.diameter * 0.5f) - Gap;
+                    if (allowed >= p.diameter) continue;
+                    if (distance + p.diameter * 0.5f <= q.diameter * 0.5f + 0.08f)
+                    {
+                        // nearly inside the bigger one: that stone takes over this one's rocks
+                        foreach (Node n in p.covers) if (!q.covers.Contains(n)) q.covers.Add(n);
+                        p.dropped = true;
+                        break;
+                    }
+                    // never below what still covers its own rock (a little overlap is kept instead), never grown
+                    float next = Mathf.Min(p.diameter, Mathf.Max(MinDiameter, allowed));
+                    if (next >= p.diameter) continue;
+                    p.diameter = next;   // shrinks in place, over its own rocks
+                }
+            if (!p.dropped) placed.Add(p);
         }
     }
 
@@ -499,6 +569,10 @@ public class PaperRocks : MonoBehaviour
                 break;
             }
             float diameter = Mathf.Min(HashedDiameter(PositionHash(PointAt(points, arc, cursor))), remaining);
+            // in a small pen a big stone would swell over the treasure inside: take a smaller one there (the
+            // path then simply gets more stones, so the wall stays covered)
+            float room = Room(PointAt(points, arc, Mathf.Min(usable, cursor + diameter * 0.5f)));
+            if (room < diameter) diameter = Mathf.Min(remaining, Mathf.Max(FillerMinimum, room));
             diameters.Add(diameter);
             cursor += diameter;
             if (cursor >= usable) break;
@@ -522,9 +596,23 @@ public class PaperRocks : MonoBehaviour
             for (int i = 1; i < nodes.Count; i++) centres[i] = centres[i - 1] + Vector2.Distance(nodes[i - 1].at, nodes[i].at);
         }
         cursor = 0f;
+        Vector3 previousAt = default;
+        float previousRadius = -1f;
         foreach (float diameter in diameters)
         {
             float middle = cursor + diameter * 0.5f;
+            // Spaced along the path, two stones round a corner sit closer in a straight line than along the
+            // wall and overlap: nudge this one on along the wall until it clears the one before
+            if (previousRadius >= 0f)
+            {
+                Vector3 at = PointAt(points, arc, middle);
+                for (int step = 0; step < 60 && middle < length
+                    && Vector2.Distance(at, previousAt) < previousRadius + diameter * 0.5f + Gap * 0.5f; step++)
+                    at = PointAt(points, arc, middle += 0.02f);
+                cursor = middle - diameter * 0.5f;
+            }
+            previousAt = PointAt(points, arc, middle);
+            previousRadius = diameter * 0.5f;
             var covers = new List<Node>();
             Node nearest = nodes[0];
             float best = float.PositiveInfinity;
@@ -540,7 +628,7 @@ public class PaperRocks : MonoBehaviour
                 if (covered && !covers.Contains(nodes[i])) covers.Add(nodes[i]);
             }
             if (covers.Count == 0) covers.Add(nearest);
-            CreateDrawing(chain, PointAt(points, arc, middle), diameter, nearest, covers);
+            chain.plans.Add(new Plan { at = PointAt(points, arc, middle), diameter = diameter, nearest = nearest, covers = covers });
             cursor += diameter + Gap;
         }
     }

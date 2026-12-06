@@ -92,6 +92,12 @@ public class ArtCaptureRunner : MonoBehaviour
                 LevelLoader.AdvanceNow = false;
                 SceneManager.LoadScene("Game");
             }
+            else if (!Application.CanStreamedLevelBeLoaded(scene) && Resources.Load<TextAsset>("Levels/" + scene) is TextAsset file)
+            {
+                // a level with no scene of its own (level_hold, level_carts): opened like GameFlow opens a map node
+                LevelLoader.Requested = file;
+                SceneManager.LoadScene(LevelLayout.SceneFor(file));
+            }
             else
             {
                 LevelLoader.Requested = null;   // a camp entry before this one must not leak its level into this scene
