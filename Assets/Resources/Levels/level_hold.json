@@ -696,10 +696,9 @@
     "compete": 1,
     "pig_hunter": 0,
     "pig_hunter_2": 3,
-    "hunter_delay": 1.5,
-    "hunter_cooldown": 2.6,
-    "hunter_telegraph_min": 0.8,
-    "hunter_telegraph_max": 1.1,
+    "hunter_cooldown": 1.6,
+    "hunter_telegraph_min": 1.0,
+    "hunter_telegraph_max": 2.0,
     "hook_delay_3": 2.5,
     "hook_delay_1": 2.5
   },

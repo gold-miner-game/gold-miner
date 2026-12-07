@@ -24,6 +24,14 @@ public static class LevelSceneBaker
         foreach (string name in Levels) Bake(name);
     }
 
+    // Bakes only the levels whose scene is missing (delete a scene to rebake it after its file changed)
+    public static void BakeMissing()
+    {
+        CheckEditor();
+        foreach (string name in Levels)
+            if (!File.Exists(SceneDir + name + ".unity")) Bake(name);
+    }
+
     public static void Bake(string levelName)
     {
         CheckEditor();
