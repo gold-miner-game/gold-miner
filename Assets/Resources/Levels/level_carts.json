@@ -1,5 +1,5 @@
 {
-  "_comment": "Slit Caves (B): three Gold Round carts start around the player on the left. The gold sits in stone caves that block normal walking (Hulk can break stone and Elsa can pass frozen stone); the carts' hooks pass stone (the Gold Round's own rule), so they pull gold out through the walls; steal the loaded returning claws with J cut or K block. Three typed miner-cat hunters aim only at the player and fire over stone (8/8). The slits are narrower than every player character.",
+  "_comment": "Slit Caves (B): three Gold Round carts start around the player on the left. The gold sits in stone caves with walk-in doorways (cave 1 faces the start; the island's niches open at top and bottom; the vault opens toward the right edge). The carts' hooks pass stone (the Gold Round's own rule): race them into the caves or rob their loaded returning claws (J cut / K block). Three typed miner-cat hunters aim at the player and fire over stone. Enemy numbers are each type's fixed values: Gold Round and Red Round as in Level 6 (roam), miner-cat hunters as in Level 2. Two Red Rounds (player-chasing carts, hook) at (4.3, 2.6) and (-0.9, -3.4) add the pressure.",
   "pig_start": [
     -7.89,
     -2.72
@@ -24,128 +24,80 @@
   "items": [
     {
       "type": "Rock",
-      "x": -4.097,
-      "y": -0.951,
+      "x": -3.845,
+      "y": -1.05,
       "scale": 0.4
     },
     {
       "type": "Rock",
-      "x": -4.097,
-      "y": -0.805,
-      "scale": 0.4
-    },
-    {
-      "type": "Rock",
-      "x": -4.097,
-      "y": -0.7005,
-      "scale": 0.4
-    },
-    {
-      "type": "Rock",
-      "x": -4.097,
-      "y": -0.45,
-      "scale": 0.4
-    },
-    {
-      "type": "Rock",
-      "x": -4.097,
-      "y": 0.45,
-      "scale": 0.4
-    },
-    {
-      "type": "Rock",
-      "x": -4.097,
-      "y": 0.7005,
-      "scale": 0.4
-    },
-    {
-      "type": "Rock",
-      "x": -4.097,
-      "y": 0.805,
-      "scale": 0.4
-    },
-    {
-      "type": "Rock",
-      "x": -4.097,
-      "y": 0.951,
-      "scale": 0.4
-    },
-    {
-      "type": "Rock",
-      "x": -3.8445,
-      "y": -0.805,
-      "scale": 0.4
-    },
-    {
-      "type": "Rock",
-      "x": -3.8445,
-      "y": 0.805,
+      "x": -3.845,
+      "y": 1.05,
       "scale": 0.4
     },
     {
       "type": "Rock",
       "x": -3.592,
-      "y": -0.805,
+      "y": -1.05,
       "scale": 0.4
     },
     {
       "type": "Rock",
       "x": -3.592,
-      "y": 0.805,
+      "y": 1.05,
       "scale": 0.4
     },
     {
       "type": "Rock",
-      "x": -3.3395,
-      "y": -0.805,
+      "x": -3.34,
+      "y": -1.05,
       "scale": 0.4
     },
     {
       "type": "Rock",
-      "x": -3.3395,
-      "y": 0.805,
-      "scale": 0.4
-    },
-    {
-      "type": "Rock",
-      "x": -3.087,
-      "y": -0.805,
+      "x": -3.34,
+      "y": 1.05,
       "scale": 0.4
     },
     {
       "type": "Rock",
       "x": -3.087,
-      "y": 0.805,
+      "y": -1.05,
       "scale": 0.4
     },
     {
       "type": "Rock",
-      "x": -2.8345,
-      "y": -0.805,
+      "x": -3.087,
+      "y": 1.05,
       "scale": 0.4
     },
     {
       "type": "Rock",
-      "x": -2.8345,
-      "y": 0.805,
+      "x": -2.834,
+      "y": -1.05,
       "scale": 0.4
     },
     {
       "type": "Rock",
-      "x": -2.582,
-      "y": -0.805,
-      "scale": 0.4
-    },
-    {
-      "type": "Rock",
-      "x": -2.582,
-      "y": -0.536667,
+      "x": -2.834,
+      "y": 1.05,
       "scale": 0.4
     },
     {
       "type": "Rock",
       "x": -2.582,
-      "y": -0.268333,
+      "y": -1.05,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -2.582,
+      "y": -0.537,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -2.582,
+      "y": -0.268,
       "scale": 0.4
     },
     {
@@ -157,19 +109,19 @@
     {
       "type": "Rock",
       "x": -2.582,
-      "y": 0.268333,
+      "y": 0.268,
       "scale": 0.4
     },
     {
       "type": "Rock",
       "x": -2.582,
-      "y": 0.536667,
+      "y": 0.537,
       "scale": 0.4
     },
     {
       "type": "Rock",
       "x": -2.582,
-      "y": 0.805,
+      "y": 1.05,
       "scale": 0.4
     },
     {
@@ -252,50 +204,14 @@
     },
     {
       "type": "Rock",
-      "x": 0.07,
-      "y": -1.584,
-      "scale": 0.4
-    },
-    {
-      "type": "Rock",
-      "x": 0.07,
-      "y": 1.584,
-      "scale": 0.4
-    },
-    {
-      "type": "Rock",
       "x": 0.143,
       "y": 0.0,
       "scale": 0.4
     },
     {
       "type": "Rock",
-      "x": 0.275,
-      "y": -1.584,
-      "scale": 0.4
-    },
-    {
-      "type": "Rock",
-      "x": 0.275,
-      "y": 1.584,
-      "scale": 0.4
-    },
-    {
-      "type": "Rock",
       "x": 0.421,
       "y": 0.0,
-      "scale": 0.4
-    },
-    {
-      "type": "Rock",
-      "x": 0.48,
-      "y": -1.584,
-      "scale": 0.4
-    },
-    {
-      "type": "Rock",
-      "x": 0.48,
-      "y": 1.584,
       "scale": 0.4
     },
     {
@@ -324,32 +240,8 @@
     },
     {
       "type": "Rock",
-      "x": 1.63,
-      "y": -1.584,
-      "scale": 0.4
-    },
-    {
-      "type": "Rock",
-      "x": 1.63,
-      "y": 1.584,
-      "scale": 0.4
-    },
-    {
-      "type": "Rock",
       "x": 1.811,
       "y": 0.0,
-      "scale": 0.4
-    },
-    {
-      "type": "Rock",
-      "x": 1.8595,
-      "y": -1.584,
-      "scale": 0.4
-    },
-    {
-      "type": "Rock",
-      "x": 1.8595,
-      "y": 1.584,
       "scale": 0.4
     },
     {
@@ -583,49 +475,13 @@
     {
       "type": "Rock",
       "x": 6.38,
-      "y": -1.17675,
+      "y": -1.177,
       "scale": 0.4
     },
     {
       "type": "Rock",
       "x": 6.38,
-      "y": -0.9345,
-      "scale": 0.4
-    },
-    {
-      "type": "Rock",
-      "x": 6.38,
-      "y": -0.69225,
-      "scale": 0.4
-    },
-    {
-      "type": "Rock",
-      "x": 6.38,
-      "y": -0.45,
-      "scale": 0.4
-    },
-    {
-      "type": "Rock",
-      "x": 6.38,
-      "y": 0.45,
-      "scale": 0.4
-    },
-    {
-      "type": "Rock",
-      "x": 6.38,
-      "y": 0.69225,
-      "scale": 0.4
-    },
-    {
-      "type": "Rock",
-      "x": 6.38,
-      "y": 0.9345,
-      "scale": 0.4
-    },
-    {
-      "type": "Rock",
-      "x": 6.38,
-      "y": 1.17675,
+      "y": 1.177,
       "scale": 0.4
     },
     {
@@ -643,19 +499,19 @@
     {
       "type": "Rock",
       "x": -4.097,
-      "y": 3.29425,
+      "y": 3.294,
       "scale": 0.4
     },
     {
       "type": "Rock",
       "x": -4.097,
-      "y": 3.5665,
+      "y": 3.567,
       "scale": 0.4
     },
     {
       "type": "Rock",
       "x": -4.097,
-      "y": 3.83875,
+      "y": 3.839,
       "scale": 0.4
     },
     {
@@ -667,19 +523,19 @@
     {
       "type": "Rock",
       "x": -4.097,
-      "y": 4.38325,
+      "y": 4.383,
       "scale": 0.4
     },
     {
       "type": "Rock",
       "x": -4.097,
-      "y": 4.6555,
+      "y": 4.655,
       "scale": 0.4
     },
     {
       "type": "Rock",
       "x": -4.097,
-      "y": 4.92775,
+      "y": 4.928,
       "scale": 0.4
     },
     {
@@ -697,13 +553,13 @@
     {
       "type": "Rock",
       "x": -4.097,
-      "y": -3.273667,
+      "y": -3.274,
       "scale": 0.4
     },
     {
       "type": "Rock",
       "x": -4.097,
-      "y": -3.527333,
+      "y": -3.527,
       "scale": 0.4
     },
     {
@@ -715,13 +571,13 @@
     {
       "type": "Rock",
       "x": -4.097,
-      "y": -4.034667,
+      "y": -4.035,
       "scale": 0.4
     },
     {
       "type": "Rock",
       "x": -4.097,
-      "y": -4.288333,
+      "y": -4.288,
       "scale": 0.4
     },
     {
@@ -733,13 +589,13 @@
     {
       "type": "Rock",
       "x": -4.097,
-      "y": -4.795667,
+      "y": -4.796,
       "scale": 0.4
     },
     {
       "type": "Rock",
       "x": -4.097,
-      "y": -5.049333,
+      "y": -5.049,
       "scale": 0.4
     },
     {
@@ -747,81 +603,6 @@
       "x": -4.097,
       "y": -5.303,
       "scale": 0.4
-    },
-    {
-      "type": "Gold_Large",
-      "x": -3.377,
-      "y": -0.005
-    },
-    {
-      "type": "Gold_Large",
-      "x": 1.265,
-      "y": 0.936
-    },
-    {
-      "type": "Gold_Medium",
-      "x": 0.425,
-      "y": 0.576
-    },
-    {
-      "type": "Gold_Large",
-      "x": 1.305,
-      "y": -0.904
-    },
-    {
-      "type": "Gold_Medium",
-      "x": 0.425,
-      "y": -0.664
-    },
-    {
-      "type": "Diamond",
-      "x": 6.128,
-      "y": 0.021
-    },
-    {
-      "type": "Gold_Large",
-      "x": 5.408,
-      "y": 0.501
-    },
-    {
-      "type": "Gold_Medium",
-      "x": 5.448,
-      "y": -0.419
-    },
-    {
-      "type": "Gold_Small",
-      "x": -1.4297310039401054,
-      "y": 2.35
-    },
-    {
-      "type": "Gold_Small",
-      "x": -1.4297310039401054,
-      "y": -3.5
-    },
-    {
-      "type": "Gold_Small",
-      "x": 3.211414024233818,
-      "y": 2.35
-    },
-    {
-      "type": "Gold_Small",
-      "x": 3.211414024233818,
-      "y": -3.5
-    },
-    {
-      "type": "Gold_Medium",
-      "x": 5.414,
-      "y": 3.6
-    },
-    {
-      "type": "Gold_Medium",
-      "x": 5.414,
-      "y": -3.6
-    },
-    {
-      "type": "Gold_Large",
-      "x": 3.211414024233818,
-      "y": 0.0
     },
     {
       "type": "Rock",
@@ -900,6 +681,93 @@
       "x": -0.135,
       "y": -5.0,
       "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -2.582,
+      "y": 1.05,
+      "scale": 0.4
+    },
+    {
+      "type": "Rock",
+      "x": -2.582,
+      "y": -1.05,
+      "scale": 0.4
+    },
+    {
+      "type": "Gold_Large",
+      "x": -3.377,
+      "y": -0.005
+    },
+    {
+      "type": "Gold_Large",
+      "x": 1.265,
+      "y": 0.936
+    },
+    {
+      "type": "Gold_Medium",
+      "x": 0.425,
+      "y": 0.576
+    },
+    {
+      "type": "Gold_Large",
+      "x": 1.305,
+      "y": -0.904
+    },
+    {
+      "type": "Gold_Medium",
+      "x": 0.425,
+      "y": -0.664
+    },
+    {
+      "type": "Diamond",
+      "x": 6.128,
+      "y": 0.021
+    },
+    {
+      "type": "Gold_Large",
+      "x": 5.408,
+      "y": 0.501
+    },
+    {
+      "type": "Gold_Medium",
+      "x": 5.448,
+      "y": -0.419
+    },
+    {
+      "type": "Gold_Small",
+      "x": -1.4297310039401054,
+      "y": 2.35
+    },
+    {
+      "type": "Gold_Small",
+      "x": -1.4297310039401054,
+      "y": -3.5
+    },
+    {
+      "type": "Gold_Small",
+      "x": 3.211414024233818,
+      "y": 2.35
+    },
+    {
+      "type": "Gold_Small",
+      "x": 3.211414024233818,
+      "y": -3.5
+    },
+    {
+      "type": "Gold_Medium",
+      "x": 5.414,
+      "y": 3.6
+    },
+    {
+      "type": "Gold_Medium",
+      "x": 5.414,
+      "y": -3.6
+    },
+    {
+      "type": "Gold_Large",
+      "x": 3.211414024233818,
+      "y": 0.0
     }
   ],
   "enemies": [
@@ -917,6 +785,16 @@
       "type": "gold_hook",
       "x": -7.89,
       "y": 0.0
+    },
+    {
+      "type": "hook",
+      "x": 4.3,
+      "y": 2.6
+    },
+    {
+      "type": "hook",
+      "x": -0.9,
+      "y": -3.4
     }
   ],
   "params": {
@@ -935,23 +813,38 @@
     "digest_max": 3.0,
     "gold_speed": 3.5,
     "gold_reach": 8.0,
-    "gold_hook_extend": 14,
-    "gold_hook_retract": 9,
-    "gold_telegraph_min": 0.8,
-    "gold_telegraph_max": 1.1,
-    "gold_cooldown": 2.4,
-    "gold_hook_hurts": 1,
-    "gold_round_hp": 20,
+    "gold_hook_extend": 14.0,
+    "gold_hook_retract": 9.0,
+    "gold_telegraph_min": 0.25,
+    "gold_telegraph_max": 0.4,
+    "gold_cooldown": 0.3,
+    "gold_hook_hurts": 0,
+    "gold_round_hp": 3,
     "enemy_hp_bars": 0,
-    "gold_start_delay": 0.5,
+    "gold_start_delay": 0.3,
     "pig_hunter": 0,
     "pig_hunter_2": 1,
     "pig_hunter_3": 2,
-    "hunter_delay": 2.0,
-    "hunter_cooldown": 2.2,
-    "hunter_telegraph_min": 0.8,
-    "hunter_telegraph_max": 1.1,
-    "hook_kills": true
+    "hunter_cooldown": 1.4,
+    "hunter_telegraph_min": 0.7,
+    "hunter_telegraph_max": 1.0,
+    "hook_kills": true,
+    "gold_round_size": 1.0,
+    "hunter_reach": 30.0,
+    "hook_extend": 13.0,
+    "hook_retract": 10.0,
+    "telegraph_min": 1.2,
+    "telegraph_max": 1.6,
+    "cooldown": 1.5,
+    "start_delay": 1.0,
+    "overshoot": 0.4,
+    "enemy_wake": 9.0,
+    "round_hp": 4,
+    "round_speed": 1.6,
+    "round_through_rocks": 1,
+    "round_range": 7.0,
+    "round_keep": 4.0,
+    "round_size": 1.1
   },
   "skills": {
     "block": true,
