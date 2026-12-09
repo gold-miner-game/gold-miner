@@ -204,22 +204,25 @@ public class SoundDirector : MonoBehaviour
         public Song(string file, string title, string style) { this.file = file; this.title = title; this.style = style; }
     }
 
-    public static readonly Song SurvivalSong = new Song("hook_line_and_oinky", "Hook, Line and Oinky", "surf rockabilly");
+    public static Song SurvivalSong { get { if (SurvivalSongLocalized == null) SurvivalSongLocalized = new Song("hook_line_and_oinky", Loc.T("music.hook_line_and_oinky"), Loc.T("music.surf_rockabilly")); return SurvivalSongLocalized; } }
+
+    static Song SurvivalSongLocalized;
 
     // Every song (10), in radio order (alternating calm and lively). Every song has its own name.
-    public static readonly Song[] AllSongs =
-    {
-        new Song("under_the_dirt_map", "Under the Dirt Map", "saloon jazz"),
-        new Song("hog_wild_swing", "Hog Wild Swing", "hot jazz"),
-        new Song("tumbleweed_tunnels", "Tumbleweed Tunnels", "desert western"),
-        new Song("velvet_claws", "Velvet Claws", "villain big band"),
-        new Song("lucky_strike_polka", "Lucky Strike Polka", "oompah polka"),
-        new Song("lantern_light_shuffle", "Lantern Light Shuffle", "noir jazz"),
-        new Song("dig_it_disco", "Dig It Disco", "funk disco"),
-        new Song("nine_lives_tango", "Nine Lives Tango", "villain tango"),
-        new Song("evil_meowmeow", "Evil Meowmeow", "cabaret metal"),
+    public static Song[] AllSongs { get { if (AllSongsLocalized == null) AllSongsLocalized = new Song[] {
+        new Song("under_the_dirt_map", Loc.T("music.under_the_dirt_map"), Loc.T("music.saloon_jazz")),
+        new Song("hog_wild_swing", Loc.T("music.hog_wild_swing"), Loc.T("music.hot_jazz")),
+        new Song("tumbleweed_tunnels", Loc.T("music.tumbleweed_tunnels"), Loc.T("music.desert_western")),
+        new Song("velvet_claws", Loc.T("music.velvet_claws"), Loc.T("music.villain_big_band")),
+        new Song("lucky_strike_polka", Loc.T("music.lucky_strike_polka"), Loc.T("music.oompah_polka")),
+        new Song("lantern_light_shuffle", Loc.T("music.lantern_light_shuffle"), Loc.T("music.noir_jazz")),
+        new Song("dig_it_disco", Loc.T("music.dig_it_disco"), Loc.T("music.funk_disco")),
+        new Song("nine_lives_tango", Loc.T("music.nine_lives_tango"), Loc.T("music.villain_tango")),
+        new Song("evil_meowmeow", Loc.T("music.evil_meowmeow"), Loc.T("music.cabaret_metal")),
         SurvivalSong,
-    };
+    }; return AllSongsLocalized; } }
+
+    static Song[] AllSongsLocalized;
 
     // On the radio: free (not sold, or price 0) or bought
     public static bool OnRadio(Song song)

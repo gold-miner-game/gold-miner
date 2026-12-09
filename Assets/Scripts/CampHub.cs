@@ -27,7 +27,9 @@ public class CampHub : MonoBehaviour
     public static CampHub Active { get; private set; }
     public const string CampLevelPath = "Hub/camp";
 
-    static readonly string[] Names = { "Mr. Hyde", "JK. Rolling", "Scrat", "Rero Rero", "Elsa", "Hulk" };
+    static string[] Names { get { if (NamesLocalized == null) NamesLocalized = new string[] { Loc.T("camp.mr_hyde"), Loc.T("camp.jk_rolling"), Loc.T("camp.scrat"), Loc.T("camp.rero_rero"), Loc.T("camp.elsa"), Loc.T("camp.hulk") }; return NamesLocalized; } }
+
+    static string[] NamesLocalized;
     static readonly Color[] Colors =
     {
         new Color(0.95f, 0.55f, 0.65f), new Color(0.42f, 0.36f, 0.5f), new Color(0.68f, 0.45f, 0.24f),
@@ -188,7 +190,7 @@ public class CampHub : MonoBehaviour
             Sprite hatch = ArtLibrary.Get("Objects/ExitHatch");
             if (hatch != null) Piece("Camp Gate", hatch, at, 1.1f, -30);
         }
-        Label("Label Back to the Map", "Back to the Map", at + new Vector2(0.4f, 0.95f), 2.6f, Color.white);
+        Label("Label Back to the Map", Loc.T("camp.back_to_the_map"), at + new Vector2(0.4f, 0.95f), 2.6f, Color.white);
     }
 
     void Prop(string art, Vector2 at, float size)
@@ -341,10 +343,10 @@ public class CampHub : MonoBehaviour
         if (spot.status == null) return;
         switch (spot.state)
         {
-            case State.Current: spot.status.text = "Your home"; break;
+            case State.Current: spot.status.text = Loc.T("camp.your_home"); break;
             case State.Ready: spot.status.text = ""; break;
-            case State.ForSale: spot.status.text = "For hire $" + CharacterUnlocks.Price(spot.index).ToString("N0"); break;
-            default: spot.status.text = "Coming soon"; break;
+            case State.ForSale: spot.status.text = Loc.F("camp.for_hire", CharacterUnlocks.Price(spot.index).ToString("N0")); break;
+            default: spot.status.text = Loc.T("camp.coming_soon"); break;
         }
         spot.status.gameObject.SetActive(spot.status.text != "");
     }
@@ -415,12 +417,12 @@ public class CampHub : MonoBehaviour
                 {
                     s.state = State.Ready;
                     Restyle(s);
-                    Note(Names[s.index] + " joins the camp! Press [Enter] to play as them.");
+                    Note(Loc.F("camp.joins_the_camp_press_enter_to_play", Names[s.index]));
                 }
                 else Note(message);
                 break;
             case State.NotReady:
-                Note(Names[s.index] + " is not ready to join yet.");
+                Note(Loc.F("camp.is_not_ready_to_join_yet", Names[s.index]));
                 break;
         }
     }
@@ -504,11 +506,11 @@ public class CampHub : MonoBehaviour
                 ? (said.StartsWith("[") ? said : "\"" + said + "\"") : Blurb(near);
             GUI.Label(new Rect(card.x + 26, card.y + 54, card.width - 52, 60), body, bodyStyle);
             // Every key hint lives here on the talk card; the pop-out is only the clip
-            if (KeyCaps.Button(new Rect(card.x + 26, card.y + 116, 170, 38), "[E] Talk")) Talk(near);
-            string ask = near.state == State.NotReady ? "Not ready yet"
-                       : !popOut ? "[Enter] Sure, show me!"
-                       : near.state == State.Ready ? "[Enter] Play as " + Names[near.index]
-                       : "[Enter] Hire  $" + CharacterUnlocks.Price(near.index).ToString("N0");
+            if (KeyCaps.Button(new Rect(card.x + 26, card.y + 116, 170, 38), Loc.T("camp.e_talk"))) Talk(near);
+            string ask = near.state == State.NotReady ? Loc.T("camp.not_ready_yet")
+                       : !popOut ? Loc.T("camp.enter_sure_show_me")
+                       : near.state == State.Ready ? Loc.F("camp.enter_play_as", Names[near.index])
+                       : Loc.F("camp.enter_hire", CharacterUnlocks.Price(near.index).ToString("N0"));
             GUI.enabled = near.state != State.NotReady;
             if (KeyCaps.Button(new Rect(card.x + 212, card.y + 116, 300, 38), ask)) Choose(near);
             GUI.enabled = true;
@@ -519,7 +521,7 @@ public class CampHub : MonoBehaviour
         }
         else { CharacterSkillDemo.Hide(this); offer = null; }
         if (near == null && !leaving)
-            GUI.Label(new Rect(0, H - 62, W, 30), "Walk up to a friend to talk or play as them.   The hatch leads back to the map.", hintStyle);
+            GUI.Label(new Rect(0, H - 62, W, 30), Loc.T("camp.walk_up_to_a_friend_to_talk"), hintStyle);
 
         if (Time.unscaledTime < noteUntil)
         {
@@ -559,9 +561,9 @@ public class CampHub : MonoBehaviour
     {
         switch (s.state)
         {
-            case State.Ready: return "Fancy an adventure down the mine together?";
-            case State.ForSale: return "Fancy an adventure? I'll join you for $" + CharacterUnlocks.Price(s.index).ToString("N0") + ".";
-            default: return "Still getting ready. You can chat, but they can't join yet.";
+            case State.Ready: return Loc.T("camp.fancy_an_adventure_down_the_mine_together");
+            case State.ForSale: return Loc.F("camp.fancy_an_adventure_i_ll_join_you", CharacterUnlocks.Price(s.index).ToString("N0"));
+            default: return Loc.T("camp.still_getting_ready_you_can_chat_but");
         }
     }
 

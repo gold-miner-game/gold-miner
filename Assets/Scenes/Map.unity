@@ -7285,6 +7285,93 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2147178423}
   m_CullTransparentMesh: 1
+--- !u!1 &16680637
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 16680639}
+  - component: {fileID: 16680638}
+  m_Layer: 0
+  m_Name: Localization
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &16680639
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 16680637}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &16680638
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 16680637}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07bcbea4c8e202044ad1c1a8fbfce26b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedStrings
+  entries:
+  - target: {fileID: 1812292790}
+    path: m_text
+    key: scenes/Map.MapCanvas/Title
+  - target: {fileID: 1062431188}
+    path: m_text
+    key: scenes/Map.MapCanvas/Nodes/Node_role_pick/Label
+  - target: {fileID: 1263829481}
+    path: m_text
+    key: scenes/Map.MapCanvas/Nodes/Node_store_1/Label
+  - target: {fileID: 922532457}
+    path: m_text
+    key: scenes/Map.MapCanvas/Nodes/Node_battle_01/Label
+  - target: {fileID: 416089400}
+    path: m_text
+    key: scenes/Map.MapCanvas/Nodes/Node_battle_02/Label
+  - target: {fileID: 64701881}
+    path: m_text
+    key: scenes/Map.MapCanvas/Nodes/Node_battle_03/Label
+  - target: {fileID: 2127281404}
+    path: m_text
+    key: scenes/Map.MapCanvas/Nodes/Node_battle_04/Label
+  - target: {fileID: 933036403}
+    path: m_text
+    key: scenes/Map.MapCanvas/Nodes/Node_battle_05/Label
+  - target: {fileID: 520257568}
+    path: m_text
+    key: scenes/Map.MapCanvas/Nodes/Node_battle_06/Label
+  - target: {fileID: 256552054}
+    path: m_text
+    key: scenes/Map.MapCanvas/Nodes/Node_battle_07/Label
+  - target: {fileID: 368815093}
+    path: m_text
+    key: scenes/Map.MapCanvas/Nodes/Node_battle_08/Label
+  - target: {fileID: 1643170388}
+    path: m_text
+    key: scenes/Map.MapCanvas/Nodes/Node_survival/Label
+  - target: {fileID: 1110002903}
+    path: m_text
+    key: scenes/Map.MapCanvas/MenuButton/Label
+  - target: {fileID: 569986915}
+    path: m_text
+    key: scenes/Map.MapCanvas/ResetButton/Label
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -7293,3 +7380,4 @@ SceneRoots:
   - {fileID: 95163535}
   - {fileID: 212371977}
   - {fileID: 1542407368}
+  - {fileID: 16680639}

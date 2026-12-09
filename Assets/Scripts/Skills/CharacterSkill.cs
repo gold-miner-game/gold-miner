@@ -5,7 +5,7 @@ public abstract class CharacterSkill : MonoBehaviour
 {
     public PlayerCharacter Owner { get; private set; }
     public CharacterSkillDefinition Definition { get; private set; }
-    public virtual string SkillName => Definition != null ? Definition.displayName : "skill";
+    public virtual string SkillName => Definition != null ? Loc.Resolve(Definition.displayName) : Loc.T("skills.skill");
     public abstract bool IsActive { get; }
     public virtual bool BlocksMovement => false;
     public abstract float ReadyIn { get; }

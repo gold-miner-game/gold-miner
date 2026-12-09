@@ -11,15 +11,16 @@ public class RolePickController : MonoBehaviour
 {
     struct Champion { public int index; public string name; public string desc; public string skill; }
 
-    static readonly Champion[] Champions =
-    {
-        new Champion { index = 0, name = "Mr. Hyde",    desc = "The pig.",      skill = "What reaches for him comes back lighter." },
-        new Champion { index = 1, name = "JK. Rolling", desc = "The cat.",      skill = "She is already through the moment that meant to catch her." },
-        new Champion { index = 4, name = "Elsa",     desc = "The penguin.",  skill = "" },
-        new Champion { index = 5, name = "Hulk",       desc = "The rhinoceros.", skill = "" },
-        new Champion { index = 2, name = "Scrat",       desc = "The squirrel.", skill = "Nothing near his feet stays where he found it." },
-        new Champion { index = 3, name = "Rero Rero",   desc = "The frog.",     skill = "Some treasures only look far away." },
-    };
+    static Champion[] Champions { get { if (ChampionsLocalized == null) ChampionsLocalized = new Champion[] {
+        new Champion { index = 0, name = Loc.T("characters.mr_hyde"),    desc = Loc.T("characters.the_pig"),      skill = Loc.T("characters.what_reaches_for_him_comes_back_lighter") },
+        new Champion { index = 1, name = Loc.T("characters.jk_rolling"), desc = Loc.T("characters.the_cat"),      skill = Loc.T("characters.she_is_already_through_the_moment_that") },
+        new Champion { index = 4, name = Loc.T("characters.elsa"),     desc = Loc.T("characters.the_penguin"),  skill = "" },
+        new Champion { index = 5, name = Loc.T("characters.hulk"),       desc = Loc.T("characters.the_rhinoceros"), skill = "" },
+        new Champion { index = 2, name = Loc.T("characters.scrat"),       desc = Loc.T("characters.the_squirrel"), skill = Loc.T("characters.nothing_near_his_feet_stays_where_he") },
+        new Champion { index = 3, name = Loc.T("characters.rero_rero"),   desc = Loc.T("characters.the_frog"),     skill = Loc.T("characters.some_treasures_only_look_far_away") },
+    }; return ChampionsLocalized; } }
+
+    static Champion[] ChampionsLocalized;
 
     GUIStyle title;
     GUIStyle nameStyle;
@@ -31,7 +32,7 @@ public class RolePickController : MonoBehaviour
         if (DeveloperConsole.CapturesInput) return;
         ScreenFrame.BeginGUI();   // lay out in 1280x720, scaled to the 16:9 frame
         EnsureStyles();
-        GUI.Label(new Rect(0, 24, ScreenFrame.GuiWidth, 40), "PICK YOUR CHARACTER", title);
+        GUI.Label(new Rect(0, 24, ScreenFrame.GuiWidth, 40), Loc.T("characters.pick_your_character"), title);
 
         // 2x2 grid, centred under the title.
         const int cols = 3;
@@ -56,7 +57,7 @@ public class RolePickController : MonoBehaviour
             bool unlocked = CharacterUnlocks.IsUnlocked(c.index);
             int price = CharacterUnlocks.Price(c.index);
             GUILayout.Label(unlocked || price > 0 ? c.name : "???", nameStyle);
-            GUILayout.Label(unlocked || price > 0 ? c.desc : "Locked", descStyle);
+            GUILayout.Label(unlocked || price > 0 ? c.desc : Loc.T("characters.locked"), descStyle);
             GUILayout.Space(4f);
             GUILayout.Label(unlocked || price > 0 ? c.skill : "", skillStyle);
             GUILayout.FlexibleSpace();
@@ -67,7 +68,7 @@ public class RolePickController : MonoBehaviour
                 : price > 0 ? new Color(.93f, .72f, .22f) : Color.black;
             GUI.contentColor = !unlocked && price > 0 ? Color.black : Color.white;
             GUI.enabled = unlocked || price > 0;
-            if (GUILayout.Button(!unlocked ? price > 0 ? "$" + price.ToString("N0") : "Locked" : chosen ? "Selected \u2713" : "Choose", GUILayout.Height(32f)))
+            if (GUILayout.Button(!unlocked ? price > 0 ? "$" + price.ToString("N0") : Loc.T("characters.locked") : chosen ? Loc.T("characters.selected_2") : Loc.T("characters.choose"), GUILayout.Height(32f)))
             {
                 Sfx.Ui("ui_click");   // sound
                 Pick(c.index);

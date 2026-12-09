@@ -2726,9 +2726,76 @@ SpriteMask:
   m_IsCustomRangeActive: 0
   m_SpriteSortPoint: 0
   m_MaskSource: 0
+--- !u!1 &511976252
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 511976254}
+  - component: {fileID: 511976253}
+  m_Layer: 0
+  m_Name: Localization
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &511976254
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 511976252}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &511976253
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 511976252}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07bcbea4c8e202044ad1c1a8fbfce26b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedStrings
+  entries:
+  - target: {fileID: 372439477}
+    path: lines.Array.data[0].text
+    key: scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[0].text
+  - target: {fileID: 372439477}
+    path: lines.Array.data[1].text
+    key: scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[1].text
+  - target: {fileID: 372439477}
+    path: lines.Array.data[2].text
+    key: scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[2].text
+  - target: {fileID: 642108571}
+    path: m_text
+    key: scenes/level_01b_block.Tutorial/Blocking/Callout/Label
+  - target: {fileID: 2013983906}
+    path: m_text
+    key: scenes/level_01b_block.Tutorial/CountDown/Callout/Label
+  - target: {fileID: 1348621713}
+    path: m_text
+    key: scenes/level_01b_block.Tutorial/Attack/Callout/Label
+  - target: {fileID: 1525821237}
+    path: m_text
+    key: scenes/level_01b_block.Tutorial/Attack_tut/Callout/Label
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 1357153792}
   - {fileID: 214074300}
+  - {fileID: 511976254}

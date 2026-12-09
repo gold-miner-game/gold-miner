@@ -94,7 +94,7 @@ public static class SaveProfiles
     public static void AdoptOldSave(bool hasProgress)
     {
         if (Slots.Count > 0 || !hasProgress) return;
-        Load().slots.Add(new Slot { name = Clean(PlayerPrefs.GetString("survival_player_name", "Player")), saved = Now() });
+        Load().slots.Add(new Slot { name = Clean(PlayerPrefs.GetString("survival_player_name", Loc.T("common.player"))), saved = Now() });
         ActiveIndex = 0;
         SaveActive();
     }

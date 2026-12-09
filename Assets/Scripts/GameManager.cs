@@ -135,14 +135,14 @@ public class GameManager : MonoBehaviour
             if (TimeLeft <= 0f)
             {
                 TimeLeft = 0f;
-                if (timeUpWins) WinRound("You survived!");
-                else EndRound(false, "Time's up!");
+                if (timeUpWins) WinRound(Loc.T("hud.you_survived"));
+                else EndRound(false, Loc.T("hud.time_s_up"));
                 return;
             }
         }
 
         if (EndWhenTreasureGone && !timeUpWins && hadTreasure && Treasure.Active.Count == 0 && Treasure.OnHooks.Count == 0)
-            EndRound(false, "All treasure collected!");
+            EndRound(false, Loc.T("hud.all_treasure_collected"));
     }
 
     public void AddPlayerMoney(int amount) { if (IsPlaying) PlayerMoney += amount; }
@@ -235,7 +235,7 @@ public class GameManager : MonoBehaviour
         else
         {
             Lives = 0;
-            EndRound(true, hitReason ?? "Killed by the hook!");
+            EndRound(true, hitReason ?? Loc.T("hud.killed_by_the_hook"));
         }
 
         if (!LevelLoader.Tutorial && CrossLevelStatus.Active != null) CrossLevelStatus.Active.setLives(Lives);

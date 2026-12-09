@@ -142,12 +142,12 @@ public class MainMenu : MonoBehaviour
                 // cut-paper title: a dark shadow card slightly down-right of the gold letters
                 Color gold = titleStyle.normal.textColor;
                 titleStyle.normal.textColor = TitleShadow;
-                GUI.Label(new Rect(4, 125, w, 90), "Oinky Oinky", titleStyle);
+                GUI.Label(new Rect(4, 125, w, 90), Loc.T("menu.oinky_oinky"), titleStyle);
                 titleStyle.normal.textColor = gold;
             }
-            GUI.Label(new Rect(0, 120, w, 90), "Oinky Oinky", titleStyle);
+            GUI.Label(new Rect(0, 120, w, 90), Loc.T("menu.oinky_oinky"), titleStyle);
         }
-        GUI.Label(new Rect(0, logo != null ? 228f : 205f, w, 30), "Eat the gold. Dodge the hook.", taglineStyle);
+        GUI.Label(new Rect(0, logo != null ? 228f : 205f, w, 30), Loc.T("menu.eat_the_gold_dodge_the_hook"), taglineStyle);
 
         if (SoundPanel.IsOpen) return;   // the Sound card is on top: no menu button under it
         switch (page)
@@ -163,11 +163,11 @@ public class MainMenu : MonoBehaviour
         {
             float best = PlayerPrefs.GetFloat(SurvivalLoader.BestTimeKey, 0f);
             string who = SaveProfiles.ActiveName;
-            string foot = who != null ? "Last played: " + who : "";
+            string foot = who != null ? Loc.F("menu.last_played", who) : "";
             if (best > 0f && who != null)
             {
                 int s = Mathf.FloorToInt(best);
-                foot += "   Best survival  " + (s / 60) + ":" + (s % 60).ToString("00");
+                foot += Loc.F("menu.best_survival", (s / 60), (s % 60).ToString("00"));
             }
             if (foot != "") GUI.Label(new Rect(0, h - 40, w, 24), foot, footStyle);
         }
@@ -179,19 +179,19 @@ public class MainMenu : MonoBehaviour
         float y = 290f;
         bool saves = SaveProfiles.Slots.Count > 0;
         Rect main = new Rect(x, y, ButtonWidth, ButtonHeight);
-        string mainLabel = saves ? "Continue [Enter]" : "New Game [Enter]";
+        string mainLabel = saves ? Loc.T("menu.continue_enter") : Loc.T("menu.new_game_enter");
         if (peeled) { }
         else if (peelStart >= 0f) DrawPeel(main, mainLabel);
         else if (DrawButton(main, mainLabel, true)) MainChoice();
         y += ButtonHeight + ButtonGap;
         if (saves)
         {
-            if (DrawButton(new Rect(x, y, ButtonWidth, ButtonHeight), "New Game [N]", false, null, KeyCode.N)) BeginNewGame();
+            if (DrawButton(new Rect(x, y, ButtonWidth, ButtonHeight), Loc.T("menu.new_game_n"), false, null, KeyCode.N)) BeginNewGame();
             y += ButtonHeight + ButtonGap;
         }
-        if (DrawButton(new Rect(x, y, ButtonWidth, ButtonHeight), "Settings [S]", false, null, KeyCode.S)) page = Page.Settings;
+        if (DrawButton(new Rect(x, y, ButtonWidth, ButtonHeight), Loc.T("menu.settings_s"), false, null, KeyCode.S)) page = Page.Settings;
         y += ButtonHeight + ButtonGap;
-        if (CanQuit && DrawButton(new Rect(x, y, ButtonWidth, ButtonHeight), "Quit [Q]", false, null, KeyCode.Q)) Application.Quit();
+        if (CanQuit && DrawButton(new Rect(x, y, ButtonWidth, ButtonHeight), Loc.T("menu.quit_q"), false, null, KeyCode.Q)) Application.Quit();
     }
 
     // Enter / the main button: the saves to continue, or a new game when there are none
@@ -215,8 +215,8 @@ public class MainMenu : MonoBehaviour
     {
         Rect panel = new Rect((w - 560f) * 0.5f, 280f, 560f, 250f);
         DrawPanel(panel);
-        string what = replaceIndex >= 0 ? "Replaces " + SaveProfiles.Slots[replaceIndex].name + "'s save." : "A new save.";
-        GUI.Label(new Rect(panel.x + 30f, panel.y + 20f, panel.width - 60f, 56f), "Your name\n" + what, bodyStyle);
+        string what = replaceIndex >= 0 ? Loc.F("menu.replaces_s_save", SaveProfiles.Slots[replaceIndex].name) : Loc.T("menu.a_new_save");
+        GUI.Label(new Rect(panel.x + 30f, panel.y + 20f, panel.width - 60f, 56f), Loc.F("menu.your_name", what), bodyStyle);
 
         Event e = Event.current;
         if (e.type == EventType.KeyDown && (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter))
@@ -233,8 +233,8 @@ public class MainMenu : MonoBehaviour
         if (!nameFocused) { GUI.FocusControl(NameField); nameFocused = true; }
 
         float bw = (panel.width - 90f) * 0.5f;
-        if (DrawButton(new Rect(panel.x + 30f, panel.yMax - 84f, bw, ButtonHeight), "Back [Esc]", false)) page = Page.Main;
-        if (DrawButton(new Rect(panel.x + 60f + bw, panel.yMax - 84f, bw, ButtonHeight), "Start [Enter]", true)) StartNewGame();
+        if (DrawButton(new Rect(panel.x + 30f, panel.yMax - 84f, bw, ButtonHeight), Loc.T("menu.back_esc"), false)) page = Page.Main;
+        if (DrawButton(new Rect(panel.x + 60f + bw, panel.yMax - 84f, bw, ButtonHeight), Loc.T("menu.start_enter"), true)) StartNewGame();
     }
 
     void StartNewGame()
@@ -255,8 +255,8 @@ public class MainMenu : MonoBehaviour
         float h = 96f + slots.Count * (rowH + gap) + ButtonHeight + 30f;
         Rect panel = new Rect((w - 600f) * 0.5f, 270f, 600f, h);
         DrawPanel(panel);
-        string head = replacing ? "All " + SaveProfiles.MaxSlots + " saves are used. Pick one to replace:"
-                    : deleting ? "Delete which save? (it can't be undone)" : "Continue as:";
+        string head = replacing ? Loc.F("menu.all_saves_are_used_pick_one_to", SaveProfiles.MaxSlots)
+                    : deleting ? Loc.T("menu.delete_which_save_it_can_t_be") : Loc.T("menu.continue_as");
         GUI.Label(new Rect(panel.x + 30f, panel.y + 24f, panel.width - 60f, 50f), head, bodyStyle);
 
         float y = panel.y + 80f;
@@ -264,7 +264,7 @@ public class MainMenu : MonoBehaviour
         {
             SaveProfiles.Slot slot = slots[i];
             string label = (i + 1) + "   " + slot.name + "   " + (slot.saved ?? "");
-            if (deleting && !replacing) label = "Delete " + slot.name + "  [" + (i + 1) + "]";
+            if (deleting && !replacing) label = Loc.F("menu.delete", slot.name, (i + 1));
             else label += "   [" + (i + 1) + "]";
             Color? tint = deleting && !replacing ? Danger : (Color?)null;
             if (DrawButton(new Rect(panel.x + 30f, y, panel.width - 60f, rowH), label, !deleting, tint, KeyCode.Alpha1 + i)
@@ -290,29 +290,30 @@ public class MainMenu : MonoBehaviour
 
         float bw = (panel.width - 90f) * 0.5f;
         float by = panel.yMax - ButtonHeight - 20f;
-        if (DrawButton(new Rect(panel.x + 30f, by, bw, ButtonHeight), "Back [Esc]", false)) { page = Page.Main; deleting = false; }
-        if (!replacing && DrawButton(new Rect(panel.x + 60f + bw, by, bw, ButtonHeight), deleting ? "Cancel delete [D]" : "Delete a save [D]", false, null, KeyCode.D))
+        if (DrawButton(new Rect(panel.x + 30f, by, bw, ButtonHeight), Loc.T("menu.back_esc"), false)) { page = Page.Main; deleting = false; }
+        if (!replacing && DrawButton(new Rect(panel.x + 60f + bw, by, bw, ButtonHeight), deleting ? Loc.T("menu.cancel_delete_d") : Loc.T("menu.delete_a_save_d"), false, null, KeyCode.D))
             deleting = !deleting;
     }
 
     // Settings: every key the game uses, and the Sound card
-    static readonly string[,] Controls =
-    {
-        { "Move", "W A S D  or  Arrow keys" },
-        { "Character skill", "K  (hold for held skills)" },
-        { "Cut nearby ropes", "J" },
-        { "Pause / back", "Esc" },
-        { "Restart the round", "R" },
-        { "Back to map after a win", "Enter" },
-        { "Talk / play as a friend (camp)", "E  /  Enter" },
-        { "Next line, skip a film", "any key" },
-        { "Story choices", "1 / 2,  Left / Right,  A / D" },
-        { "Store: buy / leave", "1 - 5  /  Esc or E" },
-        { "Music store", "Up/Down or W/S, Enter or E, Esc" },
-        { "Pause menu", "S sound, R restart, Q quit" },
-        { "Sound card", "Up/Down pick, Left/Right volume, M mute" },
-        { "Developer console", "` (needs a login)" },
-    };
+    static string[,] Controls { get { if (ControlsLocalized == null) ControlsLocalized = new string[,] {
+        { Loc.T("menu.move"), Loc.T("menu.w_a_s_d_or_arrow_keys") },
+        { Loc.T("menu.character_skill"), Loc.T("menu.k_hold_for_held_skills") },
+        { Loc.T("menu.cut_nearby_ropes"), Loc.T("menu.j") },
+        { Loc.T("menu.pause_back"), Loc.T("menu.esc") },
+        { Loc.T("menu.restart_the_round"), Loc.T("menu.r") },
+        { Loc.T("menu.back_to_map_after_a_win"), Loc.T("menu.enter") },
+        { Loc.T("menu.talk_play_as_a_friend_camp"), Loc.T("menu.e_enter") },
+        { Loc.T("menu.next_line_skip_a_film"), Loc.T("menu.any_key") },
+        { Loc.T("menu.story_choices"), Loc.T("menu.1_2_left_right_a_d") },
+        { Loc.T("menu.store_buy_leave"), Loc.T("menu.1_5_esc_or_e") },
+        { Loc.T("menu.music_store"), Loc.T("menu.up_down_or_w_s_enter_or") },
+        { Loc.T("menu.pause_menu"), Loc.T("menu.s_sound_r_restart_q_quit") },
+        { Loc.T("menu.sound_card"), Loc.T("menu.up_down_pick_left_right_volume_m") },
+        { Loc.T("menu.developer_console"), Loc.T("menu.needs_a_login") },
+    }; return ControlsLocalized; } }
+
+    static string[,] ControlsLocalized;
 
     void DrawSettings(float w, float h)
     {
@@ -327,7 +328,7 @@ public class MainMenu : MonoBehaviour
         var left = new GUIStyle(bodyStyle) { alignment = TextAnchor.MiddleLeft, fontSize = rowFont, wordWrap = false };
         var right = new GUIStyle(left) { fontStyle = FontStyle.Bold };
         right.normal.textColor = Gold;
-        GUI.Label(new Rect(panel.x, panel.y + 14f, panel.width, 30f), "Controls", bodyStyle);
+        GUI.Label(new Rect(panel.x, panel.y + 14f, panel.width, 30f), Loc.T("menu.controls"), bodyStyle);
         float y = panel.y + 48f;
         for (int i = 0; i < n; i++)
         {
@@ -337,8 +338,8 @@ public class MainMenu : MonoBehaviour
         }
         float bw = (panel.width - 90f) * 0.5f;
         float by = panel.yMax - ButtonHeight - 16f;
-        if (DrawButton(new Rect(panel.x + 30f, by, bw, ButtonHeight), "Back [Esc]", false)) page = Page.Main;
-        if (DrawButton(new Rect(panel.x + 60f + bw, by, bw, ButtonHeight), "Sound [S]", false, null, KeyCode.S)) SoundPanel.Show();
+        if (DrawButton(new Rect(panel.x + 30f, by, bw, ButtonHeight), Loc.T("menu.back_esc"), false)) page = Page.Main;
+        if (DrawButton(new Rect(panel.x + 60f + bw, by, bw, ButtonHeight), Loc.T("menu.sound_s"), false, null, KeyCode.S)) SoundPanel.Show();
     }
 
     void Play()

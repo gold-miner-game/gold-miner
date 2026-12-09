@@ -5940,6 +5940,81 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: -16, y: -16}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &1126069187
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1126069189}
+  - component: {fileID: 1126069188}
+  m_Layer: 0
+  m_Name: Localization
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1126069189
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1126069187}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1126069188
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1126069187}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07bcbea4c8e202044ad1c1a8fbfce26b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedStrings
+  entries:
+  - target: {fileID: 1109421413}
+    path: m_text
+    key: scenes/Game.HUD (Beta)/TopBar/PigStatus/Skill/SkillLabel
+  - target: {fileID: 782785542}
+    path: m_text
+    key: scenes/Game.HUD (Beta)/TopBar/PigStatus/Skill/SkillBar/State
+  - target: {fileID: 1494889225}
+    path: m_text
+    key: scenes/Game.HUD (Beta)/TopBar/PigStatus/Digest/DigestLabel
+  - target: {fileID: 1349498830}
+    path: m_text
+    key: scenes/Game.HUD (Beta)/TopBar/PigStatus/Digest/DigestBar/State
+  - target: {fileID: 1022549951}
+    path: m_text
+    key: scenes/Game.HUD (Beta)/TopBar/PigStatus/Life/LifeLabel
+  - target: {fileID: 253195630}
+    path: m_text
+    key: scenes/Game.HUD (Beta)/TopBar/Money/PlayerSide/YouLabel
+  - target: {fileID: 341815329}
+    path: m_text
+    key: scenes/Game.HUD (Beta)/TopBar/Money/MinerSide/MinerLabel
+  - target: {fileID: 181455572}
+    path: m_text
+    key: scenes/Game.HUD (Beta)/TopBar/LevelPause/Level
+  - target: {fileID: 808493426}
+    path: m_text
+    key: scenes/Game.HUD (Beta)/EndPanel/Result
+  - target: {fileID: 994537798}
+    path: m_text
+    key: scenes/Game.HUD (Beta)/EndPanel/Detail
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -5960,3 +6035,4 @@ SceneRoots:
   - {fileID: 1700000007}
   - {fileID: 1012256858}
   - {fileID: 817781976}
+  - {fileID: 1126069189}

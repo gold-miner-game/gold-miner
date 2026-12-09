@@ -81,13 +81,13 @@ public class SurvivalScoreboardPanel : MonoBehaviour
         var panel = new Rect((ScreenFrame.GuiWidth - w) * 0.5f, Mathf.Max(8f, (ScreenFrame.GuiHeight - h) * 0.5f), w, h);
         GUI.Box(panel, GUIContent.none, box);
 
-        string where = !SurvivalScoreboard.OnlineConfigured ? "this computer only"
-            : SurvivalScoreboard.Status == SurvivalScoreboard.State.Online ? "all players"
-            : SurvivalScoreboard.Status == SurvivalScoreboard.State.Failed ? "offline: this computer only"
-            : "loading...";
-        GUI.Label(new Rect(panel.x + inset, panel.y + 22f, w - inset * 2f, 34f), "SCOREBOARD", title);
+        string where = !SurvivalScoreboard.OnlineConfigured ? Loc.T("survival.this_computer_only")
+            : SurvivalScoreboard.Status == SurvivalScoreboard.State.Online ? Loc.T("survival.all_players")
+            : SurvivalScoreboard.Status == SurvivalScoreboard.State.Failed ? Loc.T("survival.offline_this_computer_only")
+            : Loc.T("survival.loading_2");
+        GUI.Label(new Rect(panel.x + inset, panel.y + 22f, w - inset * 2f, 34f), Loc.T("survival.scoreboard"), title);
         GUI.Label(new Rect(panel.x + inset, panel.y + 58f, w - inset * 2f, 24f),
-            "Top " + ShownRows + ", " + where + "    playing as " + who, text);
+            Loc.F("survival.top_playing_as", ShownRows, where, who), text);
 
         float ly = panel.y + 96f;
         SurvivalScoreboard.Draw(new Rect(panel.x + inset, ly, colW, rowH), Icons(), row, text, 0, 0);   // the heading only
@@ -98,17 +98,17 @@ public class SurvivalScoreboardPanel : MonoBehaviour
         float by = ly + listH + 26f;
         if (row != null)
         {
-            Pinned(new Rect(panel.x + inset, by, colW, rowH), newBest ? "This run: new best!" : "This run", row, newBest);
+            Pinned(new Rect(panel.x + inset, by, colW, rowH), newBest ? Loc.T("survival.this_run_new_best") : Loc.T("survival.this_run"), row, newBest);
             by += 26f + rowH;
         }
         if (!newBest)
         {
-            if (best != null) Pinned(new Rect(panel.x + inset, by, colW, rowH), "Your best", best, false);
-            else GUI.Label(new Rect(panel.x + inset, by, colW, rowH), "No runs yet", text);
+            if (best != null) Pinned(new Rect(panel.x + inset, by, colW, rowH), Loc.T("survival.your_best"), best, false);
+            else GUI.Label(new Rect(panel.x + inset, by, colW, rowH), Loc.T("survival.no_runs_yet"), text);
         }
 
         var closeRect = new Rect(panel.center.x - 110f, panel.yMax - 30f - 52f, 220f, 52f);
-        if (GUI.Button(closeRect, "Close")) Close();
+        if (GUI.Button(closeRect, Loc.T("survival.close"))) Close();
     }
 
     // Art: the top 20 in one column that rolls: ten rows in view, the mouse wheel rolls the rest up, and it

@@ -1,0 +1,10 @@
+{
+  "scenes/level_01a_dodge.Tutorial/Step 1/Callout/Label": "Miner is Aiming at You\nDodge It",
+  "scenes/level_01a_dodge.Tutorial/Step 4/Callout/Label": "Watch Out\nYour Life Decreased",
+  "scenes/level_01a_dodge.Tutorial/LifeSaver/TutorialDialogue.lines[0].text": "So... you ate all of MY gold.",
+  "scenes/level_01a_dodge.Tutorial/LifeSaver/TutorialDialogue.lines[1].text": "It was just lying there!",
+  "scenes/level_01a_dodge.Tutorial/LifeSaver/TutorialDialogue.lines[2].text": "Then let's see how you do against my miners. Mwahaha!",
+  "scenes/level_01a_dodge.Tutorial/RunningAway/TutorialDialogue.lines[0].text": "So... you ate all of MY gold.",
+  "scenes/level_01a_dodge.Tutorial/RunningAway/TutorialDialogue.lines[1].text": "It was just lying there!",
+  "scenes/level_01a_dodge.Tutorial/RunningAway/TutorialDialogue.lines[2].text": "Then let's see how you do against my miners. Mwahaha!"
+}

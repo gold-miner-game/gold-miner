@@ -20797,6 +20797,108 @@ Transform:
   - {fileID: 1525067430}
   m_Father: {fileID: 8138607583744866404}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1126069187
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1126069189}
+  - component: {fileID: 1126069188}
+  m_Layer: 0
+  m_Name: Localization
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1126069189
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1126069187}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1126069188
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1126069187}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07bcbea4c8e202044ad1c1a8fbfce26b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedStrings
+  entries:
+  - target: {fileID: 878345174}
+    path: m_text
+    key: scenes/Select.Canvas/Text (TMP)
+  - target: {fileID: 38769112}
+    path: m_text
+    key: scenes/Select.Canvas/Mr. Hyde/Text (TMP)
+  - target: {fileID: 1875423933}
+    path: m_text
+    key: scenes/Select.Canvas/JK. Rolling/Text (TMP)
+  - target: {fileID: 170177453}
+    path: m_text
+    key: scenes/Select.Canvas/Scrat/Text (TMP)
+  - target: {fileID: 7400000000000000051}
+    path: m_text
+    key: scenes/Select.Canvas/Rero Rero/Text (TMP)
+  - target: {fileID: 293125572}
+    path: m_text
+    key: scenes/Select.Canvas/remark
+  - target: {fileID: 534623584}
+    path: m_text
+    key: scenes/Select.Canvas/remark (1)
+  - target: {fileID: 247645926}
+    path: m_text
+    key: scenes/Select.Canvas/remark (2)
+  - target: {fileID: 926969285}
+    path: m_text
+    key: scenes/Select.Canvas/remark (3)
+  - target: {fileID: 881001007}
+    path: m_text
+    key: scenes/Select.Canvas/Select 0/Text (TMP)
+  - target: {fileID: 881001017}
+    path: m_text
+    key: scenes/Select.Canvas/Select 1/Text (TMP)
+  - target: {fileID: 881001037}
+    path: m_text
+    key: scenes/Select.Canvas/Select 3/Text (TMP)
+  - target: {fileID: 881001027}
+    path: m_text
+    key: scenes/Select.Canvas/Select 2/Text (TMP)
+  - target: {fileID: 31230136}
+    path: m_text
+    key: scenes/Select.Canvas/Elsa/Text (TMP)
+  - target: {fileID: 1061651136}
+    path: m_text
+    key: scenes/Select.Canvas/Penguin Remark
+  - target: {fileID: 627271882}
+    path: m_text
+    key: scenes/Select.Canvas/Select 4/Text (TMP)
+  - target: {fileID: 763028863}
+    path: m_text
+    key: scenes/Select.Canvas/Hulk/Text (TMP)
+  - target: {fileID: 308505211}
+    path: m_text
+    key: scenes/Select.Canvas/Rhino Remark
+  - target: {fileID: 1388159861}
+    path: m_text
+    key: scenes/Select.Canvas/Select 5/Text (TMP)
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -20811,3 +20913,4 @@ SceneRoots:
   - {fileID: 7400000000000000002}
   - {fileID: 8138607583744866404}
   - {fileID: 2675845445333477953}
+  - {fileID: 1126069189}

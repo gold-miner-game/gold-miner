@@ -39,7 +39,7 @@ public class MazeTriggerZone : MonoBehaviour
                 // LevelGate on the X entity does the real credit check; this zone only hints.
                 int money = GameManager.Instance != null ? GameManager.Instance.PlayerMoney : 0;
                 if (money < maze.EntryCredit)
-                    maze.ShowHint(data.text + " (need $" + maze.EntryCredit + ")");
+                    maze.ShowHint(Loc.F("tutorial.need", data.text, maze.EntryCredit));
                 break;
             case "Steal":
                 if (fired || MazeHubState.LessonCleared("steal")) return;
@@ -82,7 +82,7 @@ public class MazeTriggerZone : MonoBehaviour
                 StopCoroutine(knockLoop);
                 knockLoop = null;
             }
-            if (maze != null) maze.ShowHint("Knock lesson cleared!");
+            if (maze != null) maze.ShowHint(Loc.T("tutorial.knock_lesson_cleared"));
             return;
         }
 
@@ -172,7 +172,7 @@ public class MazeTriggerZone : MonoBehaviour
             bool onGround = after != null && after.gameObject.activeInHierarchy && !after.IsTaken;
             if (onGround)
             {
-                maze.ShowHint("Eat the gold!");
+                maze.ShowHint(Loc.T("tutorial.eat_the_gold_2"));
                 while (!MazeHubState.LessonCleared("knock")
                        && (GameManager.Instance == null || GameManager.Instance.IsPlaying))
                 {
@@ -198,7 +198,7 @@ public class MazeTriggerZone : MonoBehaviour
             }
 
             // Miner kept it (or gold vanished without clear) → respawn and retry.
-            maze.ShowHint("Press K to knock it off, then eat it!");
+            maze.ShowHint(Loc.T("tutorial.press_k_to_knock_it_off_then"));
             maze.RespawnTreasure(goldId);
             float gapUntil = Time.unscaledTime + 0.55f;
             while (Time.unscaledTime < gapUntil) yield return null;
@@ -246,7 +246,7 @@ public class MazeTriggerZone : MonoBehaviour
             // Lesson done — do not re-arm E; pig can walk up safely.
             fired = true;
             MazeHubState.MarkLessonCleared("block");
-            maze.ShowHint("Blocked! Keep going");
+            maze.ShowHint(Loc.T("tutorial.blocked_keep_going"));
         }
         else
         {
@@ -256,7 +256,7 @@ public class MazeTriggerZone : MonoBehaviour
             CrossLevelStatus.Ensure().addWallet(-600);
             MazeHubState.UnmarkTreasureEaten(diamondId);
             maze.RespawnTreasure(diamondId);
-            maze.ShowHint("Block with K to keep the diamond!");
+            maze.ShowHint(Loc.T("tutorial.block_with_k_to_keep_the_diamond"));
             Rearm();
         }
 

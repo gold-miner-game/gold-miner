@@ -7,7 +7,7 @@ public class LevelExit : MonoBehaviour
 {
     [Tooltip("How close the player's centre has to come, in world units")]
     public float radius = 0.8f;
-    public string winText = "You escaped!";
+    public string winText = "levels.you_escaped";
 
     public const string ReachedEvent = "exit_reached";
 
@@ -22,7 +22,7 @@ public class LevelExit : MonoBehaviour
         if (Vector2.Distance(player.transform.position, transform.position) > radius) return;
 
         TutorialEvents.Fire(ReachedEvent);
-        gm.WinRound(winText);
+        gm.WinRound(Loc.Resolve(winText));
     }
 
     void OnDrawGizmos()

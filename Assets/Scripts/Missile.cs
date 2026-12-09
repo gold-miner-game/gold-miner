@@ -10,7 +10,7 @@ using UnityEngine;
 //     (EnemyPathfinder.WallsChanged): a missile can open a way out, or close a hiding place.
 public class Missile : MonoBehaviour
 {
-    public const string DeathLine = "Blown up by a missile!";
+    public static string DeathLine => Loc.T("enemies.blown_up_by_a_missile");
 
     Vector2 from, to;
     float flight, size, born, height;

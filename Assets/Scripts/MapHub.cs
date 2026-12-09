@@ -327,7 +327,7 @@ public class MapHub : MonoBehaviour
         }
         foreach (TMPro.TextMeshPro text in baked.GetComponentsInChildren<TMPro.TextMeshPro>(true))
         {
-            if (text.text == "ATTACK" || text.text == "SURVIVAL")
+            if (text.text == Loc.T("map.attack") || text.text == Loc.T("map.survival"))
                 text.gameObject.SetActive(false);
         }
     }
@@ -400,7 +400,7 @@ public class MapHub : MonoBehaviour
         walker.transform.position = spot;
         var body = walker.GetComponent<Rigidbody2D>();
         if (body != null) { body.position = spot; body.linearVelocity = Vector2.zero; }
-        ShowHint("Caught! Back to " + (at.Node != null ? at.Node.displayName : reviveAt) + " with full HP");
+        ShowHint(Loc.F("map.caught_back_to_with_full_hp", (at.Node != null ? at.Node.displayName : reviveAt)));
     }
 
     public void Enter(HubPortal portal)

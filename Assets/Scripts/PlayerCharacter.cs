@@ -52,7 +52,7 @@ public abstract class PlayerCharacter : MonoBehaviour
 
     public virtual bool CanBlock => false;
     public virtual bool HasSkill => CanBlock;
-    public virtual string SkillName => "block";
+    public virtual string SkillName => Loc.T("skills.block");
     public float BlockDuration => Record != null ? Record.getBlockDuration() : blockDuration;
     public float BlockCooldown => (Record != null ? Record.getBlockCooldown() : blockCooldown) * CooldownScale;
     // Every character's K skill cooldown is multiplied by this: the level's "skill_cooldown_scale" (LevelLoader)
@@ -81,7 +81,7 @@ public abstract class PlayerCharacter : MonoBehaviour
     public virtual bool IsInvulnerable => false;
 
     // Shown in the level label, e.g. "[K] block". Empty: no skill on this level
-    public virtual string SkillHint => (HasSkill ? "[K] " + SkillName + "   " : "") + (CanCutRope ? "[J] cut ropes" : "");
+    public virtual string SkillHint => (HasSkill ? Loc.F("skills.k", SkillName) : "") + (CanCutRope ? Loc.T("skills.j_cut_ropes") : "");
 
     // For the HUD's skill row: the skill is running right now (a block, a roll, the tongue out),
     // seconds until K works again (0 = ready), and the whole wait after a use (0 = no cooldown)
@@ -472,7 +472,7 @@ public abstract class PlayerCharacter : MonoBehaviour
             else GUI.DrawTexture(tag, Texture2D.whiteTexture);
             GUI.color = prev;
         }
-        GUI.Label(rect, "Digesting\u2026", digestLabelStyle);
+        GUI.Label(rect, Loc.T("skills.digesting"), digestLabelStyle);
     }
 
     void ReadInput()

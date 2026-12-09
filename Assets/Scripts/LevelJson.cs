@@ -260,7 +260,7 @@ public class LevelData
                 if (!(o is Dictionary<string, object> w) || !(w.TryGetValue("text", out object t) && t is string text)) continue;
                 float x = w.TryGetValue("x", out object xv) ? ToFloat(xv) : 0f;
                 float y = w.TryGetValue("y", out object yv) ? ToFloat(yv) : 0f;
-                level.labels.Add(new Label { text = text, position = GridToWorld(level, x, y) });
+                level.labels.Add(new Label { text = Loc.Resolve(text), position = GridToWorld(level, x, y) });
             }
     }
 

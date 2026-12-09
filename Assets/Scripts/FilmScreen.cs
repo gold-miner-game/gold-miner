@@ -202,7 +202,7 @@ public class FilmScreen : MonoBehaviour
         rect.anchoredPosition = new Vector2(-36f, 28f);
         rect.sizeDelta = new Vector2(420f, 44f);
         var label = skipTag.AddComponent<TMPro.TextMeshProUGUI>();
-        label.text = "Space / click: skip";
+        label.text = Loc.T("tutorial.space_click_skip");
         label.fontSize = 26f;
         label.alignment = TMPro.TextAlignmentOptions.BottomRight;
         label.color = new Color(1f, 1f, 1f, 0.55f);

@@ -5,7 +5,7 @@ using UnityEngine;
 public static class EnemySpawnCommand
 {
     public static readonly string[] Names = { "hook", "gold_hook", "chaser", "launcher", "builder" };
-    public const string Usage = "Usage: spawn <enemy> [count]. Enemies: hook, gold_hook, chaser, launcher, builder. Count: 1-20 (default 1).";
+    public static string Usage => Loc.T("console.usage_spawn_count_enemies_hook_gold_hook");
 
     public static string Execute(string argument)
     {
@@ -22,13 +22,12 @@ public static class EnemySpawnCommand
         GameManager round = GameManager.Instance;
         if (round == null || !round.IsPlaying || MapHub.Active != null ||
             (level == null && survival == null) || (level != null && (level.IsMazeLevel || LevelLoader.Tutorial)))
-            return "spawn requires an active level or survival run. It is unavailable in tutorials, menus, and the world map.";
+            return Loc.T("console.spawn_requires_an_active_level_or_survival");
 
         Physics2D.SyncTransforms();
         int made = level != null ? level.SpawnConsoleEnemies(kind, count) : survival.SpawnConsoleEnemies(kind, count);
-        if (made == 0) return "No enemies spawned. No clear ground nearby, or a required enemy asset is missing.";
-        return "Spawned " + made + " " + kind + (made < count ? " (requested " + count + "; no more clear ground or required assets)." : ".") +
-            " Close the console to continue.";
+        if (made == 0) return Loc.T("console.no_enemies_spawned_no_clear_ground_nearby");
+        return Loc.F("console.spawned_close_the_console_to_continue", made, kind, (made < count ? Loc.F("console.requested_no_more_clear_ground_or_required", count) : "."));
     }
 
     // The ring leaves reaction room. Check both colliders and fresh enemies (whose Start may

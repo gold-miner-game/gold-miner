@@ -123,9 +123,9 @@ public class Level1Tutorial : MonoBehaviour
         var rect = new Rect(at.x - 140f, y, 280f, 22f);
         Color ink = slowStyle.normal.textColor;
         slowStyle.normal.textColor = new Color(0f, 0f, 0f, 0.9f);
-        GUI.Label(new Rect(rect.x + 1f, rect.y + 1f, rect.width, rect.height), "Stopping slows the hook.", slowStyle);
+        GUI.Label(new Rect(rect.x + 1f, rect.y + 1f, rect.width, rect.height), Loc.T("tutorial.stopping_slows_the_hook"), slowStyle);
         slowStyle.normal.textColor = ink;
-        GUI.Label(rect, "Stopping slows the hook.", slowStyle);
+        GUI.Label(rect, Loc.T("tutorial.stopping_slows_the_hook"), slowStyle);
     }
 
     // Fixed to the 16:9 frame's bottom-left in raw screen pixels. Never tracks the pig/spotlight.
@@ -163,10 +163,10 @@ public class Level1Tutorial : MonoBehaviour
 
         Color prevColor = GUI.color;
         GUI.color = new Color(1f, 1f, 1f, 0.92f);
-        GUI.Box(new Rect(x0 + key + gap, topY, key, key), "W", wasdKeyStyle);
-        GUI.Box(new Rect(x0, botY, key, key), "A", wasdKeyStyle);
-        GUI.Box(new Rect(x0 + key + gap, botY, key, key), "S", wasdKeyStyle);
-        GUI.Box(new Rect(x0 + (key + gap) * 2f, botY, key, key), "D", wasdKeyStyle);
+        GUI.Box(new Rect(x0 + key + gap, topY, key, key), Loc.T("tutorial.w"), wasdKeyStyle);
+        GUI.Box(new Rect(x0, botY, key, key), Loc.T("tutorial.a"), wasdKeyStyle);
+        GUI.Box(new Rect(x0 + key + gap, botY, key, key), Loc.T("tutorial.s"), wasdKeyStyle);
+        GUI.Box(new Rect(x0 + (key + gap) * 2f, botY, key, key), Loc.T("tutorial.d"), wasdKeyStyle);
         GUI.color = prevColor;
         GUI.matrix = prev;
     }
@@ -192,7 +192,7 @@ public class Level1Tutorial : MonoBehaviour
 
         // 1. Who you are. One second, everything else dark. WASD sits in the bottom-left corner.
         ShowWasd(true);
-        yield return Show(new[] { (Vector2)player.transform.position }, 0.9f, "You're the pig.", 1f);
+        yield return Show(new[] { (Vector2)player.transform.position }, 0.9f, Loc.T("tutorial.you_re_the_pig"), 1f);
         Time.timeScale = 1f;
         Prompted();
 
@@ -202,12 +202,12 @@ public class Level1Tutorial : MonoBehaviour
         ShowWasd(false);
 
         // The pink number just went up. The prompt freezes the world; tutorial digestion keeps running.
-        yield return ShowMoney("Reach the red flag target to pass.", 3f, "PlayerMoney", "MoneyBar");
-        yield return ShowMoney("Digest takes time.", 2f, "DigestBlock");
+        yield return ShowMoney(Loc.T("tutorial.reach_the_red_flag_target_to_pass"), 3f, "PlayerMoney", "MoneyBar");
+        yield return ShowMoney(Loc.T("tutorial.digest_takes_time"), 2f, "DigestBlock");
 
         // 3. The same hook, now red, runs into the pig. Then the life bar.
         yield return ForceHit(origin);
-        yield return Show(new[] { LifeBarAt() }, 0.55f, "The hook takes a life. At 0, you die.", 2f);
+        yield return Show(new[] { LifeBarAt() }, 0.55f, Loc.T("tutorial.the_hook_takes_a_life_at_0"), 2f);
         Time.timeScale = 1f;
 
         // 4. The pig's skill: K blocks the next hook.
@@ -223,7 +223,7 @@ public class Level1Tutorial : MonoBehaviour
             Prompted();
             while (Vector2.Distance(player.transform.position, spot) > Reach)
             {
-                Point(spot, 0.6f, "Go here.", true);
+                Point(spot, 0.6f, Loc.T("tutorial.go_here"), true);
                 yield return null;
             }
             Acted("go_here", true);
@@ -241,7 +241,7 @@ public class Level1Tutorial : MonoBehaviour
             Prompted();
             int eaten = player.Eaten;
             float giveUp = Time.unscaledTime + 6f;
-            string eatLine = wasDiamond ? "Now you can eat the diamond." : "Now you can eat it.";
+            string eatLine = wasDiamond ? Loc.T("tutorial.now_you_can_eat_the_diamond") : Loc.T("tutorial.now_you_can_eat_it");
             while (player.Eaten == eaten && prize != null && Time.unscaledTime < giveUp)
             {
                 Point(prize.transform.position, 0.55f, eatLine, true);
@@ -252,7 +252,7 @@ public class Level1Tutorial : MonoBehaviour
         }
 
         keepMoneyLine = true;
-        yield return ShowMoney("Reach the red flag target to pass.", 2f, "PlayerMoney", "MoneyBar");
+        yield return ShowMoney(Loc.T("tutorial.reach_the_red_flag_target_to_pass"), 2f, "PlayerMoney", "MoneyBar");
 
         GameManager gm = GameManager.Instance;
         // Gold and the diamond eaten while learning stay in the total. The race continues from there.
@@ -313,7 +313,7 @@ public class Level1Tutorial : MonoBehaviour
         {
             Time.timeScale = 1f;
             SteerHook(origin, false);
-            Point(gold.transform.position, 0.7f, "Eat the gold.", true);
+            Point(gold.transform.position, 0.7f, Loc.T("tutorial.eat_the_gold"), true);
             yield return null;
         }
         if (miner.hook != null && miner.hook.IsBusy) miner.hook.Hold(0.3f);
@@ -367,7 +367,7 @@ public class Level1Tutorial : MonoBehaviour
             HoldStill();
             if (hyde != null) hyde.CancelBlock();
             SteerHook(origin, true);
-            Point(player.transform.position, 0.9f, "The hook takes a life.", true);
+            Point(player.transform.position, 0.9f, Loc.T("tutorial.the_hook_takes_a_life"), true);
             if (!applied && Vector2.Distance(hook.transform.position, BodyCenter()) < 0.5f)
             {
                 hook.ApplyHit(player);
@@ -384,7 +384,7 @@ public class Level1Tutorial : MonoBehaviour
             Time.timeScale = 1f;
             HoldStill();
             hook.Hold(0.2f);
-            Point(player.transform.position, 0.9f, "The hook takes a life.", true);
+            Point(player.transform.position, 0.9f, Loc.T("tutorial.the_hook_takes_a_life"), true);
             yield return null;
         }
         hook.ClearHold();
@@ -441,7 +441,7 @@ public class Level1Tutorial : MonoBehaviour
             hook.KeepExtendingToward(origin, body, 1.2f, miner.playerColor);
             if (hyde.IsBlocking) hook.ClearHold();
             else if (Vector2.Distance(hook.transform.position, body) < FollowGap) hook.Hold(0.2f);
-            Point(player.transform.position, 0.9f, "Press K to block.", true);
+            Point(player.transform.position, 0.9f, Loc.T("tutorial.press_k_to_block"), true);
             yield return null;
         }
         Acted("block", true);
@@ -451,7 +451,7 @@ public class Level1Tutorial : MonoBehaviour
         {
             Time.timeScale = 1f;
             HoldStill();
-            Point(player.transform.position, 0.9f, "The hook bounces off.", true);
+            Point(player.transform.position, 0.9f, Loc.T("tutorial.the_hook_bounces_off"), true);
             yield return null;
         }
         hook.SendHome();
@@ -1074,8 +1074,8 @@ public class Level1Tutorial : MonoBehaviour
         line.pivot = new Vector2(1f, 0.5f);
         line.anchoredPosition = new Vector2(-40f, 0f);
         line.sizeDelta = new Vector2(760f, 64f);
-        Caption(line, "Press", new Vector2(-208f, 0f), new Vector2(160f, 52f), new Vector2(1f, 0.5f));
-        var bar = new GameObject("Space", typeof(RectTransform), typeof(Image));
+        Caption(line, Loc.T("tutorial.press"), new Vector2(-208f, 0f), new Vector2(160f, 52f), new Vector2(1f, 0.5f));
+        var bar = new GameObject(Loc.T("tutorial.space"), typeof(RectTransform), typeof(Image));
         bar.transform.SetParent(line, false);
         RectTransform barRect = bar.GetComponent<RectTransform>();
         barRect.anchorMin = barRect.anchorMax = new Vector2(0.5f, 0.5f);
@@ -1087,9 +1087,9 @@ public class Level1Tutorial : MonoBehaviour
         cap.color = Color.white;
         ArtLibrary.PaperCap(cap);   // art: paper key cap
         cap.raycastTarget = false;
-        Caption(barRect, "J", Vector2.zero, new Vector2(156f, 40f), new Vector2(0.5f, 0.5f), 22f,
+        Caption(barRect, Loc.T("tutorial.j"), Vector2.zero, new Vector2(156f, 40f), new Vector2(0.5f, 0.5f), 22f,
             new Color(0.16f, 0.13f, 0.1f));
-        Caption(line, "to cut the rope.", new Vector2(-16f, 0f), new Vector2(380f, 52f), new Vector2(0f, 0.5f));
+        Caption(line, Loc.T("tutorial.to_cut_the_rope"), new Vector2(-16f, 0f), new Vector2(380f, 52f), new Vector2(0f, 0.5f));
         cutLine.SetActive(false);
     }
 

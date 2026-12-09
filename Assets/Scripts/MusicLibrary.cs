@@ -72,6 +72,7 @@ public static class MusicLibrary
         {
             if (song == null || string.IsNullOrEmpty(song.id) || !seen.Add(song.id)) continue;
             if (string.IsNullOrEmpty(song.title)) song.title = song.id;
+            else song.title = Loc.Resolve(song.title);
             song.price = Mathf.Max(0, song.price);
             songs.Add(song);
         }

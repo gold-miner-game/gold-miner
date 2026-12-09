@@ -1,0 +1,9 @@
+{
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[0].text": "So... you ate all of MY gold.",
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[1].text": "It was just lying there!",
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[2].text": "Then let's see how you do against my miners. Mwahaha!",
+  "scenes/level_01b_block.Tutorial/Blocking/Callout/Label": "When The Hook Come\nPress K to Defence",
+  "scenes/level_01b_block.Tutorial/CountDown/Callout/Label": "Skill Need \nCool Down",
+  "scenes/level_01b_block.Tutorial/Attack/Callout/Label": "Get Closer And Left Click\nto Attack",
+  "scenes/level_01b_block.Tutorial/Attack_tut/Callout/Label": "Left Mouse to Attack"
+}

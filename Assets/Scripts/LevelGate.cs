@@ -6,7 +6,7 @@ public class LevelGate : MonoBehaviour
 {
     // Deprecated: kept for Init signature / old data; unlock no longer reads it.
     public int entryCredit;
-    public string lockedHint = "Not enough money yet";
+    public string lockedHint = "map.not_enough_money_yet";
 
     MazeRuntime maze;
     static Sprite hexSprite;
@@ -41,7 +41,7 @@ public class LevelGate : MonoBehaviour
     {
         if (other.GetComponent<PlayerCharacter>() == null) return;
         if (GameManager.Instance != null && GameManager.Instance.IsPlaying)
-            GameManager.Instance.WinRound("Gate cleared!");
+            GameManager.Instance.WinRound(Loc.T("map.gate_cleared"));
     }
 
     static Sprite HexSprite()

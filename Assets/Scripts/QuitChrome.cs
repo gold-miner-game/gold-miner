@@ -87,7 +87,7 @@ public static class QuitChrome
         labelRect.offsetMax = Vector2.zero;
         var label = labelGo.AddComponent<TextMeshProUGUI>();
         if (TMP_Settings.defaultFontAsset != null) label.font = TMP_Settings.defaultFontAsset;
-        label.text = "Quit";
+        label.text = Loc.T("menu.quit");
         label.fontSize = 27f;
         label.fontStyle = FontStyles.Bold;
         label.alignment = TextAlignmentOptions.Center;
