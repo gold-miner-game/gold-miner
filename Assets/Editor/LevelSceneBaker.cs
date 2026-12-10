@@ -14,7 +14,7 @@ public static class LevelSceneBaker
     const string LevelDir = "Assets/Resources/Levels/";
     const string SceneDir = "Assets/Scenes/Levels/";
     const string GamePath = "Assets/Scenes/Game.unity";
-    static readonly string[] Levels = { "level_ring", "level_hold", "level_carts" };
+    static readonly string[] Levels = { "level_ring", "level_hold", "level_carts", "level_maze" };
 
     public static void BakeAll()
     {

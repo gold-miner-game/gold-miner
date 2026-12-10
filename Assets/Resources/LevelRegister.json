@@ -12,6 +12,7 @@
     {"id": "battle_carts", "level": "level_carts", "name": "Level 5", "cell": [33, 10]},
     {"id": "survival", "type": "survival", "level": "level_survival", "name": "Survival", "cell": [2, 14], "branch": true, "after": ["battle_04"]},
     {"id": "battle_05", "level": "level_roam", "name": "Level 6", "cell": [33, 14]},
-    {"id": "battle_07", "level": "level_ring", "name": "Level 7", "cell": [22, 4]}
+    {"id": "battle_07", "level": "level_ring", "name": "Level 7", "cell": [22, 4]},
+    {"id": "battle_maze", "level": "level_maze", "name": "Level 8", "cell": [13, 4]}
   ]
 }
