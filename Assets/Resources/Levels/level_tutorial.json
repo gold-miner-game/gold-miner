@@ -169,7 +169,7 @@
       "y": 5,
       "w": 7,
       "h": 5,
-      "text": "WASD to move"
+      "text": "levels.tutorial_label_wasd_to_move"
     },
     {
       "id": "T_eat",
@@ -178,7 +178,7 @@
       "y": 4,
       "w": 2,
       "h": 6,
-      "text": "Eat gold, then wait to digest"
+      "text": "levels.tutorial_label_eat_gold_then_wait_to_digest"
     },
     {
       "id": "T_dodge",
@@ -191,7 +191,7 @@
         "S1",
         "S2"
       ],
-      "text": "Dodge! Red hooks attack you"
+      "text": "levels.tutorial_label_dodge_red_hooks_attack_you"
     },
     {
       "id": "T_gate",
@@ -200,7 +200,7 @@
       "y": 13,
       "w": 3,
       "h": 1,
-      "text": "Level 1 — touch the purple star"
+      "text": "levels.tutorial_label_level_1_touch_the_purple_star"
     },
     {
       "id": "T_steal",
@@ -213,7 +213,7 @@
         "H",
         "D1"
       ],
-      "text": "The miner steals treasure!"
+      "text": "levels.tutorial_label_the_miner_steals_treasure"
     },
     {
       "id": "T_block",
@@ -226,7 +226,7 @@
         "E",
         "D2"
       ],
-      "text": "K to block!",
+      "text": "levels.tutorial_label_k_to_block",
       "param": 0.35
     },
     {
@@ -240,7 +240,7 @@
         "M",
         "G3"
       ],
-      "text": "K to knock gold off the hook!",
+      "text": "levels.tutorial_label_k_to_knock_gold_off_the_hook",
       "param": 2.2
     }
   ],

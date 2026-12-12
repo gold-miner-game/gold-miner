@@ -25,10 +25,10 @@ public class DeveloperConsole : MonoBehaviour
     float scaleBeforeCheckPause;
     float previousTimeScale;
     string command = "";
-    const string Commands = "Available commands: spawn <enemy> [count], checkmode <True|False>, stopmotion <on|off>, money <amount>, pass, good <item_name>, unlock. Tab completes a unique name.";
-    string feedback = Commands;
-    string CheckModeStatus => "checkmode: " + (checkMode ? "TRUE" : "FALSE");
-    string StopMotionStatus => StopMotion.Enabled ? "stopmotion: ON (8 poses/s)" : "stopmotion: OFF (characters smooth, gait off)";
+    static string Commands => Loc.T("console.available_commands_spawn_count_checkmode_stopmotion_money");
+    string feedback;   // set in Awake: the text is read from Localization, which can't happen while Unity builds the object
+    string CheckModeStatus => Loc.F("console.checkmode", (checkMode ? Loc.T("console.true") : Loc.T("console.false")));
+    string StopMotionStatus => StopMotion.Enabled ? Loc.T("console.stopmotion_on_8_poses_s") : Loc.T("console.stopmotion_off_characters_smooth_gait_off");
 
     // --- Login: the console asks for a username and password once per game launch -----------------
     // Only the SHA-256 of the one allowed account is kept here, never the words themselves.
@@ -50,6 +50,7 @@ public class DeveloperConsole : MonoBehaviour
 
     void Awake()
     {
+        feedback = Commands;
         if (instance != null && instance != this) { Destroy(gameObject); return; }
         instance = this;
         DontDestroyOnLoad(gameObject);
@@ -111,11 +112,11 @@ public class DeveloperConsole : MonoBehaviour
         {
             loggedIn = true;
             loginMessage = "";
-            feedback = "Logged in as " + loginUser.Trim() + ". " + Commands;
+            feedback = Loc.F("console.logged_in_as", loginUser.Trim(), Commands);
         }
         else
         {
-            loginMessage = "Wrong username or password.";
+            loginMessage = Loc.T("console.wrong_username_or_password");
             typingPassword = false;
         }
         loginUser = loggedIn ? "" : loginUser;
@@ -216,7 +217,7 @@ public class DeveloperConsole : MonoBehaviour
             bool turnOn = string.Equals(argument, "on", StringComparison.OrdinalIgnoreCase);
             if (!turnOn && !string.Equals(argument, "off", StringComparison.OrdinalIgnoreCase))
             {
-                feedback = "Usage: stopmotion on or stopmotion off. " + StopMotionStatus;
+                feedback = Loc.F("console.usage_stopmotion_on_or_stopmotion_off", StopMotionStatus);
                 return;
             }
             StopMotion.Enabled = turnOn;
@@ -227,33 +228,33 @@ public class DeveloperConsole : MonoBehaviour
         {
             if (!bool.TryParse(argument, out bool enabled))
             {
-                feedback = "Usage: checkmode True or checkmode False. " + CheckModeStatus;
+                feedback = Loc.F("console.usage_checkmode_true_or_checkmode_false", CheckModeStatus);
                 return;
             }
             checkMode = enabled;
             if (!checkMode) ResumeCheckPause();
             feedback = CheckModeStatus + (checkMode
-                ? ". Close the console; Space pauses/continues gameplay."
-                : ". Space no longer pauses/continues gameplay.");
+                ? Loc.T("console.close_the_console_space_pauses_continues_gameplay")
+                : Loc.T("console.space_no_longer_pauses_continues_gameplay"));
             return;
         }
         if (string.Equals(verb, "money", StringComparison.OrdinalIgnoreCase))
         {
             if (!int.TryParse(argument, NumberStyles.Integer, CultureInfo.InvariantCulture, out int amount))
             {
-                feedback = "Usage: money <amount> (a whole number, e.g. money 1000).";
+                feedback = Loc.T("console.usage_money_a_whole_number_e_g");
                 return;
             }
             CrossLevelStatus player = CrossLevelStatus.Ensure();
             long balance = (long)player.getWallet() + amount;
             if (balance < int.MinValue || balance > int.MaxValue)
             {
-                feedback = "That amount would exceed the wallet's supported range. Balance unchanged.";
+                feedback = Loc.T("console.that_amount_would_exceed_the_wallet_s");
                 return;
             }
             player.addWallet(amount);
             StoreView.RefreshWallet();
-            feedback = "Wallet: " + player.WalletLabel() + ".";
+            feedback = Loc.F("console.wallet", player.WalletLabel());
             return;
         }
         if (string.Equals(entered, "pass", StringComparison.OrdinalIgnoreCase))
@@ -262,10 +263,10 @@ public class DeveloperConsole : MonoBehaviour
             GameManager round = GameManager.Instance;
             if (loader == null || loader.IsMazeLevel || MapHub.Active != null || round == null || !round.IsPlaying)
             {
-                feedback = "pass requires an active level or tutorial.";
+                feedback = Loc.T("console.pass_requires_an_active_level_or_tutorial");
                 return;
             }
-            feedback = "Level passed. All remaining treasure collected and banked.";
+            feedback = Loc.T("console.level_passed_all_remaining_treasure_collected_and");
             SetOpen(false);
             loader.PassCurrentLevel();
             return;
@@ -277,11 +278,11 @@ public class DeveloperConsole : MonoBehaviour
         }
         if (!string.Equals(entered, "unlock", StringComparison.OrdinalIgnoreCase))
         {
-            feedback = "Unknown command: " + entered + "\n" + Commands;
+            feedback = Loc.F("console.unknown_command", entered, Commands);
             return;
         }
         GameUnlocks.UnlockEverything();
-        feedback = "Available content unlocked. Hidden characters stay locked. Saved. Opening the map.";
+        feedback = Loc.T("console.available_content_unlocked_hidden_characters_stay_locked");
         SetOpen(false);
         GameFlow.Instance.OpenMap();
         // Old scene teardown may release a tutorial freeze; leave the new map running.
@@ -299,9 +300,9 @@ public class DeveloperConsole : MonoBehaviour
         if (matches.Count == 1)
         {
             command = matches[0];
-            feedback = "Press Enter to run: " + command;
+            feedback = Loc.F("console.press_enter_to_run", command);
         }
-        else if (matches.Count == 0) feedback = "No completion found. " + Commands;
+        else if (matches.Count == 0) feedback = Loc.F("console.no_completion_found", Commands);
         else
         {
             string common = matches[0];
@@ -309,7 +310,7 @@ public class DeveloperConsole : MonoBehaviour
                 while (!match.StartsWith(common, StringComparison.OrdinalIgnoreCase))
                     common = common.Substring(0, common.Length - 1);
             if (common.Length > entered.Length) command = common;
-            feedback = "Matches: " + string.Join(", ", matches);
+            feedback = Loc.F("console.matches", string.Join(", ", matches));
         }
     }
 
@@ -319,7 +320,7 @@ public class DeveloperConsole : MonoBehaviour
         GUI.depth = -10000;
         ScreenFrame.BeginGUI();
         GUI.ModalWindow(GetInstanceID(), new Rect(0, 0, ScreenFrame.GuiWidth, ScreenFrame.GuiHeight),
-            DrawConsole, "Developer Console");
+            DrawConsole, Loc.T("console.developer_console"));
     }
 
     void DrawConsole(int id)
@@ -327,11 +328,11 @@ public class DeveloperConsole : MonoBehaviour
         var style = new GUIStyle(GUI.skin.label) { fontSize = 22, wordWrap = true, richText = false };
         if (!loggedIn)
         {
-            GUI.Label(new Rect(28, 45, 1224, 40), "Log in to use the console. Tab switches field, Enter continues, Esc closes.", style);
+            GUI.Label(new Rect(28, 45, 1224, 40), Loc.T("console.log_in_to_use_the_console_tab"), style);
             GUI.Box(new Rect(24, 100, 640, 48), GUIContent.none);
-            GUI.Label(new Rect(36, 106, 620, 40), "Username: " + loginUser + (typingPassword ? "" : "_"), style);
+            GUI.Label(new Rect(36, 106, 620, 40), Loc.F("console.username", loginUser, (typingPassword ? "" : "_")), style);
             GUI.Box(new Rect(24, 160, 640, 48), GUIContent.none);
-            GUI.Label(new Rect(36, 166, 620, 40), "Password: " + new string('*', loginPass.Length) + (typingPassword ? "_" : ""), style);
+            GUI.Label(new Rect(36, 166, 620, 40), Loc.F("console.password", new string('*', loginPass.Length), (typingPassword ? "_" : "")), style);
             if (loginMessage != "")
             {
                 var warn = new GUIStyle(style);
@@ -344,14 +345,7 @@ public class DeveloperConsole : MonoBehaviour
         GUI.Box(new Rect(24, 136, 1232, 48), GUIContent.none);
         GUI.Label(new Rect(36, 142, 1200, 40), "> " + command + "_", style);
         GUI.Label(new Rect(28, 205, 1200, 285),
-            "spawn <enemy> [count] — create 1-20 enemies nearby (default 1).\n" +
-            "    hook, gold_hook, chaser, launcher, builder (e.g. spawn launcher 3).\n" +
-            "checkmode <True|False> — enable/disable Space pause/continue (default: FALSE).\n" +
-            "stopmotion <on|off> — the cast on the stop-motion clock (8 poses/s): movement, hooks, aim, rocking, puppet parts, gait, roll spin, Elsa breath (default: off); off runs them smooth. Effects, props and UI stay stop-motion.\n" +
-            "money <amount> — add to the wallet (e.g. money 1000).\n" +
-            "pass — win this level/tutorial and bank all remaining treasure.\n" +
-            "good <item_name> — grant a free effect (e.g. good Time Machine). Tab completes a unique name.\n" +
-            "unlock — unlock available content and open the map; hidden characters stay locked (saved).", style);
+            Loc.T("console.spawn_count_create_1_20_enemies_nearby"), style);
         var statusStyle = new GUIStyle(style);
         statusStyle.normal.textColor = new Color(0.25f, 0.6f, 1f);
         GUI.Label(new Rect(28, 515, 300, 40), CheckModeStatus, statusStyle);

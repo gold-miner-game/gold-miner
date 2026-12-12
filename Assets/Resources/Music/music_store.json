@@ -1,15 +1,15 @@
 {
   "_comment": "The music store's songs (MusicLibrary). Owner: Claude (sound). id = the file name in Resources/Audio/Music. Price 0 = free: already on the radio, buy only to pin it. Bought songs join the radio; a picked song plays everywhere. See docs/audio.md.",
   "songs": [
-    { "id": "under_the_dirt_map",    "title": "Under the Dirt Map (saloon jazz)",        "price": 0 },
-    { "id": "hog_wild_swing",        "title": "Hog Wild Swing (hot jazz)",               "price": 0 },
-    { "id": "tumbleweed_tunnels",    "title": "Tumbleweed Tunnels (desert western)",     "price": 1250 },
-    { "id": "velvet_claws",          "title": "Velvet Claws (villain big band)",         "price": 1250 },
-    { "id": "lucky_strike_polka",    "title": "Lucky Strike Polka (oompah polka)",       "price": 1500 },
-    { "id": "lantern_light_shuffle", "title": "Lantern Light Shuffle (noir jazz)",       "price": 1500 },
-    { "id": "dig_it_disco",          "title": "Dig It Disco (funk disco)",               "price": 2000 },
-    { "id": "nine_lives_tango",      "title": "Nine Lives Tango (villain tango)",        "price": 2000 },
-    { "id": "evil_meowmeow",         "title": "Evil Meowmeow (cabaret metal)",           "price": 2250 },
-    { "id": "hook_line_and_oinky",   "title": "Hook, Line and Oinky (surf rockabilly)",  "price": 2250 }
+    { "id": "under_the_dirt_map",    "title": "music.store_title_under_the_dirt_map",        "price": 0 },
+    { "id": "hog_wild_swing",        "title": "music.store_title_hog_wild_swing",               "price": 0 },
+    { "id": "tumbleweed_tunnels",    "title": "music.store_title_tumbleweed_tunnels",     "price": 1250 },
+    { "id": "velvet_claws",          "title": "music.store_title_velvet_claws",         "price": 1250 },
+    { "id": "lucky_strike_polka",    "title": "music.store_title_lucky_strike_polka",       "price": 1500 },
+    { "id": "lantern_light_shuffle", "title": "music.store_title_lantern_light_shuffle",       "price": 1500 },
+    { "id": "dig_it_disco",          "title": "music.store_title_dig_it_disco",               "price": 2000 },
+    { "id": "nine_lives_tango",      "title": "music.store_title_nine_lives_tango",        "price": 2000 },
+    { "id": "evil_meowmeow",         "title": "music.store_title_evil_meowmeow",           "price": 2250 },
+    { "id": "hook_line_and_oinky",   "title": "music.store_title_hook_line_and_oinky",  "price": 2250 }
   ]
 }

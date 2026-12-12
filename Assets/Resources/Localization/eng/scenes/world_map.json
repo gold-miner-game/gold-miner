@@ -1,0 +1,16 @@
+{
+  "scenes/world_map.Level/Hub/Portals/Portal_store_1/Label": "Store",
+  "scenes/world_map.Level/Hub/Portals/Portal_role_pick/Label": "Pick Character",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_02/Label": "Level 2",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_03/Label": "Tutorial",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_06/Label": "Level 1",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[0].text": "You actually passed the tutorial?",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[1].text": "I bet you can't beat the levels ahead!",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[2].text": "Pick a character after finishing the tutorial.",
+  "scenes/world_map.Tutorial/Point_Attack/Callout/Label": "First Level \nAttack Mode",
+  "scenes/world_map.Tutorial/Point_Survive/Callout/Label": "First Level \nSurvival Mode",
+  "scenes/world_map.Tutorial/Point_Competing/Callout/Label": "Store",
+  "scenes/world_map.Tutorial/Point_picking/Callout/Label": "Pick a character\nafter the tutorial.",
+  "scenes/world_map.Tutorial/Point_picking/Callout/Label#2": "Pick Character",
+  "scenes/world_map.Tutorial/Point_EvilMiner/Callout/Label": "Evil miner:\nhunts YOU"
+}

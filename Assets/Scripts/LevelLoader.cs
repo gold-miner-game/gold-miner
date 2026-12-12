@@ -482,7 +482,7 @@ public class LevelLoader : MonoBehaviour
         if (!Attack || gm == null || !gm.IsPlaying || enemies == 0 || EnemiesLeft > 0) return;
         gm.AddPlayerMoney(Mathf.RoundToInt(level.Param("clear_reward", 0f)));
         TutorialEvents.Fire(SectorClearedEvent);
-        gm.WinRound("Sector cleared!");
+        gm.WinRound(Loc.T("levels.sector_cleared"));
     }
 
     public const string SectorClearedEvent = "sector_cleared";
@@ -604,7 +604,7 @@ public class LevelLoader : MonoBehaviour
             if (Count<Launcher>() < Mathf.RoundToInt(level.Param("max_launchers", 3f)) && NearSpot(out Vector2 at) && AddLauncher(at) && !launcherShown)
             {
                 launcherShown = true;
-                HUDController.Announce("New enemy: Launcher", "Its missiles land on the red square: get out before they blow", 2.6f);
+                HUDController.Announce(Loc.T("levels.new_enemy_launcher"), Loc.T("levels.its_missiles_land_on_the_red_square"), 2.6f);
             }
         }
         if (elapsed >= nextBuilderAt)
@@ -613,7 +613,7 @@ public class LevelLoader : MonoBehaviour
             if (Count<Builder>() < Mathf.RoundToInt(level.Param("max_builders", 2f)) && NearSpot(out Vector2 at) && AddBuilder(at) && !builderShown)
             {
                 builderShown = true;
-                HUDController.Announce("New enemy: Builder", "It puts walls up in your way: watch for the outlines", 2.6f);
+                HUDController.Announce(Loc.T("levels.new_enemy_builder"), Loc.T("levels.it_puts_walls_up_in_your_way"), 2.6f);
             }
         }
 
@@ -698,7 +698,7 @@ public class LevelLoader : MonoBehaviour
         // They know the hunt is on: straight into the pack
         foreach (RedEnemy e in RedEnemy.All) if (e != null && e.InPack && !e.Hunting) e.WakeUp();
         if (spawned > 0)
-            HUDController.Announce("Wave " + wave, spawned + " more " + (spawned == 1 ? "enemy is" : "enemies are") + " coming", 2f);
+            HUDController.Announce(Loc.F("levels.wave", wave), Loc.F("levels.more_coming", spawned, (spawned == 1 ? Loc.T("levels.enemy_is") : Loc.T("levels.enemies_are"))), 2f);
     }
 
     // A spot the player can't see: open ground, at least "wave_spawn_min" from them, and behind a wall
@@ -733,9 +733,9 @@ public class LevelLoader : MonoBehaviour
         {
             PlayerPrefs.SetFloat(SurvivalLoader.BestTimeKey, gm.TimeSurvived);
             PlayerPrefs.Save();
-            gm.SetNewRecordLine("New best: " + time + " survived, wave " + wave);
+            gm.SetNewRecordLine(Loc.F("levels.new_best_survived_wave", time, wave));
         }
-        else gm.SetNewRecordLine("Survived " + time + ", wave " + wave);
+        else gm.SetNewRecordLine(Loc.F("levels.survived_wave", time, wave));
 
         // The shared scoreboard: every run, whoever plays it, ranked by gold (SurvivalScoreboard)
         if (GameFlow.InSurvivalNode || LevelName().ToLowerInvariant().Contains("survival"))
@@ -1656,7 +1656,7 @@ public class LevelLoader : MonoBehaviour
         if (StageProgress >= s.count)
         {
             if (stage + 1 < level.stages.Count) StartStage(stage + 1);
-            else gm.WinRound("Tutorial done!");
+            else gm.WinRound(Loc.T("levels.tutorial_done"));
             return;
         }
         if (s.goal == "steal") UpdateSteal(s);
@@ -1705,7 +1705,7 @@ public class LevelLoader : MonoBehaviour
             treasure.gameObject.SetActive(false);
             Destroy(treasure.gameObject);
         }
-        gm.WinRound("Passed from console!");
+        gm.WinRound(Loc.T("levels.passed_from_console"));
         moneySettled = true;
         SettleWallet(gm);
         GameFlow flow = FindFirstObjectByType<GameFlow>();
@@ -1854,10 +1854,10 @@ public class LevelLoader : MonoBehaviour
         {
             GameManager gm = GameManager.Instance;
             if (gm == null || gm.IsPlaying) return "";
-            if (!gm.PlayerWon) return "Press R to retry this level";
+            if (!gm.PlayerWon) return Loc.T("levels.press_r_to_retry_this_level");
             if (WaitToAdvance) return "";   // before IsLastLevel: a map node's list has one level
-            if (IsLastLevel) return "All " + list.Length + " levels cleared!";
-            if (advanceAt >= 0f) return "Level " + (current + 2) + " in " + Mathf.CeilToInt(advanceAt - Time.time) + "...";
+            if (IsLastLevel) return Loc.F("levels.all_levels_cleared", list.Length);
+            if (advanceAt >= 0f) return Loc.F("levels.level_in", (current + 2), Mathf.CeilToInt(advanceAt - Time.time));
             return "";
         }
     }
@@ -1905,10 +1905,10 @@ public class LevelLoader : MonoBehaviour
         float padH = key * 2f + gap;
         float x = 14f;
         float y = ScreenFrame.GuiHeight - padH - 14f;
-        DrawMovementKey(new Rect(x + key + gap, y, key, key), "W");
-        DrawMovementKey(new Rect(x, y + key + gap, key, key), "A");
-        DrawMovementKey(new Rect(x + key + gap, y + key + gap, key, key), "S");
-        DrawMovementKey(new Rect(x + (key + gap) * 2f, y + key + gap, key, key), "D");
+        DrawMovementKey(new Rect(x + key + gap, y, key, key), Loc.T("levels.w"));
+        DrawMovementKey(new Rect(x, y + key + gap, key, key), Loc.T("levels.a"));
+        DrawMovementKey(new Rect(x + key + gap, y + key + gap, key, key), Loc.T("levels.s"));
+        DrawMovementKey(new Rect(x + (key + gap) * 2f, y + key + gap, key, key), Loc.T("levels.d"));
     }
 
     void DrawMovementKey(Rect rect, string letter)
@@ -1937,8 +1937,8 @@ public class LevelLoader : MonoBehaviour
         {
             LevelData.Stage s = level.stages[stage];
             if (string.IsNullOrEmpty(s.guide)) return;   // no words: TutorialSteps in the level scene teach it
-            string done = s.goal == "steal" ? "Stolen" : s.goal == "survive" ? "Survived" : s.goal == "destroy" ? "Destroyed" : "Blocked";
-            string unit = s.goal == "survive" ? "s" : "";
+            string done = s.goal == "steal" ? Loc.T("levels.stolen") : s.goal == "survive" ? Loc.T("levels.survived") : s.goal == "destroy" ? Loc.T("levels.destroyed") : Loc.T("levels.blocked");
+            string unit = s.goal == "survive" ? Loc.T("levels.s_2") : "";
             guide = s.guide;
             progress = done + " " + StageProgress + unit + " / " + s.count + unit;
         }
@@ -1947,11 +1947,11 @@ public class LevelLoader : MonoBehaviour
             if (string.IsNullOrEmpty(level.guide)) return;
             guide = level.guide;
             if (Attack)
-                progress = "Enemies left: " + EnemiesLeft + " / " + EnemyCount;
+                progress = Loc.F("levels.enemies_left", EnemiesLeft, EnemyCount);
             else if (Survival)
-                progress = "Hooks: " + holes.Count + " / " + MaxHooks;
+                progress = Loc.F("levels.hooks", holes.Count, MaxHooks);
             else if (level.items.Count > 0)
-                progress = "Left: " + (Treasure.Active.Count + Treasure.OnHooks.Count);
+                progress = Loc.F("levels.left", (Treasure.Active.Count + Treasure.OnHooks.Count));
         }
 
         if (guide != shownGuide)

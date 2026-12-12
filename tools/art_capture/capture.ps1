@@ -14,7 +14,9 @@ param(
     [switch]$Peel,             # press the menu's main button before the Menu frames
     [int]$Video = 0,           # record at this many frames a second on a locked game clock (every frame saved)
     [double]$TriggerWait = 2.5, # seconds after a NAME:action trigger before its shot
-    [switch]$SkipBuild
+    [switch]$SkipBuild,
+    [switch]$DumpText,           # also save NAME.txt beside each shot: every uGUI / TextMeshPro text (see ArtCaptureRunner)
+    [string]$Product = 'GoldMinerArtCapture'   # the capture build's product name, i.e. its own save slot
 )
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
@@ -36,7 +38,7 @@ if (!$SkipBuild) {
 
     $settings = Join-Path $project 'ProjectSettings\ProjectSettings.asset'
     $text = Get-Content -LiteralPath $settings -Raw
-    $text = $text -replace '(?m)^  productName:.*$', '  productName: GoldMinerArtCapture'
+    $text = $text -replace '(?m)^  productName:.*$', ('  productName: ' + $Product)
     $text = $text -replace '(?m)^  companyName:.*$', '  companyName: GoldMinerCaptureOnly'
     Set-Content -LiteralPath $settings -Value $text -NoNewline
     $analytics = Join-Path $project 'Assets\Scripts\PlayAnalytics.cs'
@@ -64,6 +66,7 @@ $playerArgs = @('-screen-fullscreen', '0', '-screen-width', '1600', '-screen-hei
     '-artcapture', ('"' + $Out + '"'), '-artscenes', $Scenes, '-artwait', $Wait, '-artframes', $Frames, '-arttriggerwait', $TriggerWait,
     '-logFile', ('"' + $playerLog + '"'))
 if ($Peel) { $playerArgs += '-artpeel' }
+if ($DumpText) { $playerArgs += '-arttext' }
 if ($Video -gt 0) { $playerArgs += '-artvideo', $Video }
 $p = Start-Process -FilePath $exe -ArgumentList $playerArgs -PassThru
 if (!$p.WaitForExit(600000)) { $p.Kill(); throw "Player timed out; see $playerLog" }

@@ -25532,9 +25532,97 @@ Transform:
   m_PrefabInstance: {fileID: 910030116}
   m_PrefabAsset: {fileID: 0}
 
+--- !u!1 &875778394
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 875778396}
+  - component: {fileID: 875778395}
+  m_Layer: 0
+  m_Name: Localization
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &875778396
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 875778394}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &875778395
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 875778394}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07bcbea4c8e202044ad1c1a8fbfce26b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedStrings
+  entries:
+  - target: {fileID: 2070200469}
+    path: m_text
+    key: scenes/world_map.Level/Hub/Portals/Portal_store_1/Label
+  - target: {fileID: 728449510}
+    path: m_text
+    key: scenes/world_map.Level/Hub/Portals/Portal_role_pick/Label
+  - target: {fileID: 1141807504}
+    path: m_text
+    key: scenes/world_map.Level/Hub/Portals/Portal_battle_02/Label
+  - target: {fileID: 146173460}
+    path: m_text
+    key: scenes/world_map.Level/Hub/Portals/Portal_battle_03/Label
+  - target: {fileID: 1743319252}
+    path: m_text
+    key: scenes/world_map.Level/Hub/Portals/Portal_battle_06/Label
+  - target: {fileID: 44409705}
+    path: lines.Array.data[0].text
+    key: scenes/world_map.Tutorial/Story/TutorialDialogue.lines[0].text
+  - target: {fileID: 44409705}
+    path: lines.Array.data[1].text
+    key: scenes/world_map.Tutorial/Story/TutorialDialogue.lines[1].text
+  - target: {fileID: 44409705}
+    path: lines.Array.data[2].text
+    key: scenes/world_map.Tutorial/Story/TutorialDialogue.lines[2].text
+  - target: {fileID: 1705441445}
+    path: m_text
+    key: scenes/world_map.Tutorial/Point_Attack/Callout/Label
+  - target: {fileID: 2100935094}
+    path: m_text
+    key: scenes/world_map.Tutorial/Point_Survive/Callout/Label
+  - target: {fileID: 2104858602}
+    path: m_text
+    key: scenes/world_map.Tutorial/Point_Competing/Callout/Label
+  - target: {fileID: 442364196}
+    path: m_text
+    key: scenes/world_map.Tutorial/Point_picking/Callout/Label
+  - target: {fileID: 1663752262}
+    path: m_text
+    key: scenes/world_map.Tutorial/Point_picking/Callout/Label#2
+  - target: {fileID: 1600000123}
+    path: m_text
+    key: scenes/world_map.Tutorial/Point_EvilMiner/Callout/Label
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 1459516984}
   - {fileID: 513518217}
+  - {fileID: 875778396}

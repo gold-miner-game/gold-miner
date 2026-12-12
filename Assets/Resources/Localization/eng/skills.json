@@ -1,0 +1,19 @@
+{
+  "skills.roll": "roll",
+  "skills.tongue": "tongue",
+  "skills.block": "block",
+  "skills.k": "[K] {0}   ",
+  "skills.j_cut_ropes": "[J] cut ropes",
+  "skills.digesting": "Digesting…",
+  "skills.charge": "charge",
+  "skills.jk_rolling_roll_unlocked": "JK. ROLLING: ROLL UNLOCKED",
+  "skills.mr_hyde_block_unlocked": "MR. HYDE: BLOCK UNLOCKED",
+  "skills.press_k": "Press  <color=#FFD84D>K</color>",
+  "skills.blocked": "Blocked!",
+  "skills.k_block_jk_rolling_also_unlocked_k": "K: BLOCK     JK. Rolling also unlocked K: ROLL",
+  "skills.roll_through_danger": "Roll through danger!",
+  "skills.k_roll_mr_hyde_also_unlocked_k": "K: ROLL     Mr. Hyde also unlocked K: BLOCK",
+  "skills.hold_for_firm_tail": "hold for firm tail",
+  "skills.skill": "skill",
+  "skills.cold_breath_name": "Cold breath"
+}

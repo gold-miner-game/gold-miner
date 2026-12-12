@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ColdBreath
   m_EditorClassIdentifier: Assembly-CSharp::ColdBreathSkillDefinition
   skillId: cold_breath
-  displayName: Cold breath
+  displayName: skills.cold_breath_name
   skillDuration: 1.5
   afterEffectDuration: 0.5
   skillCooldown: 5

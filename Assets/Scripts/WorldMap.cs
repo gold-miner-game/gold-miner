@@ -23,7 +23,7 @@ public class MapNode
     public NodeType type = NodeType.Battle;
     [Tooltip("Level JSON for Tutorial / Battle nodes (a TextAsset from Resources/Levels).")]
     public TextAsset levelAsset;
-    public string displayName = "Level";
+    public string displayName = "map.level";
     [Tooltip("Starting spot for this node's card (x = branch spread, y = depth, 0..1). Only used when " +
              "Build Map UI first creates the card; after that, move the card in the Map scene.")]
     public Vector2 mapPosition = new Vector2(0.5f, 0.5f);
@@ -36,6 +36,8 @@ public class MapNode
     [System.NonSerialized] public string[] unlocks;
     [Tooltip("Deprecated: unlock is ProgressStore completed prerequisites only. Kept for asset compatibility.")]
     public int unlockCost;
+
+    public MapNode MemberwiseCopy() => (MapNode)MemberwiseClone();
 }
 
 [CreateAssetMenu(fileName = "WorldMap", menuName = "Gold Miner/World Map")]
@@ -61,7 +63,13 @@ public class WorldMap : ScriptableObject
     List<MapNode> ReadNodes()
     {
         TextAsset register = Resources.Load<TextAsset>("LevelRegister");
-        if (register == null) return savedNodes;
+        if (register == null)
+        {
+            // the asset's own list, as copies whose names are the words (the asset holds keys)
+            var copies = savedNodes.ConvertAll(n => n == null ? null : (MapNode)n.MemberwiseCopy());
+            foreach (MapNode n in copies) if (n != null) n.displayName = Loc.Resolve(n.displayName);
+            return copies;
+        }
         var root = (Dictionary<string, object>)LevelJson.Parse(register.text);
         var result = new List<MapNode>();
         string previous = null;
@@ -72,7 +80,7 @@ public class WorldMap : ScriptableObject
             {
                 id = (string)row["id"],
                 type = ReadNodeType(row.TryGetValue("type", out object type) ? type as string : null),
-                displayName = row.TryGetValue("name", out object name) ? (string)name : "Level",
+                displayName = row.TryGetValue("name", out object name) ? Loc.Resolve((string)name) : Loc.T("map.level"),
                 prerequisites = row.TryGetValue("after", out object after) ? ReadStrings(after)
                     : previous != null ? new[] { previous } : new string[0],
                 comingSoon = row.TryGetValue("coming_soon", out object soon) && soon is bool comingSoon && comingSoon,

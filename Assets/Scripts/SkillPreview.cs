@@ -209,7 +209,7 @@ public class SkillPreview : MonoBehaviour
         {
             Button button = selectButton.GetComponent<Button>();
             if (button != null) button.interactable = false;
-            SetWords(selectButton, "Locked");
+            SetWords(selectButton, Loc.T("characters.locked"));
             ChampionSelect.ApplyButtonStyle(button, ChampionIndex);
         }
     }
@@ -240,7 +240,7 @@ public class SkillPreview : MonoBehaviour
         {
             Button button = selectButton.GetComponent<Button>();
             if (button != null) button.interactable = true;
-            SetWords(selectButton, locked ? "$" + price.ToString("N0") : "Select");
+            SetWords(selectButton, locked ? "$" + price.ToString("N0") : Loc.T("characters.select_button"));
             ChampionSelect.ApplyButtonStyle(button, ChampionIndex);
         }
     }

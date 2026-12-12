@@ -124,8 +124,8 @@ public class SkillUnlockSummary : MonoBehaviour
         Transform pig = CopyRewardPortrait(root, c + new Vector3(0f, -0.12f * h, 0f), h * 0.42f, out SpriteRenderer pigBody, out Bounds pigBox);
         Vector3 pigRest = pig != null ? pig.localScale : Vector3.one;
 
-        TextMeshPro title = Text(root, RollReward ? "JK. ROLLING: ROLL UNLOCKED" : "MR. HYDE: BLOCK UNLOCKED", c + new Vector3(0f, 0.62f * h, 0f), h * 1.5f, new Color(1f, 0.85f, 0.3f), w * 1.8f);
-        TextMeshPro prompt = Text(root, "Press  <color=#FFD84D>K</color>", c + new Vector3(0f, -0.66f * h, 0f), h * 0.95f, Color.white, w * 1.8f);
+        TextMeshPro title = Text(root, RollReward ? Loc.T("skills.jk_rolling_roll_unlocked") : Loc.T("skills.mr_hyde_block_unlocked"), c + new Vector3(0f, 0.62f * h, 0f), h * 1.5f, new Color(1f, 0.85f, 0.3f), w * 1.8f);
+        TextMeshPro prompt = Text(root, Loc.T("skills.press_k"), c + new Vector3(0f, -0.66f * h, 0f), h * 0.95f, Color.white, w * 1.8f);
         SetAlpha(prompt, 0f);
 
         // Fade in
@@ -179,7 +179,7 @@ public class SkillUnlockSummary : MonoBehaviour
             Color bodyColor = pigBody != null ? pigBody.color : Color.white;
             if (pigBody != null) pigBody.color = blockTint;
             BlockFlash.Show(head, -dir, pigBox.size.x * 0.9f, Order + 30);
-            prompt.text = "Blocked!";
+            prompt.text = Loc.T("skills.blocked");
             prompt.transform.localScale = Vector3.one;
             SetAlpha(prompt, 1f);
             Vector2 headAtHit = stop;
@@ -199,7 +199,7 @@ public class SkillUnlockSummary : MonoBehaviour
             if (pig != null) pig.localScale = pigRest;
             if (pigBody != null) pigBody.color = bodyColor;
             rope.enabled = claw.enabled = false;
-            prompt.text = "K: BLOCK     JK. Rolling also unlocked K: ROLL";
+            prompt.text = Loc.T("skills.k_block_jk_rolling_also_unlocked_k");
             yield return Wait(1.5f);
 
         }
@@ -229,7 +229,7 @@ public class SkillUnlockSummary : MonoBehaviour
             yield return null;
         }
         TutorialEvents.Fire("roll_unlocked");
-        prompt.text = "Roll through danger!";
+        prompt.text = Loc.T("skills.roll_through_danger");
         prompt.transform.localScale = Vector3.one;
         SetAlpha(prompt, 1f);
         if (cat == null) { yield return Wait(1.2f); yield break; }
@@ -267,7 +267,7 @@ public class SkillUnlockSummary : MonoBehaviour
         foreach (LineRenderer streak in streaks) Destroy(streak.gameObject);
         cat.position = home;
         cat.localRotation = rest;
-        prompt.text = "K: ROLL     Mr. Hyde also unlocked K: BLOCK";
+        prompt.text = Loc.T("skills.k_roll_mr_hyde_also_unlocked_k");
         yield return Wait(1.5f);
     }
 

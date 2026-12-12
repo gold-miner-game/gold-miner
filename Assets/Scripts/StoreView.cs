@@ -71,7 +71,7 @@ public class StoreView : MonoBehaviour
         StoreView view = Ensure();
         view.onLeave = leave;
         view.canvas.gameObject.SetActive(true);
-        view.leaveLabel.text = "Leave [Esc]";
+        view.leaveLabel.text = Loc.T("store.leave_esc");
         view.HideTip();
         view.FillShelf();
         view.Refresh();
@@ -401,7 +401,7 @@ public class StoreView : MonoBehaviour
             shuffleLabel.rectTransform.anchorMin = shuffleLabel.rectTransform.anchorMax = new Vector2(0.5f, 0f);
             shuffleLabel.rectTransform.anchoredPosition = new Vector2(0f, 68f);
             shuffleLabel.rectTransform.sizeDelta = new Vector2(260f, 36f);
-            shuffleLabel.text = "Shuffling...";
+            shuffleLabel.text = Loc.T("store.shuffling");
         }
         shuffleLabel.gameObject.SetActive(true);
 
@@ -493,32 +493,32 @@ public class StoreView : MonoBehaviour
         {
             new ShopOffer
             {
-                id = "swift", title = "Swift", price = 200,
-                description = "Double speed next level.",
+                id = "swift", title = Loc.T("store.swift"), price = 200,
+                description = Loc.T("store.double_speed_next_level"),
                 icon = "bottle", color = new Color(0.45f, 0.72f, 0.86f)
             },
             new ShopOffer
             {
-                id = "ration", title = "Ration", price = 250,
-                description = "No digestion next level.",
+                id = "ration", title = Loc.T("store.ration"), price = 250,
+                description = Loc.T("store.no_digestion_next_level"),
                 icon = "ration", color = new Color(0.86f, 0.74f, 0.5f)
             },
             new ShopOffer
             {
-                id = "shield", title = "Shield", price = 350,
-                description = "No life lost for 5s.",
+                id = "shield", title = Loc.T("store.shield"), price = 350,
+                description = Loc.T("store.no_life_lost_for_5s"),
                 icon = "shield", color = new Color(0.45f, 0.78f, 0.95f)
             },
             new ShopOffer
             {
-                id = "brace", title = "Life", price = 400,
-                description = "+1 max health next level (orange).",
+                id = "brace", title = Loc.T("store.life"), price = 400,
+                description = Loc.T("store.1_max_health_next_level_orange"),
                 icon = "life", color = new Color(0.9f, 0.15f, 0.15f)
             },
             new ShopOffer
             {
-                id = "time_machine", title = "Time Machine", price = 500,
-                description = "Stand still: slow time next round.",
+                id = "time_machine", title = Loc.T("store.time_machine"), price = 500,
+                description = Loc.T("store.stand_still_slow_time_next_round"),
                 icon = "clock"
             }
         };
@@ -580,15 +580,15 @@ public class StoreView : MonoBehaviour
             GrantItem(record, offer.id);
             PlayerSkill item = record.getSkill(offer.id);
             if (active != null) active.Refresh();
-            string state = item.stock > beforeStock ? "Added to spare stock."
-                : item.armed ? "Ready for your next level."
-                : "Active in this level.";
+            string state = item.stock > beforeStock ? Loc.T("store.added_to_spare_stock")
+                : item.armed ? Loc.T("store.ready_for_your_next_level")
+                : Loc.T("store.active_in_this_level");
             PlayerCharacter target = FindFirstObjectByType<PlayerCharacter>();
             TimeMovesWithPlayer time = target != null ? target.GetComponent<TimeMovesWithPlayer>() : null;
             Debug.Log($"[Console goods] {offer.id}: active={item.active}, armed={item.armed}, stock={item.stock}, seconds={item.secondsLeft:F2}, round={CrossLevelStatus.StoreRoundActive}, tutorial={LevelLoader.Tutorial}, map={MapHub.Active != null}, player={(target != null ? target.name : "none")}, timeEffect={(time != null ? (time.enabled ? "enabled" : "disabled") : "absent")}, scene={UnityEngine.SceneManagement.SceneManager.GetActiveScene().name}");
-            return "Granted " + offer.title + ". " + state;
+            return Loc.F("store.granted", offer.title, state);
         }
-        return "Usage: good <item_name> (e.g. good Time Machine). Items: " + string.Join(", ", ConsoleItemNames());
+        return Loc.F("store.usage_good_e_g_good_time_machine", string.Join(", ", ConsoleItemNames()));
     }
 
     static string ConsoleItemKey(string name)
@@ -649,7 +649,7 @@ public class StoreView : MonoBehaviour
             if (player == null) return;
             if (player.getWallet() < price)
             {
-                ShowTip(rect, itemName, "Not enough money!", id);
+                ShowTip(rect, itemName, Loc.T("store.not_enough_money"), id);
                 Sfx.Ui("denied");   // sound
                 Refresh();
                 return;
@@ -795,9 +795,9 @@ public class StoreView : MonoBehaviour
         {
             int count = Held(skill);
             if (count <= 0) continue;
-            string name = skill.id == "brace" ? "Life"
-                : skill.id == "time_machine" ? "Time Machine" : char.ToUpperInvariant(skill.id[0]) + skill.id.Substring(1);
-            parts.Add(name + " x" + count);
+            string name = skill.id == "brace" ? Loc.T("store.life")
+                : skill.id == "time_machine" ? Loc.T("store.time_machine") : char.ToUpperInvariant(skill.id[0]) + skill.id.Substring(1);
+            parts.Add(Loc.F("store.x", name, count));
         }
         return string.Join("   ", parts);
     }
@@ -834,7 +834,7 @@ public class StoreView : MonoBehaviour
         }
         else if (demoTip != null) demoTip.gameObject.SetActive(false);
         tipText.supportRichText = true;
-        tipText.text = "<b>" + title + "</b>\n" + body;
+        tipText.text = Loc.F("store.formatted_text", title, body);
 
         Vector3[] corners = new Vector3[4];
         item.GetWorldCorners(corners);
@@ -946,7 +946,7 @@ public class StoreView : MonoBehaviour
         {
             if (text == null || CrossLevelStatus.Active == null) return;
             int count = Held(CrossLevelStatus.Active.getSkill(id));
-            text.text = count > 0 ? "x" + count : "";
+            text.text = count > 0 ? Loc.F("store.x_2", count) : "";
         }
     }
 }

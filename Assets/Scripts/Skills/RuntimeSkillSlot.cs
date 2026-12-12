@@ -17,7 +17,7 @@ public class RuntimeSkillSlot : MonoBehaviour
     {
         owner = character; CharacterId = characterId;
         available = Resources.LoadAll<CharacterSkillDefinition>("Skills");
-        Array.Sort(available, (a,b) => string.Compare(a.displayName, b.displayName, StringComparison.Ordinal));
+        Array.Sort(available, (a,b) => string.Compare(Loc.Resolve(a.displayName), Loc.Resolve(b.displayName), StringComparison.Ordinal));
         var loadout = Resources.Load<CharacterSkillLoadout>("CharacterSkillLoadout");
         DefaultDefinition = loadout != null ? loadout.Find(characterId) : null;
         Equip(DefaultDefinition);

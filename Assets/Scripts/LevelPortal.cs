@@ -12,7 +12,7 @@ public class LevelPortal : MonoBehaviour
     public int unlockCost;
     public int entryCredit;
     public string requiresCompleted;
-    public string lockedHint = "Clear the previous level first";
+    public string lockedHint = "map.clear_the_previous_level_first";
 
     MazeRuntime maze;
     SpriteRenderer hex;
@@ -156,7 +156,7 @@ public class LevelPortal : MonoBehaviour
     IEnumerator MorphStoneToPortal()
     {
         morphing = true;
-        if (maze != null) maze.ShowHint("A stone becomes Level 2!");
+        if (maze != null) maze.ShowHint(Loc.T("map.a_stone_becomes_level_2"));
 
         float dur = 1.4f;
         float t = 0f;
@@ -210,7 +210,7 @@ public class LevelPortal : MonoBehaviour
 
         if (!CanEnter)
         {
-            if (maze != null) maze.ShowHint(lockedHint);
+            if (maze != null) maze.ShowHint(Loc.Resolve(lockedHint));
             Sfx.Play("denied", transform.position);   // sound
             return;
         }
@@ -226,7 +226,7 @@ public class LevelPortal : MonoBehaviour
     {
         if (morphDone || morphing) return;
         if (other.collider.GetComponent<PlayerCharacter>() == null) return;
-        if (maze != null) maze.ShowHint("Clear Level 1 — this rock becomes Level 2");
+        if (maze != null) maze.ShowHint(Loc.T("map.clear_level_1_this_rock_becomes_level"));
     }
 
     static Sprite hexSprite;

@@ -82,7 +82,7 @@ public class ChampionSelect : MonoBehaviour
         if (DeveloperConsole.CapturesInput) return;
         ScreenFrame.BeginGUI();
         var style = new GUIStyle(GUI.skin.label) { fontSize = 20, richText = false };
-        GUI.Label(new Rect(24, 18, 350, 36), "Wallet: $" + MazeHubState.WalletBalance.ToString("N0"), style);
+        GUI.Label(new Rect(24, 18, 350, 36), Loc.F("characters.wallet", MazeHubState.WalletBalance.ToString("N0")), style);
         style.alignment = TextAnchor.MiddleCenter;
         GUI.Label(new Rect(24, 677, 1232, 30), unlockMessage, style);
     }
@@ -91,14 +91,14 @@ public class ChampionSelect : MonoBehaviour
     {
         foreach (Button button in FindObjectsByType<Button>(FindObjectsSortMode.None))
         {
-            if (!button.name.StartsWith("Select ")) continue;
+            if (!button.name.StartsWith(Loc.T("characters.select"))) continue;
             if (SkillPreview.IsLocked(button)) continue;   // stays "Locked"
             TMP_Text label = button.GetComponentInChildren<TMP_Text>(true);
             if (label == null) continue;
             int index;
-            if (!int.TryParse(button.name.Substring("Select ".Length), out index)) continue;
+            if (!int.TryParse(button.name.Substring(Loc.T("characters.select").Length), out index)) continue;
             bool on = index == champion;
-            label.text = on ? "Selected" : "Select";
+            label.text = on ? Loc.T("characters.selected") : Loc.T("characters.select_2");
             ApplyButtonStyle(button, index, on);
         }
     }

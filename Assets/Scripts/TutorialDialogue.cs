@@ -28,7 +28,7 @@ public class TutorialDialogue : MonoBehaviour
     [System.Serializable]
     public class Character
     {
-        public string name = "Evil Meowmeow";
+        public string name = "Evil Meowmeow";   // an id: lines and scripts find the speaker by it; the shown name is Localization speakers.json
         [Tooltip("Appears in the arena while the conversation plays, e.g. the EvilMeowmeow prefab")]
         public GameObject prefab;
         [Tooltip("Where the prefab appears (a child of the step works well). Empty = the step's position")]
@@ -315,7 +315,7 @@ public class TutorialDialogue : MonoBehaviour
         bodyText.color = Color.white;
 
         Character who = FindCharacter(line.speaker);
-        nameText.text = who != null ? who.name : int.TryParse(line.speaker, out _) ? "" : (line.speaker ?? "");
+        nameText.text = who != null ? SpeakerName(who.name) : int.TryParse(line.speaker, out _) ? "" : SpeakerName(line.speaker ?? "");
         Color color = ColorOf(who);
         nameText.color = color;
         if (border != null) { border.effectColor = color; border.enabled = who != null; }
@@ -337,7 +337,7 @@ public class TutorialDialogue : MonoBehaviour
     {
         awaitingChoice = true;
         typing = false;
-        nameText.text = "Your move";
+        nameText.text = Loc.T("tutorial.your_move");
         nameText.color = new Color(1f, 0.85f, 0.35f);
         if (border != null)
         {
@@ -771,7 +771,7 @@ public class TutorialDialogue : MonoBehaviour
             return;
         }
         string onlyIf = "";
-        foreach (string raw in scriptFile.text.Split('\n'))
+        foreach (string raw in Loc.StoryText(scriptFile).Split('\n'))
         {
             string text = raw.Trim();
             if (text.Length == 0) continue;
@@ -871,6 +871,9 @@ public class TutorialDialogue : MonoBehaviour
     }
 
     // A speaker is a character's name, or its number in Characters (0 = the first)
+    // The name shown for a speaker: "speakers.<name>" in Localization (the name itself if it has none)
+    static string SpeakerName(string name) => Loc.TryGet("speakers." + name, out string shown) ? shown : name;
+
     Character FindCharacter(string name)
     {
         if (string.IsNullOrEmpty(name)) return null;

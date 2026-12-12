@@ -9,7 +9,7 @@ public static class ArtCaptureBuild
 {
     public static void Build()
     {
-        if (PlayerSettings.productName != "GoldMinerArtCapture")
+        if (!PlayerSettings.productName.StartsWith("GoldMinerArtCapture"))
             throw new InvalidOperationException("Build only in the isolated art-capture project.");
         if (!File.ReadAllText("Assets/Scripts/PlayAnalytics.cs").Contains("const string FormUrl = \"\";"))
             throw new InvalidOperationException("Disable analytics in the art-capture project first.");

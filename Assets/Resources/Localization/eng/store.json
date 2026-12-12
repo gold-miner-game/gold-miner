@@ -1,0 +1,23 @@
+{
+  "store.leave_esc": "Leave [Esc]",
+  "store.shuffling": "Shuffling...",
+  "store.swift": "Swift",
+  "store.double_speed_next_level": "Double speed next level.",
+  "store.ration": "Ration",
+  "store.no_digestion_next_level": "No digestion next level.",
+  "store.shield": "Shield",
+  "store.no_life_lost_for_5s": "No life lost for 5s.",
+  "store.life": "Life",
+  "store.1_max_health_next_level_orange": "+1 max health next level (orange).",
+  "store.time_machine": "Time Machine",
+  "store.stand_still_slow_time_next_round": "Stand still: slow time next round.",
+  "store.added_to_spare_stock": "Added to spare stock.",
+  "store.ready_for_your_next_level": "Ready for your next level.",
+  "store.active_in_this_level": "Active in this level.",
+  "store.granted": "Granted {0}. {1}",
+  "store.usage_good_e_g_good_time_machine": "Usage: good <item_name> (e.g. good Time Machine). Items: {0}",
+  "store.not_enough_money": "Not enough money!",
+  "store.x": "{0} x{1}",
+  "store.formatted_text": "<b>{0}</b>\n{1}",
+  "store.x_2": "x{0}"
+}

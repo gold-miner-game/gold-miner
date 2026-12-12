@@ -569,28 +569,27 @@ public class SurvivalLoader : MonoBehaviour
 
         var lines = new List<string>
         {
-            "Time  " + Clock(gm.TimeSurvived),
-            "Gold  $" + gm.PlayerMoney.ToString("N0"),
-            "Lives  x" + gm.Lives,
-            "Hooks  " + hunters.Count,
+            Loc.F("survival.time", Clock(gm.TimeSurvived)),
+            Loc.F("survival.gold", gm.PlayerMoney.ToString("N0")),
+            Loc.F("survival.lives_x", gm.Lives),
+            Loc.F("survival.hooks", hunters.Count),
         };
         if (player != null && player.SkillHint != "")
         {
-            string state = player.SkillActive ? "active"
-                         : player.SkillReadyIn > 0f ? player.SkillReadyIn.ToString("0.0") + "s" : "ready";
+            string state = player.SkillActive ? Loc.T("survival.active")
+                         : player.SkillReadyIn > 0f ? Loc.F("survival.s", player.SkillReadyIn.ToString("0.0")) : Loc.T("survival.ready");
             lines.Add(player.SkillHint + "  " + state);
         }
         if (player != null && player.UsesDigest && !player.CanEat)
-            lines.Add("Digesting  " + player.DigestLeft.ToString("0.0") + "s");
-        if (bestTime > 0f) lines.Add("Best  " + Clock(bestTime));
+            lines.Add(Loc.F("survival.digesting_s", player.DigestLeft.ToString("0.0")));
+        if (bestTime > 0f) lines.Add(Loc.F("survival.best", Clock(bestTime)));
         string hud = string.Join("\n", lines);
         float hudHeight = boxStyle.CalcHeight(new GUIContent(hud), 220f);
         GUI.Box(new Rect(12f, 12f, 220f, hudHeight), hud, boxStyle);
 
         if (gm.IsPlaying && gm.TimeSurvived < 6f)
         {
-            const string hint = "SURVIVE\nEvery hook is hunting you, and they keep growing out of the ground.\n" +
-                                "The gold is all yours. WASD / arrows move, K skill, J cut, Esc back to the map.";
+            string hint = Loc.T("survival.survive_every_hook_is_hunting_you_and");
             float w = Mathf.Min(620f, ScreenFrame.GuiWidth - 40f);
             float h = boxStyle.CalcHeight(new GUIContent(hint), w);
             GUI.Box(new Rect((ScreenFrame.GuiWidth - w) * 0.5f, 16f, w, h), hint, boxStyle);
@@ -606,15 +605,13 @@ public class SurvivalLoader : MonoBehaviour
         Rect panel = new Rect((ScreenFrame.GuiWidth - w) * 0.5f, (ScreenFrame.GuiHeight - h) * 0.5f, w, h);
         GUI.Box(panel, GUIContent.none, boxStyle);
 
-        GUI.Label(new Rect(panel.x, panel.y + 18f, w, 36f), "CAUGHT", titleStyle);
-        string detail = "Survived " + Clock(gm.TimeSurvived) + (newBest ? "  (new best!)" : "")
-                      + "\nGold eaten $" + gm.PlayerMoney.ToString("N0") + (gm.PlayerWon ? " (added to your wallet)" : " (not banked)")
-                      + "\nBest " + Clock(bestTime);
+        GUI.Label(new Rect(panel.x, panel.y + 18f, w, 36f), Loc.T("survival.caught"), titleStyle);
+        string detail = Loc.F("survival.survived_gold_eaten_best", Clock(gm.TimeSurvived), (newBest ? Loc.T("survival.new_best") : ""), gm.PlayerMoney.ToString("N0"), (gm.PlayerWon ? Loc.T("survival.added_to_your_wallet") : Loc.T("survival.not_banked")), Clock(bestTime));
         GUI.Label(new Rect(panel.x + 16f, panel.y + 62f, w - 32f, 90f), detail, textStyle);
 
         float bw = (w - 48f) * 0.5f;
-        if (GUI.Button(new Rect(panel.x + 16f, panel.y + h - 60f, bw, 40f), "Try again (R)")) { Sfx.Ui("ui_click"); gm.Restart(); }
-        if (GUI.Button(new Rect(panel.x + 32f + bw, panel.y + h - 60f, bw, 40f), "Back to map")) { Sfx.Ui("ui_click"); LeaveToMap(); }
+        if (GUI.Button(new Rect(panel.x + 16f, panel.y + h - 60f, bw, 40f), Loc.T("survival.try_again_r"))) { Sfx.Ui("ui_click"); gm.Restart(); }
+        if (GUI.Button(new Rect(panel.x + 32f + bw, panel.y + h - 60f, bw, 40f), Loc.T("survival.back_to_map"))) { Sfx.Ui("ui_click"); LeaveToMap(); }
     }
 
     static string Clock(float seconds)

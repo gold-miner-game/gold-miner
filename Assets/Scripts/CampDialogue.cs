@@ -7,135 +7,137 @@ using System.Collections.Generic;
 public static class CampDialogue
 {
     const int RosterSize = 6;
-    static readonly Dictionary<int, string[]> Conversations = new Dictionary<int, string[]>
+    static Dictionary<int, string[]> Conversations { get { if (ConversationsLocalized == null) ConversationsLocalized = new Dictionary<int, string[]>
     {
         // Hyde / Shirou Emiya: earnest help and self-neglect, with ordinary tastes and hopes of his own.
         { 0 * RosterSize + 1, new[] {
-            "I found the blanket you left by my door. It helped last night.",
-            "You said you had a spare, but your bed looked pretty bare this morning.",
-            "I'll bring it back before dark. We can find another together." } },
+            Loc.T("camp.i_found_the_blanket_you_left_by"),
+            Loc.T("camp.you_said_you_had_a_spare_but"),
+            Loc.T("camp.i_ll_bring_it_back_before_dark") } },
         { 0 * RosterSize + 2, new[] {
-            "I tried making bread with acorn flour. It's a little bitter.",
-            "Don't look like that. I used the cracked ones you threw away.",
-            "Here, taste it. If it's bad, we'll tell everyone it was my idea." } },
+            Loc.T("camp.i_tried_making_bread_with_acorn_flour"),
+            Loc.T("camp.don_t_look_like_that_i_used"),
+            Loc.T("camp.here_taste_it_if_it_s_bad") } },
         { 0 * RosterSize + 3, new[] {
-            "Rain upstairs, I think. The water coming through feels colder.",
-            "I used to leave the window open when it rained. Even in winter.",
-            "If we find a way out, I'd like one quiet day where nothing needs fixing." } },
+            Loc.T("camp.rain_upstairs_i_think_the_water_coming"),
+            Loc.T("camp.i_used_to_leave_the_window_open"),
+            Loc.T("camp.if_we_find_a_way_out_i") } },
         { 0 * RosterSize + 4, new[] {
-            "One of the miners left his lunch beside a hook. Two little sandwiches.",
-            "I kept thinking someone must have packed those for him.",
-            "I know he was trying to catch us. I still put his lunch somewhere dry." } },
+            Loc.T("camp.one_of_the_miners_left_his_lunch"),
+            Loc.T("camp.i_kept_thinking_someone_must_have_packed"),
+            Loc.T("camp.i_know_he_was_trying_to_catch") } },
         { 0 * RosterSize + 5, new[] {
-            "You asked what I'd do if we got out. I hadn't really thought about it.",
-            "I'd like to walk somewhere without counting who's still behind me.",
-            "That probably sounds small. It sounds good to me." } },
+            Loc.T("camp.you_asked_what_i_d_do_if"),
+            Loc.T("camp.i_d_like_to_walk_somewhere_without"),
+            Loc.T("camp.that_probably_sounds_small_it_sounds_good") } },
         // Rolling / Eriri Sawamura: proud, competitive, sensitive to criticism; care is easier to give than admit.
         { 1 * RosterSize + 0, new[] {
-            "You've got mud behind your ear. No, the other one.",
-            "Stop rubbing it! You're spreading it. Hold still, I'll get it.",
-            "There. Honestly, does nobody check you before you leave your wallow?" } },
+            Loc.T("camp.you_ve_got_mud_behind_your_ear"),
+            Loc.T("camp.stop_rubbing_it_you_re_spreading_it"),
+            Loc.T("camp.there_honestly_does_nobody_check_you_before") } },
         { 1 * RosterSize + 2, new[] {
-            "Rain again. I can tell because you're dripping on my floor.",
-            "There's a dry cushion behind me. Go on, before your tail soaks this one.",
-            "The acorn gets a cushion too? Fine. Apparently I run an inn now." } },
+            Loc.T("camp.rain_again_i_can_tell_because_you"),
+            Loc.T("camp.there_s_a_dry_cushion_behind_me"),
+            Loc.T("camp.the_acorn_gets_a_cushion_too_fine") } },
         { 1 * RosterSize + 3, new[] {
-            "I heard a hook outside last night. Turned out to be a loose lantern.",
-            "I'd already packed everything. Even the stupid cushion.",
-            "Don't tell the others. I want one breakfast without being fussed over." } },
+            Loc.T("camp.i_heard_a_hook_outside_last_night"),
+            Loc.T("camp.i_d_already_packed_everything_even_the"),
+            Loc.T("camp.don_t_tell_the_others_i_want") } },
         { 1 * RosterSize + 4, new[] {
-            "Everyone liked your idea for dinner. I suggested it last week.",
-            "No, I'm glad we're doing it. I just wish someone had heard me then.",
-            "Save me the seat beside you. I'll help set things out." } },
+            Loc.T("camp.everyone_liked_your_idea_for_dinner_i"),
+            Loc.T("camp.no_i_m_glad_we_re_doing"),
+            Loc.T("camp.save_me_the_seat_beside_you_i") } },
         { 1 * RosterSize + 5, new[] {
-            "Move your foot. My yarn rolled under it.",
-            "Don't kick it! I'll end up chasing it all the way to the... oh, come ON!",
-            "Roll it back. Slower this time. And stop looking so pleased." } },
+            Loc.T("camp.move_your_foot_my_yarn_rolled_under"),
+            Loc.T("camp.don_t_kick_it_i_ll_end"),
+            Loc.T("camp.roll_it_back_slower_this_time_and") } },
         // Scrat / Ice Age: wordless acorn obsession and physical comedy, plus hunger, sleep, shelter, and fleeting connection.
         { 2 * RosterSize + 0, new[] {
-            "[Sniffs an empty hole. Points at your snout, then urgently at the dirt.]",
-            "[Follows you to another hole. His buried acorn is exactly where you stop.]",
-            "[Delighted, he leads you to a clearing covered in dozens of tiny holes.]" } },
+            Loc.T("camp.sniffs_an_empty_hole_points_at_your"),
+            Loc.T("camp.follows_you_to_another_hole_his_buried"),
+            Loc.T("camp.delighted_he_leads_you_to_a_clearing") } },
         { 2 * RosterSize + 1, new[] {
-            "[Pulls a length of yarn toward his stump. Notices your paw on the end.]",
-            "[Tugs. You hold firm. He puts down an acorn as an offer.]",
-            "[You release the yarn. He grabs both prizes and trips over the string.]" } },
+            Loc.T("camp.pulls_a_length_of_yarn_toward_his"),
+            Loc.T("camp.tugs_you_hold_firm_he_puts_down"),
+            Loc.T("camp.you_release_the_yarn_he_grabs_both") } },
         { 2 * RosterSize + 3, new[] {
-            "[A ceiling drip lands on his acorn. He moves it. Another drip follows.]",
-            "[Looks up, offended. Holds a leaf over the acorn like an umbrella.]",
-            "[You offer a larger leaf. He crawls under it with you, still glaring up.]" } },
+            Loc.T("camp.a_ceiling_drip_lands_on_his_acorn"),
+            Loc.T("camp.looks_up_offended_holds_a_leaf_over"),
+            Loc.T("camp.you_offer_a_larger_leaf_he_crawls") } },
         { 2 * RosterSize + 4, new[] {
-            "[Asleep against his stump, he runs in place. His paws clutch nothing.]",
-            "[Wakes with a squeak. Checks his acorn, then checks it a second time.]",
-            "[Settles beside your scarf. One paw stays on the acorn as his eyes close.]" } },
+            Loc.T("camp.asleep_against_his_stump_he_runs_in"),
+            Loc.T("camp.wakes_with_a_squeak_checks_his_acorn"),
+            Loc.T("camp.settles_beside_your_scarf_one_paw_stays") } },
         { 2 * RosterSize + 5, new[] {
-            "[Finds a washer from a miner's hook. Rolls it between his paws.]",
-            "[Threads it over his acorn. It fits. He proudly holds it up to you.]",
-            "[Tries to take it off. Pulls harder. His proud expression disappears.]" } },
+            Loc.T("camp.finds_a_washer_from_a_miner_s"),
+            Loc.T("camp.threads_it_over_his_acorn_it_fits"),
+            Loc.T("camp.tries_to_take_it_off_pulls_harder") } },
         // Rero / Utena + Touga: protective idealism, cultivated charm, and mixed motives; no borrowed prince identity.
         { 3 * RosterSize + 0, new[] {
-            "I've been trying to eat politely when we have company.",
-            "Then a fly crossed the table. I caught it before I finished apologizing.",
-            "Your bowl survived. I hope that counts for something." } },
+            Loc.T("camp.i_ve_been_trying_to_eat_politely"),
+            Loc.T("camp.then_a_fly_crossed_the_table_i"),
+            Loc.T("camp.your_bowl_survived_i_hope_that_counts") } },
         { 3 * RosterSize + 1, new[] {
-            "You don't have to announce a reason every time you sit by the pond.",
-            "You may simply like it here. I'll survive the uncertainty.",
-            "The flat stone stays warm longest. I kept it free for you." } },
+            Loc.T("camp.you_don_t_have_to_announce_a"),
+            Loc.T("camp.you_may_simply_like_it_here_i"),
+            Loc.T("camp.the_flat_stone_stays_warm_longest_i") } },
         { 3 * RosterSize + 2, new[] {
-            "I used to fold leaves into little boats. Never made one that lasted.",
-            "This one has survived two laps of the pond. A personal triumph.",
-            "You may ride along, but your acorn will have to sit in the middle." } },
+            Loc.T("camp.i_used_to_fold_leaves_into_little"),
+            Loc.T("camp.this_one_has_survived_two_laps_of"),
+            Loc.T("camp.you_may_ride_along_but_your_acorn") } },
         { 3 * RosterSize + 4, new[] {
-            "Someone has been leaving little stones along the darkest path.",
-            "I was going to offer to guide you. You'd already found your own way.",
-            "Would you show me? I'd like to see where it leads." } },
+            Loc.T("camp.someone_has_been_leaving_little_stones_along"),
+            Loc.T("camp.i_was_going_to_offer_to_guide"),
+            Loc.T("camp.would_you_show_me_i_d_like") } },
         { 3 * RosterSize + 5, new[] {
-            "There are old tally marks behind my pond. Too high for me to reach.",
-            "Someone was counting days here before we arrived.",
-            "I'd like to believe they stopped because they left. Don't you?" } },
+            Loc.T("camp.there_are_old_tally_marks_behind_my"),
+            Loc.T("camp.someone_was_counting_days_here_before_we"),
+            Loc.T("camp.i_d_like_to_believe_they_stopped") } },
         // Elsa / Anon Chihaya: outgoing and image-conscious, insecure but proactive; likes company and making occasions.
         { 4 * RosterSize + 0, new[] {
-            "We should have a proper dinner night. No equipment on the table.",
-            "I'll handle the invitations. Yes, I know everyone lives ten steps away.",
-            "An invitation makes it an occasion! You're doing the soup, right?" } },
+            Loc.T("camp.we_should_have_a_proper_dinner_night"),
+            Loc.T("camp.i_ll_handle_the_invitations_yes_i"),
+            Loc.T("camp.an_invitation_makes_it_an_occasion_you") } },
         { 4 * RosterSize + 1, new[] {
-            "I tried sliding down that icy slope. You should've seen the speed!",
-            "Actually, good thing you didn't. I landed beak-first in a snowdrift.",
-            "Come with me tomorrow? You can laugh, but help me up first." } },
+            Loc.T("camp.i_tried_sliding_down_that_icy_slope"),
+            Loc.T("camp.actually_good_thing_you_didn_t_i"),
+            Loc.T("camp.come_with_me_tomorrow_you_can_laugh") } },
         { 4 * RosterSize + 2, new[] {
-            "I made up a song for counting supplies. It helps, honestly.",
-            "Lanterns, blankets, biscuits... Oh, I forgot what rhymes with blankets.",
-            "You're already asleep? Wow. Tough audience." } },
+            Loc.T("camp.i_made_up_a_song_for_counting"),
+            Loc.T("camp.lanterns_blankets_biscuits_oh_i_forgot_what"),
+            Loc.T("camp.you_re_already_asleep_wow_tough_audience") } },
         { 4 * RosterSize + 3, new[] {
-            "Does the air feel damp to you? My scarf never quite dries down here.",
-            "I miss putting clothes outside and having them smell like sunshine.",
-            "We should save a good spot for that. If we find the surface, I mean." } },
+            Loc.T("camp.does_the_air_feel_damp_to_you"),
+            Loc.T("camp.i_miss_putting_clothes_outside_and_having"),
+            Loc.T("camp.we_should_save_a_good_spot_for") } },
         { 4 * RosterSize + 5, new[] {
-            "Those miners' helmets are awful. You can't even see their eyes.",
-            "I'd feel braver if I could tell whether they were scared too.",
-            "You don't have to answer. I just wanted to say that out loud." } },
+            Loc.T("camp.those_miners_helmets_are_awful_you_can"),
+            Loc.T("camp.i_d_feel_braver_if_i_could"),
+            Loc.T("camp.you_don_t_have_to_answer_i") } },
         // Hulk / Jules Winnfield: measured authority and dry humor; food, rituals, restraint, and unvarnished observations.
         { 5 * RosterSize + 0, new[] {
-            "That stew needs pepper. Don't argue until you've tried it.",
-            "There. See? A warm meal deserves more than hot water and optimism.",
-            "Leave the pot. I'll wash it. You've been on your feet all day." } },
+            Loc.T("camp.that_stew_needs_pepper_don_t_argue"),
+            Loc.T("camp.there_see_a_warm_meal_deserves_more"),
+            Loc.T("camp.leave_the_pot_i_ll_wash_it") } },
         { 5 * RosterSize + 1, new[] {
-            "I came to this corner for a little quiet. Hear that echo?",
-            "Can't clear my throat without the whole damn cave joining in.",
-            "You found a quiet place to sleep? Show me. I'll bring my own cushion." } },
+            Loc.T("camp.i_came_to_this_corner_for_a"),
+            Loc.T("camp.can_t_clear_my_throat_without_the"),
+            Loc.T("camp.you_found_a_quiet_place_to_sleep") } },
         { 5 * RosterSize + 2, new[] {
-            "You hear that hook scrape before the miner turns the corner?",
-            "That's when you leave. Your legs work fine before you're frightened.",
-            "I'll carry the acorn if that's what it takes. We both get out." } },
+            Loc.T("camp.you_hear_that_hook_scrape_before_the"),
+            Loc.T("camp.that_s_when_you_leave_your_legs"),
+            Loc.T("camp.i_ll_carry_the_acorn_if_that") } },
         { 5 * RosterSize + 3, new[] {
-            "Found a deck of cards in a supply crate. Three queens, no kings.",
-            "Makes for an interesting game, if you don't get precious about rules.",
-            "Bring something to drink. We'll argue about the rules as we go." } },
+            Loc.T("camp.found_a_deck_of_cards_in_a"),
+            Loc.T("camp.makes_for_an_interesting_game_if_you"),
+            Loc.T("camp.bring_something_to_drink_we_ll_argue") } },
         { 5 * RosterSize + 4, new[] {
-            "I stood by the gate this morning. Thought I felt a breeze.",
-            "Could've been nothing. Stood there a while anyway.",
-            "If it's there tomorrow, I'll come get you. Bring that stubborn scarf." } },
-    };
+            Loc.T("camp.i_stood_by_the_gate_this_morning"),
+            Loc.T("camp.could_ve_been_nothing_stood_there_a"),
+            Loc.T("camp.if_it_s_there_tomorrow_i_ll") } },
+    }; return ConversationsLocalized; } }
+
+    static Dictionary<int, string[]> ConversationsLocalized;
 
     public static string GetLine(int speaker, int visitor, int turn)
     {

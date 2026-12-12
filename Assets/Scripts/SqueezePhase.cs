@@ -294,7 +294,7 @@ public class SqueezePhase : MonoBehaviour
         {
             running = false;
             TutorialEvents.Fire(CrushedEvent);
-            gm.Crush("Squeezed!");
+            gm.Crush(Loc.T("tutorial.squeezed"));
         }
     }
 

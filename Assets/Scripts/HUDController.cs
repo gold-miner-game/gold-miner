@@ -232,7 +232,7 @@ public class HUDController : MonoBehaviour
         {
             mazeMoneyText = walletText;
             TMP_Text title = walletText.transform.parent.GetChild(0).GetComponent<TMP_Text>();
-            if (title != null && title != walletText) title.text = "MONEY";
+            if (title != null && title != walletText) title.text = Loc.T("hud.money");
         }
         else EnsureMazeMoneyInLifeSection();
 
@@ -300,7 +300,7 @@ public class HUDController : MonoBehaviour
         titleGo.transform.SetParent(lifeSection.transform, false);
         titleGo.transform.SetAsFirstSibling();
         var title = titleGo.AddComponent<TextMeshProUGUI>();
-        title.text = "MONEY";
+        title.text = Loc.T("hud.money");
         title.alignment = TextAlignmentOptions.Center;
         title.fontSize = 18f;
         title.characterSpacing = 4f;
@@ -388,8 +388,8 @@ public class HUDController : MonoBehaviour
             goalBannerShown = true;
             targetPulseLeft = TargetPulseTime;   // the flag the banner points at swells with it
             string pink = "#" + ColorUtility.ToHtmlStringRGB(PopupTheme.pig);
-            ShowBanner("Collect <color=" + pink + ">$" + gm.MoneyTarget.ToString("N0") + "</color> to win",
-                "Reach the TARGET flag before time runs out", 2.6f);
+            ShowBanner(Loc.F("hud.collect_to_win", pink, gm.MoneyTarget.ToString("N0")),
+                Loc.T("hud.reach_the_target_flag_before_time_runs"), 2.6f);
         }
         if (announceTitle != null)
         {
@@ -420,7 +420,7 @@ public class HUDController : MonoBehaviour
     {
         targetCelebrated = true;
         targetPulseLeft = TargetPulseTime;
-        ShowBanner("Target reached!", "Keep eating: all the gold you collect goes to your wallet", 1.8f);
+        ShowBanner(Loc.T("hud.target_reached"), Loc.T("hud.keep_eating_all_the_gold_you_collect"), 1.8f);
     }
 
     // The round's banner, from gameplay code (LevelLoader's survival waves): shown on the HUD's next update
@@ -650,7 +650,7 @@ public class HUDController : MonoBehaviour
         if (targetMarker != null)
         {
             targetMarker.gameObject.SetActive(gm.UsesMoneyTarget);
-            if (targetLabel != null) targetLabel.text = "TARGET $" + gm.MoneyTarget.ToString("N0");
+            if (targetLabel != null) targetLabel.text = Loc.F("hud.target", gm.MoneyTarget.ToString("N0"));
         }
         float total = gm.LevelGoldTotal;
         float player = total > 0f ? Mathf.Clamp01(gm.PlayerMoney / total) : 0f;
@@ -745,7 +745,7 @@ public class HUDController : MonoBehaviour
         caption.color = Color.white;
         caption.alignment = TextAlignmentOptions.MidlineLeft;
         caption.raycastTarget = false;
-        caption.text = "TARGET";
+        caption.text = Loc.T("hud.target_2");
         caption.rectTransform.anchorMin = caption.rectTransform.anchorMax = new Vector2(0.5f, 1f);
         caption.rectTransform.pivot = new Vector2(0f, 1f);
         caption.rectTransform.anchoredPosition = new Vector2(23f, -2f);
@@ -921,7 +921,7 @@ public class HUDController : MonoBehaviour
         labelRect.offsetMax = Vector2.zero;
         TextMeshProUGUI label = labelGo.GetComponent<TextMeshProUGUI>();
         label.font = timer.font;
-        label.text = "Quit";
+        label.text = Loc.T("hud.quit");
         label.fontSize = 27f;
         label.fontStyle = FontStyles.Bold;
         label.alignment = TextAlignmentOptions.Center;
@@ -992,7 +992,7 @@ public class HUDController : MonoBehaviour
             if (levelText != null) label.font = levelText.font;
         }
         label.gameObject.SetActive(true);
-        label.text = "Quit";
+        label.text = Loc.T("hud.quit");
         label.fontSize = 27f;
         label.fontStyle = FontStyles.Bold;
         label.alignment = TextAlignmentOptions.Center;
@@ -1117,29 +1117,29 @@ public class HUDController : MonoBehaviour
         RectTransform card = PopupCard(dim, "Card", new Vector2(width, height));
         float top = height * 0.5f - 44f;
 
-        TMP_Text title = PopupText(card, "Title", hub ? "QUIT GAME?" : "PAUSED", 44f, FontStyles.Bold, Color.white,
+        TMP_Text title = PopupText(card, "Title", hub ? Loc.T("hud.quit_game") : Loc.T("hud.paused"), 44f, FontStyles.Bold, Color.white,
             new Vector2(0f, top - 26f));
         title.characterSpacing = 10f;
         top -= 52f + 12f;
-        pauseInfo = PopupText(card, "Info", hub ? "Back to the main menu?" : "", 22f, FontStyles.Normal, theme.title,
+        pauseInfo = PopupText(card, "Info", hub ? Loc.T("hud.back_to_the_main_menu") : "", 22f, FontStyles.Normal, theme.title,
             new Vector2(0f, top - 15f));
         top -= 30f + 24f;
 
         Vector2 size = new Vector2(width - 96f, PopupButtonHeight);
         float y = top - PopupButtonHeight * 0.5f;
-        PopupButton(card, PopupStyle.Primary, "Resume", "Esc", size, new Vector2(0f, y), ResumeFromPause);
+        PopupButton(card, PopupStyle.Primary, Loc.T("hud.resume"), Loc.T("hud.esc"), size, new Vector2(0f, y), ResumeFromPause);
         // Sound: the papercraft Sound card (volumes, mute, now playing with back / next) over a hidden card
         pauseCard = card;
         y -= PopupButtonHeight + buttonGap;
-        KeyHotkeys.Bind(PopupButton(card, PopupStyle.Secondary, "Sound", "S", size, new Vector2(0f, y), OpenSoundFromPause),
+        KeyHotkeys.Bind(PopupButton(card, PopupStyle.Secondary, Loc.T("hud.sound"), Loc.T("hud.s"), size, new Vector2(0f, y), OpenSoundFromPause),
             UnityEngine.InputSystem.Key.S);
         if (!hub)
         {
             y -= PopupButtonHeight + buttonGap;
-            PopupButton(card, PopupStyle.Secondary, "Restart", "R", size, new Vector2(0f, y), RestartFromPause);
+            PopupButton(card, PopupStyle.Secondary, Loc.T("hud.restart"), Loc.T("hud.r"), size, new Vector2(0f, y), RestartFromPause);
         }
         y -= PopupButtonHeight + buttonGap;
-        KeyHotkeys.Bind(PopupButton(card, PopupStyle.Danger, hub ? "Quit to Menu" : "Quit to Map", "Q", size, new Vector2(0f, y), QuitToMap),
+        KeyHotkeys.Bind(PopupButton(card, PopupStyle.Danger, hub ? Loc.T("hud.quit_to_menu") : Loc.T("hud.quit_to_map"), Loc.T("hud.q"), size, new Vector2(0f, y), QuitToMap),
             UnityEngine.InputSystem.Key.Q);
         top -= buttonsHeight;
 
@@ -1148,7 +1148,7 @@ public class HUDController : MonoBehaviour
             top -= 24f;
             PopupRect(card, "Divider", theme.divider, new Vector2(width - 96f, 1f), new Vector2(0f, top - 0.5f));
             top -= 1f + 20f;
-            TMP_Text heading = PopupText(card, "ControlsTitle", "CONTROLS", 16f, FontStyles.Bold, theme.title,
+            TMP_Text heading = PopupText(card, "ControlsTitle", Loc.T("hud.controls"), 16f, FontStyles.Bold, theme.title,
                 new Vector2(0f, top - 11f));
             heading.characterSpacing = 10f;
             top -= 22f + 10f;
@@ -1169,14 +1169,14 @@ public class HUDController : MonoBehaviour
             if (gm != null && gm.UseRoundTimer)
             {
                 int seconds = Mathf.CeilToInt(gm.TimeLeft);
-                time = seconds / 60 + ":" + (seconds % 60).ToString("00") + " left";
+                time = Loc.F("hud.left", seconds / 60, (seconds % 60).ToString("00"));
             }
             pauseInfo.text = level != "" && time != "" ? level + "  \u00B7  " + time : level + time;
         }
         if (pauseControls != null)
         {
             if (player == null) player = FindFirstObjectByType<PlayerCharacter>();
-            string keys = "[WASD] move";
+            string keys = Loc.T("hud.wasd_move");
             if (player != null && player.SkillHint != "") keys += "     " + player.SkillHint.Trim();
             pauseControls.text = KeyCaps(keys);
         }
@@ -1185,7 +1185,7 @@ public class HUDController : MonoBehaviour
     // "[K] Block" -> the key in bold white, the rest in the title gray
     static string KeyCaps(string text)
     {
-        return text.Replace("[", "<b><color=#FFFFFF>").Replace("]", "</color></b>");
+        return text.Replace("[", Loc.T("hud.formatted_text")).Replace("]", Loc.T("hud.formatted_text_2"));
     }
 
     // The popup card: color/bg/panel with 16 px corners and a soft drop shadow
@@ -1354,16 +1354,16 @@ public class HUDController : MonoBehaviour
         // Brace bonus: orange +N (matches the orange pip on the over-head life bar).
         if (bonus > 0 && shownLives > 0)
         {
-            string mark = StatRows || rowStyle ? "\u00D7" : "x";
+            string mark = StatRows || rowStyle ? "\u00D7" : Loc.T("hud.x");
             livesText.richText = true;
             // Keep face color white so TMP <color=#FF8C14> stays orange (Label.Apply multiplies tint).
             livesText.color = Color.white;
             livesText.text = !rowStyle
-                ? "Life: <color=#FFFFFF>" + baseLives + "</color> <color=#FF8C14>+" + bonus + "</color>" + MaxOf(gm, shownLives)
-                : "<color=#FFFFFF>" + mark + baseLives + "</color> <color=#FF8C14>+" + bonus + "</color>" + MaxOf(gm, shownLives);
+                ? Loc.F("hud.life", baseLives, bonus, MaxOf(gm, shownLives))
+                : Loc.F("hud.formatted_text_3", mark, baseLives, bonus, MaxOf(gm, shownLives));
         }
-        else if (!rowStyle) { livesText.text = "Life: " + gm.Lives + MaxOf(gm, gm.Lives); lives.Apply(moneyFlashScale); }
-        else { livesText.text = (StatRows || lifeRow != null ? "\u00D7" : "x") + gm.Lives + MaxOf(gm, gm.Lives); lives.Apply(moneyFlashScale); }
+        else if (!rowStyle) { livesText.text = Loc.F("hud.life_2", gm.Lives, MaxOf(gm, gm.Lives)); lives.Apply(moneyFlashScale); }
+        else { livesText.text = (StatRows || lifeRow != null ? "\u00D7" : Loc.T("hud.x")) + gm.Lives + MaxOf(gm, gm.Lives); lives.Apply(moneyFlashScale); }
     }
 
     // "/max": health is out of the round's max health (GameManager.MaxLives)
@@ -1382,10 +1382,10 @@ public class HUDController : MonoBehaviour
         MapNode node = flow != null ? flow.CurrentNode : null;
         string text = "";
         if (node != null) text = node.displayName.ToUpperInvariant();
-        else if (flow != null && flow.InHub) text = "WORLD MAP";
-        else if (flow != null && flow.InTutorialRun) text = "TUTORIAL";
+        else if (flow != null && flow.InHub) text = Loc.T("hud.world_map");
+        else if (flow != null && flow.InTutorialRun) text = Loc.T("hud.tutorial");
         else if (levelLoader != null && levelLoader.LevelCount > 0)
-            text = "LV " + LevelLoader.CurrentLevel + "/" + levelLoader.LevelCount;
+            text = Loc.F("hud.lv", LevelLoader.CurrentLevel, levelLoader.LevelCount);
 
         levelText.gameObject.SetActive(text != "");
         levelText.text = text;
@@ -1494,16 +1494,16 @@ public class HUDController : MonoBehaviour
         {
             // The pill refills like the bar did; dark ink on the full pill, white while it refills
             float pill = readyIn > 0f && player.SkillWait > 0f ? Mathf.Clamp01(1f - readyIn / player.SkillWait) : 1f;
-            string state = player.SkillActive ? "ACTIVE" : readyIn > 0f ? Seconds(readyIn) : "READY";
+            string state = player.SkillActive ? Loc.T("hud.active") : readyIn > 0f ? Seconds(readyIn) : Loc.T("hud.ready");
             SetValue(skillText, state, pill >= 0.999f ? pillSkillInk : pillWaitInk);
             if (skillBarFill != null) skillBarFill.anchorMax = new Vector2(pill, 1f);
             return true;
         }
         // HUD v2 states are all caps, like the digest's CAN EAT (seconds keep their lowercase s)
         bool v2 = skillBlock != null;
-        if (player.SkillActive) SetValue(skillText, v2 ? "ACTIVE" : "Active", activeColor);
+        if (player.SkillActive) SetValue(skillText, v2 ? Loc.T("hud.active") : Loc.T("hud.active_2"), activeColor);
         else if (readyIn > 0f) SetValue(skillText, Seconds(readyIn), waitColor);
-        else SetValue(skillText, v2 ? "READY" : "Ready", v2 ? skillColor : readyColor);
+        else SetValue(skillText, v2 ? Loc.T("hud.ready") : Loc.T("hud.ready_2"), v2 ? skillColor : readyColor);
 
         float fill = readyIn > 0f && player.SkillWait > 0f ? 1f - readyIn / player.SkillWait : 1f;
         if (skillBarFill != null) skillBarFill.anchorMax = new Vector2(Mathf.Clamp01(fill), 1f);
@@ -1524,7 +1524,7 @@ public class HUDController : MonoBehaviour
         {
             // The pill fills back up while the pig digests and is full again at CAN EAT
             float pill = player.IsDigesting ? Mathf.Clamp01(player.DigestProgress01) : 1f;
-            string state = player.CanEat ? "CAN EAT" : Seconds(player.DigestLeft);
+            string state = player.CanEat ? Loc.T("hud.can_eat") : Seconds(player.DigestLeft);
             SetValue(digestText, state, pill >= 0.999f ? pillDigestInk : pillWaitInk);
             if (digestBarFill != null) digestBarFill.anchorMax = new Vector2(pill, 1f);
             return true;
@@ -1533,7 +1533,7 @@ public class HUDController : MonoBehaviour
         // HUD v2: the same green the character's body drains in while it digests (digestTint)
         bool v2 = digestBlock != null;
         Color tint = player.digestTint;
-        if (player.CanEat) SetValue(digestText, v2 ? "CAN EAT" : "Ready", v2 ? tint : readyColor);
+        if (player.CanEat) SetValue(digestText, v2 ? Loc.T("hud.can_eat") : Loc.T("hud.ready_2"), v2 ? tint : readyColor);
         else SetValue(digestText, Seconds(player.DigestLeft), tint);
         if (v2 && digestBarFill != null)
         {
@@ -1563,12 +1563,12 @@ public class HUDController : MonoBehaviour
             }
             if (held <= 0) continue;
             if (ItemStatRows) SetItemRow(ItemRow(count++), ItemName(skill.id).ToUpperInvariant(), "\u00D7" + held, waitColor);
-            else SetValue(ItemRow(count++), ItemName(skill.id) + " x" + held, waitColor);
+            else SetValue(ItemRow(count++), Loc.F("hud.x_2", ItemName(skill.id), held), waitColor);
         }
         if (count == 0)
         {
-            if (ItemStatRows) SetItemRow(ItemRow(count++), "ITEMS", "None", noneColor);
-            else SetValue(ItemRow(count++), "None", noneColor);
+            if (ItemStatRows) SetItemRow(ItemRow(count++), Loc.T("hud.items"), Loc.T("hud.none"), noneColor);
+            else SetValue(ItemRow(count++), Loc.T("hud.none"), noneColor);
         }
         for (int i = count; i < itemRows.Count; i++) ItemRowObject(itemRows[i]).SetActive(false);
     }
@@ -1649,14 +1649,14 @@ public class HUDController : MonoBehaviour
     // "0.8s" under ten seconds, "12s" above
     static string Seconds(float seconds)
     {
-        return seconds < 10f ? seconds.ToString("0.0", CultureInfo.InvariantCulture) + "s" : Mathf.CeilToInt(seconds) + "s";
+        return seconds < 10f ? Loc.F("hud.s_2", seconds.ToString("0.0", CultureInfo.InvariantCulture)) : Loc.F("hud.s_2", Mathf.CeilToInt(seconds));
     }
 
     // "shield" -> "Shield"
     static string ItemName(string id)
     {
-        if (id == "brace") return "Life";
-        if (id == "time_machine") return "Time Machine";
+        if (id == "brace") return Loc.T("hud.life_3");
+        if (id == "time_machine") return Loc.T("hud.time_machine");
         return string.IsNullOrEmpty(id) ? "?" : char.ToUpperInvariant(id[0]) + id.Substring(1);
     }
 
@@ -1706,7 +1706,7 @@ public class HUDController : MonoBehaviour
             if (!ready) { returnAt = -1f; return ""; }
             if (returnAt < 0f) returnAt = Time.unscaledTime + flow.returnDelay;
             int left = Mathf.Max(1, Mathf.CeilToInt(returnAt - Time.unscaledTime));
-            return "Returning to the map in " + left + "...";
+            return Loc.F("hud.returning_to_the_map_in", left);
         }
         return levelLoader != null ? levelLoader.NextStepHint : "";   // editor N/P play: "Level 3 in 2..."
     }
@@ -1762,12 +1762,12 @@ public class HUDController : MonoBehaviour
         bool map = CanLeaveToMap;
         string level = levelText != null && levelText.gameObject.activeInHierarchy ? levelText.text : "";
 
-        string title = won ? (target ? "Achieved target!" : gm.EndReason)
-            : died ? "Died"
-            : target ? "Didn't achieve the target" : gm.EndReason;
-        string sub = won ? "Earned $" + gm.PlayerMoney.ToString("N0") + "!"
+        string title = won ? (target ? Loc.T("hud.achieved_target") : gm.EndReason)
+            : died ? Loc.T("hud.died")
+            : target ? Loc.T("hud.didn_t_achieve_the_target") : gm.EndReason;
+        string sub = won ? Loc.F("hud.earned", gm.PlayerMoney.ToString("N0"))
             : died ? gm.EndReason
-            : target ? "$" + Mathf.Max(0, gm.MoneyTarget - gm.PlayerMoney).ToString("N0") + " short" : "";
+            : target ? Loc.F("hud.short", Mathf.Max(0, gm.MoneyTarget - gm.PlayerMoney).ToString("N0")) : "";
         Color subColor = won ? theme.pig : PopupDanger;
 
         // Buttons: after a win, Back to Map [Enter] + Play Again [R]; after a loss, Retry [R] + Back to Map
@@ -1776,13 +1776,13 @@ public class HUDController : MonoBehaviour
             => buttons.Add((style, text, key, click));
         if (won)
         {
-            if (map) AddButton(PopupStyle.Primary, "Back to Map", "Enter", GoToMapAfterWin);
-            if (map) AddButton(PopupStyle.Secondary, "Play Again", "R", RetryLevel);
+            if (map) AddButton(PopupStyle.Primary, Loc.T("hud.back_to_map"), Loc.T("hud.enter"), GoToMapAfterWin);
+            if (map) AddButton(PopupStyle.Secondary, Loc.T("hud.play_again"), Loc.T("hud.r"), RetryLevel);
         }
         else
         {
-            AddButton(PopupStyle.Primary, "Retry", "R", RetryLevel);
-            if (map) AddButton(PopupStyle.Secondary, "Back to Map", "Esc", LeaveAfterLoss);
+            AddButton(PopupStyle.Primary, Loc.T("hud.retry"), Loc.T("hud.r"), RetryLevel);
+            if (map) AddButton(PopupStyle.Secondary, Loc.T("hud.back_to_map"), Loc.T("hud.esc"), LeaveAfterLoss);
         }
 
         // Rows top-down, 20 px apart: (height, builder at the row's center y)
@@ -1799,10 +1799,10 @@ public class HUDController : MonoBehaviour
         if (levelLoader != null && levelLoader.Waves)
         {
             Row(30f, (card, y) => endRecord = PopupText(card, "Record", gm.NewRecordLine, 24f, FontStyles.Bold, theme.pig, new Vector2(0f, y)));
-            Row(24f, (card, y) => PopupText(card, "Banked", won ? "$" + gm.PlayerMoney.ToString("N0") + " to your wallet" : "No gold banked (round lost)", 18f, FontStyles.Normal, theme.title, new Vector2(0f, y)));
+            Row(24f, (card, y) => PopupText(card, "Banked", won ? Loc.F("hud.to_your_wallet", gm.PlayerMoney.ToString("N0")) : Loc.T("hud.no_gold_banked_round_lost"), 18f, FontStyles.Normal, theme.title, new Vector2(0f, y)));
         }
         if (gm.MinerMoney > 0)
-            Row(24f, (card, y) => PopupText(card, "Miner", "Miner $" + gm.MinerMoney.ToString("N0"), 18f, FontStyles.Normal, theme.title, new Vector2(0f, y)));
+            Row(24f, (card, y) => PopupText(card, "Miner", Loc.F("hud.miner", gm.MinerMoney.ToString("N0")), 18f, FontStyles.Normal, theme.title, new Vector2(0f, y)));
         if (buttons.Count > 0)
             Row(PopupButtonHeight, (card, y) => EndButtons(card, y, buttons));
         if (won) Row(24f, (card, y) => endFooter = PopupText(card, "Footer", "", 18f, FontStyles.Normal, theme.title, new Vector2(0f, y)));
@@ -1830,12 +1830,10 @@ public class HUDController : MonoBehaviour
         string gray = "#" + ColorUtility.ToHtmlStringRGB(theme.title);
         string pink = "#" + ColorUtility.ToHtmlStringRGB(theme.pig);
 
-        TMP_Text you = PopupText(card, "You", "<size=16><color=" + gray + "><cspace=2>YOU</cspace></color></size>  <color="
-            + pink + ">$" + gm.PlayerMoney.ToString("N0") + "</color>", 30f, FontStyles.Bold, Color.white, new Vector2(0f, y + 18f));
+        TMP_Text you = PopupText(card, "You", Loc.F("hud.you", gray, pink, gm.PlayerMoney.ToString("N0")), 30f, FontStyles.Bold, Color.white, new Vector2(0f, y + 18f));
         you.rectTransform.sizeDelta = new Vector2(width, you.rectTransform.sizeDelta.y);
         you.alignment = TextAlignmentOptions.Left;
-        TMP_Text goal = PopupText(card, "Target", "<size=16><color=" + gray + "><cspace=2>TARGET</cspace></color></size>  $"
-            + gm.MoneyTarget.ToString("N0"), 30f, FontStyles.Bold, Color.white, new Vector2(0f, y + 18f));
+        TMP_Text goal = PopupText(card, "Target", Loc.F("hud.target_3", gray, gm.MoneyTarget.ToString("N0")), 30f, FontStyles.Bold, Color.white, new Vector2(0f, y + 18f));
         goal.rectTransform.sizeDelta = new Vector2(width, goal.rectTransform.sizeDelta.y);
         goal.alignment = TextAlignmentOptions.Right;
 
@@ -1870,7 +1868,7 @@ public class HUDController : MonoBehaviour
         {
             Button made = PopupButton(rect, b.style, b.text, b.key, new Vector2(width, PopupButtonHeight), new Vector2(x, 0f), b.click);
             // Enter and R are handled by HandlePopupKeys / GameManager; Esc (Back to Map after a loss) is this button's own
-            if (b.key == "Esc") KeyHotkeys.Bind(made, UnityEngine.InputSystem.Key.Escape);
+            if (b.key == Loc.T("hud.esc")) KeyHotkeys.Bind(made, UnityEngine.InputSystem.Key.Escape);
             x += width + gap;
         }
     }

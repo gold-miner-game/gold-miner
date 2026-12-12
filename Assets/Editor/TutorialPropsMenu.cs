@@ -195,7 +195,7 @@ public static class TutorialPropsMenu
     }
 
     // The end of the dodge tutorial: after the 4th dodged hook the EvilMeowmeow says
-    // Assets/Story/squeezeYou.txt, then the Squeeze starts: two presses close in from the sides,
+    // Assets/Resources/Localization/eng/Story/squeezeYou.txt, then the Squeeze starts: two presses close in from the sides,
     // new hook holes open between the level's hooks, the hooks speed up. Surviving it wins
     [MenuItem("Tools/Gold Miner/Tutorial Squeeze", false, 107)]
     [MenuItem("GameObject/Gold Miner/Tutorial Squeeze", false, 17)]
@@ -204,7 +204,7 @@ public static class TutorialPropsMenu
         TutorialDialogue dialogue = CreateStoryStep("SqueezeStory", SurvivalHookAI.DodgedEvent);
         TutorialStep step = dialogue.GetComponent<TutorialStep>();
         step.startEventCount = 4;
-        dialogue.scriptFile = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Story/squeezeYou.txt");
+        dialogue.scriptFile = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Resources/Localization/eng/Story/squeezeYou.txt");
         dialogue.hideResult = false;
         dialogue.leaveWhenDone = false;   // the level goes on: the squeeze comes next
 
@@ -239,7 +239,7 @@ public static class TutorialPropsMenu
     }
 
     // The squeeze's way out: once the player is down to their last Life, a friendly Meowmeow says
-    // Assets/Story/niceMeowmeow.txt; then the left press slides away and the Exit appears where it
+    // Assets/Resources/Localization/eng/Story/niceMeowmeow.txt; then the left press slides away and the Exit appears where it
     // was. Reaching it wins the level. Needs the Squeeze (Tutorial Squeeze) in the scene
     [MenuItem("Tools/Gold Miner/Tutorial Rescue", false, 108)]
     [MenuItem("GameObject/Gold Miner/Tutorial Rescue", false, 18)]
@@ -253,7 +253,7 @@ public static class TutorialPropsMenu
         }
 
         TutorialDialogue dialogue = CreateStoryStep("NiceStory", SqueezePhase.RescueEvent);
-        dialogue.scriptFile = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Story/niceMeowmeow.txt");
+        dialogue.scriptFile = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Resources/Localization/eng/Story/niceMeowmeow.txt");
         dialogue.hideResult = false;
         dialogue.leaveWhenDone = false;   // the level goes on: the exit opens next
         TutorialDialogue.Character friend = dialogue.characters[0];
@@ -278,7 +278,7 @@ public static class TutorialPropsMenu
         Selection.activeGameObject = dialogue.gameObject;
     }
 
-    // The block tutorial (level_01b_block): J.K. Rolling (the Cat) tells Assets/Story/ProfessorCat.txt
+    // The block tutorial (level_01b_block): J.K. Rolling (the Cat) tells Assets/Resources/Localization/eng/Story/ProfessorCat.txt
     // when the level starts; then the first time a hook takes aim the game freezes on the player
     // with a legacy SPACE callout (now stale: K blocks); the destroy stage points at a miner
     [MenuItem("Tools/Gold Miner/Tutorial Skills", false, 109)]
@@ -290,7 +290,7 @@ public static class TutorialPropsMenu
         TutorialDialogue dialogue = CreateStoryStep("ProfessorStory", "");
         TutorialStep story = dialogue.GetComponent<TutorialStep>();
         story.startOn = TutorialStep.StartTrigger.LevelStart;
-        dialogue.scriptFile = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Story/ProfessorCat.txt");
+        dialogue.scriptFile = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Resources/Localization/eng/Story/ProfessorCat.txt");
         dialogue.hideResult = false;
         dialogue.leaveWhenDone = false;   // the lesson comes next
         TutorialDialogue.Character professor = dialogue.characters[0];
@@ -323,7 +323,7 @@ public static class TutorialPropsMenu
     }
 
     // The store's introduction (open the Store scene first, with its UI built: Tools > Gold Miner >
-    // Build Store UI). First visit: compact DEN talk in Assets/Story/storeIntroduction.txt;
+    // Build Store UI). First visit: compact DEN talk in Assets/Resources/Localization/eng/Story/storeIntroduction.txt;
     // #point_wallet / #point_goods / #point_leave light the store; #choice / #if branch the buy dare.
     [MenuItem("Tools/Gold Miner/Tutorial Store Intro", false, 111)]
     [MenuItem("GameObject/Gold Miner/Tutorial Store Intro", false, 21)]
@@ -335,7 +335,7 @@ public static class TutorialPropsMenu
         story.onlyFirstTime = true;
         story.freezeGame = false;   // nothing to freeze, and the store keeps working
         story.darkness = 0.7f;
-        dialogue.scriptFile = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Story/storeIntroduction.txt");
+        dialogue.scriptFile = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Resources/Localization/eng/Story/storeIntroduction.txt");
         dialogue.useLines = false;
         dialogue.onScreen = true;
         dialogue.besideBox = true;

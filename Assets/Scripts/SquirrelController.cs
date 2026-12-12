@@ -12,7 +12,7 @@ public class SquirrelController : PlayerCharacter
     [Range(0f, 1f)] public float firmSpeedMultiplier = .5f;
 
     public override bool HasSkill => tail != null && tail.isActiveAndEnabled;
-    public override string SkillName => "hold for firm tail";
+    public override string SkillName => Loc.T("skills.hold_for_firm_tail");
     public override bool SkillActive => TailFirm;
     public override float SkillReadyIn => 0f;
     public override float SkillWait => 0f;

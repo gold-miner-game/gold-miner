@@ -36,7 +36,7 @@ public class RhinoController : PlayerCharacter
     public Vector2 ChargeDirection => chargeVelocity.sqrMagnitude > .0001f ? chargeVelocity.normalized : chargeHeading;
     HulkChargeGuard chargeGuard;
     public override bool HasSkill => true;
-    public override string SkillName => "charge";
+    public override string SkillName => Loc.T("skills.charge");
     public override bool SkillActive => IsCharging;
     public override float SkillReadyIn => IsCharging
         ? Mathf.Max(0f, skillDuration - (Time.time - chargeStarted)) + Mathf.Max(0f, ScaledCooldown)

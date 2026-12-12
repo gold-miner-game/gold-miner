@@ -189,7 +189,7 @@ public class MazeRuntime : MonoBehaviour
 
             var portal = go.AddComponent<LevelPortal>();
             portal.Init(nodeId, 0, 0, prereq, data.TileSize, this);
-            portal.lockedHint = "Clear " + (string.IsNullOrEmpty(prereq) ? "the previous level" : prereq) + " first";
+            portal.lockedHint = Loc.F("map.clear_first", (string.IsNullOrEmpty(prereq) ? Loc.T("map.the_previous_level") : prereq));
             ById[e.id] = go;
         }
     }
@@ -335,7 +335,7 @@ public class MazeRuntime : MonoBehaviour
         const float bw = 140f;
         const float bh = 32f;
         Rect r = new Rect(Screen.width - bw - 16f, Screen.height - bh - 16f, bw, bh);
-        if (!GUI.Button(r, "Reset progress")) return;
+        if (!GUI.Button(r, Loc.T("map.reset_progress"))) return;
 
         ProgressStore.ResetAll();
         if (GameFlow.Instance != null) GameFlow.Instance.OpenMap();

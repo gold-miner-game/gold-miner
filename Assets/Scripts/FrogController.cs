@@ -16,7 +16,7 @@ public class FrogController : PlayerCharacter
 
     public bool IsTurning => heading.sqrMagnitude > 0f && Time.time < moveAllowedAt;
     public override bool HasSkill => tongue != null && tongue.isActiveAndEnabled;
-    public override string SkillName => "tongue";
+    public override string SkillName => Loc.T("skills.tongue");
     public override bool SkillActive => TongueOut;
     public override float SkillReadyIn => 0f;
     public override float SkillWait => 0f;

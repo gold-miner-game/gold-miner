@@ -23,7 +23,9 @@ public class SoundPanel : MonoBehaviour
     int keyRow;           // keyboard: the volume row Up / Down picks, Left / Right changes
     float openedAt;       // keys wait a moment, so the key that opened the card doesn't act on it
     static readonly SoundDirector.Volume[] Channels = { SoundDirector.Volume.Music, SoundDirector.Volume.Sfx, SoundDirector.Volume.Ui };
-    static readonly string[] Names = { "Music", "Sound effects", "Menu sounds" };
+    static string[] Names { get { if (NamesLocalized == null) NamesLocalized = new string[] { Loc.T("menu.music"), Loc.T("menu.sound_effects"), Loc.T("menu.menu_sounds") }; return NamesLocalized; } }
+
+    static string[] NamesLocalized;
     static readonly string[] Icons = { "Music/Icon_Note", "Music/Icon_Bell", "Music/Icon_Hand" };
 
     GUIStyle card, paper, title, label, small, percent, ink, inkSmall, thumb, emptyStyle;
@@ -119,8 +121,8 @@ public class SoundPanel : MonoBehaviour
         GUI.Box(box, GUIContent.none, card);
 
         float x = box.x + 34f, w = box.width - 68f, y = box.y + 20f;
-        GUI.Label(new Rect(x, y, w, 46f), "Sound", title);
-        GUI.Label(new Rect(x, y + 30f, w, 22f), "Up/Down pick   Left/Right volume   M mute   Q/E song", small);
+        GUI.Label(new Rect(x, y, w, 46f), Loc.T("menu.sound"), title);
+        GUI.Label(new Rect(x, y + 30f, w, 22f), Loc.T("menu.up_down_pick_left_right_volume_m_2"), small);
         y += 58f;
 
         for (int i = 0; i < Channels.Length; i++)
@@ -140,7 +142,7 @@ public class SoundPanel : MonoBehaviour
         }
         Texture mi = mute ? muted : speaker;
         if (mi != null) GUI.DrawTexture(new Rect(muteRect.x + 12f, muteRect.y + 5f, 36f, 36f), mi, ScaleMode.ScaleToFit, true);
-        GUI.Label(new Rect(muteRect.x + 60f, muteRect.y, muteRect.width - 70f, muteRect.height), mute ? "Muted: tap to hear again [M]" : "Mute all [M]", ink);
+        GUI.Label(new Rect(muteRect.x + 60f, muteRect.y, muteRect.width - 70f, muteRect.height), mute ? Loc.T("menu.muted_tap_to_hear_again_m") : Loc.T("menu.mute_all_m"), ink);
         y += 66f;
 
         // Now playing, with back / next
@@ -152,15 +154,15 @@ public class SoundPanel : MonoBehaviour
         {
             GUI.DrawTexture(new Rect(np.x + 8f, np.y + 6f, 50f, 50f), ArtLibrary.RecordFrame(), ScaleMode.ScaleToFit, true);
         }
-        GUI.Label(new Rect(np.x + 66f, np.y + 6f, np.width - 200f, 28f), now != null ? now.title : "No song playing", ink);
+        GUI.Label(new Rect(np.x + 66f, np.y + 6f, np.width - 200f, 28f), now != null ? now.title : Loc.T("menu.no_song_playing"), ink);
         GUI.Label(new Rect(np.x + 67f, np.y + 33f, np.width - 200f, 22f),
-            now == null ? "" : canSkip ? now.style : now.style + "  (fixed here)", inkSmall);
+            now == null ? "" : canSkip ? now.style : Loc.F("menu.fixed_here", now.style), inkSmall);
         GUI.enabled = canSkip;
         if (ArrowButton(new Rect(np.xMax - 124f, np.y + 9f, 54f, 44f), back, "<<")) { SoundDirector.PreviousSong(); Sfx.Ui("ui_click"); }
         if (ArrowButton(new Rect(np.xMax - 64f, np.y + 9f, 54f, 44f), next, ">>")) { SoundDirector.NextSong(); Sfx.Ui("ui_click"); }
         GUI.enabled = true;
 
-        if (KeyCaps.Button(new Rect(box.center.x - 90f, box.yMax - 64f, 180f, 46f), "Done [Enter]")) { Sfx.Ui("ui_click"); Close(); }
+        if (KeyCaps.Button(new Rect(box.center.x - 90f, box.yMax - 64f, 180f, 46f), Loc.T("menu.done_enter"))) { Sfx.Ui("ui_click"); Close(); }
     }
 
     // A paper cap with the painted back / next arrow (faded with the rest when skipping is off)

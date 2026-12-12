@@ -30,6 +30,7 @@ public class ArtCaptureRunner : MonoBehaviour
     bool peel;
     int videoFps;
     float triggerWait = 2.5f;
+    static bool dumpText;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Boot()
@@ -51,6 +52,7 @@ public class ArtCaptureRunner : MonoBehaviour
             else if (args[i] == "-artpeel") pressPeel = true;
             else if (args[i] == "-arttriggerwait" && hasValue) float.TryParse(args[i + 1], NumberStyles.Float, CultureInfo.InvariantCulture, out triggerSeconds);
             else if (args[i] == "-artvideo" && hasValue) int.TryParse(args[i + 1], out videoFps);
+            else if (args[i] == "-arttext") dumpText = true;
         }
         if (string.IsNullOrEmpty(dir)) return;
         var go = new GameObject("Art Capture");
@@ -435,7 +437,31 @@ public class ArtCaptureRunner : MonoBehaviour
         Texture2D shot = ScreenCapture.CaptureScreenshotAsTexture();
         File.WriteAllBytes(Path.Combine(outDir, name + ".png"), shot.EncodeToPNG());
         Destroy(shot);
+        if (dumpText) File.WriteAllText(Path.Combine(outDir, name + ".txt"), TextDump());
         Debug.Log("ART_CAPTURE_SAVED " + name);
+    }
+
+    // "-arttext": beside each shot, NAME.txt lists every uGUI / TextMeshPro text in the loaded scenes
+    // (hidden ones too, marked "-"), one per line in hierarchy order, to compare two builds' words.
+    static string TextDump()
+    {
+        var lines = new System.Collections.Generic.List<string>();
+        var roots = new System.Collections.Generic.List<GameObject>();
+        for (int s = 0; s < SceneManager.sceneCount; s++) roots.AddRange(SceneManager.GetSceneAt(s).GetRootGameObjects());
+        var probe = new GameObject("TextDumpProbe");
+        DontDestroyOnLoad(probe);
+        roots.AddRange(probe.scene.GetRootGameObjects());
+        Destroy(probe);
+        foreach (GameObject root in roots)
+        foreach (Component c in root.GetComponentsInChildren<Component>(true))
+        {
+            string text = c is TMPro.TMP_Text t ? t.text : c is UnityEngine.UI.Text u ? u.text : null;
+            if (text == null) continue;
+            string path = c.transform.name;
+            for (Transform p = c.transform.parent; p != null; p = p.parent) path = p.name + "/" + path;
+            lines.Add((c.gameObject.activeInHierarchy ? "+ " : "- ") + path + " = " + text.Replace("\n", "\\n"));
+        }
+        return string.Join("\n", lines) + "\n";
     }
 }
 

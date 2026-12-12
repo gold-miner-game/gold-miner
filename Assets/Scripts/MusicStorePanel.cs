@@ -63,18 +63,18 @@ public class MusicStorePanel : MonoBehaviour
     {
         switch (MusicLibrary.Buy(song.id))
         {
-            case MusicLibrary.BuyResult.Bought: return message = "Bought " + song.title;
-            case MusicLibrary.BuyResult.AlreadyOwned: return message = "You already own " + song.title;
-            case MusicLibrary.BuyResult.NotEnoughGold: return message = "Not enough gold for " + song.title;
-            default: return message = "Can't buy " + song.title + " now";
+            case MusicLibrary.BuyResult.Bought: return message = Loc.F("music.bought", song.title);
+            case MusicLibrary.BuyResult.AlreadyOwned: return message = Loc.F("music.you_already_own", song.title);
+            case MusicLibrary.BuyResult.NotEnoughGold: return message = Loc.F("music.not_enough_gold_for", song.title);
+            default: return message = Loc.F("music.can_t_buy_now", song.title);
         }
     }
 
     public string Pick(string id)
     {
-        if (!MusicLibrary.Select(id)) return message = "Buy it first";
+        if (!MusicLibrary.Select(id)) return message = Loc.T("music.buy_it_first");
         MusicLibrary.Song song = MusicLibrary.Find(id);
-        return message = song != null ? "Now playing: " + song.title : "Back to the game's own music";
+        return message = song != null ? Loc.F("music.now_playing", song.title) : Loc.T("music.back_to_the_game_s_own_music");
     }
 
     // --- The look: a cut-paper record shop (art lead) ------------------------------------------------
@@ -146,10 +146,10 @@ public class MusicStorePanel : MonoBehaviour
         GUI.Box(box, GUIContent.none, cardStyle);
 
         float x = box.x + 30f, w = box.width - 60f, y = box.y + 18f;
-        GUI.Label(new Rect(x, y, w, 44f), node != null ? node.displayName : "Music Store", titleStyle);
+        GUI.Label(new Rect(x, y, w, 44f), node != null ? node.displayName : Loc.T("music.music_store"), titleStyle);
         y += 46f;
         CrossLevelStatus wallet = CrossLevelStatus.Active;
-        GUI.Label(new Rect(x, y, w, 24f), "Wallet  " + (wallet != null ? wallet.WalletLabel() : "$0"), noteStyle);
+        GUI.Label(new Rect(x, y, w, 24f), Loc.F("music.wallet", (wallet != null ? wallet.WalletLabel() : "$0")), noteStyle);
         y += 32f;
 
         string picked = MusicLibrary.SelectedId;
@@ -189,8 +189,8 @@ public class MusicStorePanel : MonoBehaviour
             bool isPick = owned && picked == song.id;
             bool hearing = now != null && now.file == song.id;
             Split(song.title, out string title, out string style);
-            string price = owned ? "Owned" : free ? "Free" : "$" + song.price.ToString("N0");
-            string action = isPick ? null : !owned && !free ? "Buy" : "Pick";
+            string price = owned ? Loc.T("music.owned") : free ? Loc.T("music.free") : "$" + song.price.ToString("N0");
+            string action = isPick ? null : !owned && !free ? Loc.T("music.buy") : Loc.T("music.pick");
             System.Action act = () =>
             {
                 if (owned) Pick(song.id);
@@ -205,12 +205,12 @@ public class MusicStorePanel : MonoBehaviour
                 if (rowAction && action != null) { Sfx.Ui("ui_click"); act(); }
             }
         }
-        if (songs.Count == 0) GUI.Label(new Rect(0f, 0f, view.width, RowH), "No songs for sale yet", noteStyle);
+        if (songs.Count == 0) GUI.Label(new Rect(0f, 0f, view.width, RowH), Loc.T("music.no_songs_for_sale_yet"), noteStyle);
         GUI.EndScrollView();
 
         GUI.Label(new Rect(x, box.yMax - 104f, w, 30f), message, noteStyle);
-        GUI.Label(new Rect(x, box.yMax - 24f, w, 20f), "Up/Down pick   Enter / E pick or buy   Q/R radio song   Esc leave", noteStyle);
-        if (Button(new Rect(box.center.x - 90f, box.yMax - 64f, 180f, 46f), "Leave [Esc]")) Leave();
+        GUI.Label(new Rect(x, box.yMax - 24f, w, 20f), Loc.T("music.up_down_pick_enter_e_pick_or"), noteStyle);
+        if (Button(new Rect(box.center.x - 90f, box.yMax - 64f, 180f, 46f), Loc.T("music.leave_esc"))) Leave();
     }
 
     // The keyboard's row: a gold bar down its left edge
@@ -232,7 +232,7 @@ public class MusicStorePanel : MonoBehaviour
         float controlsX = r.xMax - 126f - (selected ? 0f : 126f);
         float tx = r.x + r.height + 6f;
         float textW = controlsX - tx - 10f;
-        GUI.Label(new Rect(tx, r.y, textW, r.height), "Radio", rowStyle);
+        GUI.Label(new Rect(tx, r.y, textW, r.height), Loc.T("music.radio"), rowStyle);
 
         bool wasEnabled = GUI.enabled;
         GUI.enabled = wasEnabled && selected && SoundDirector.CanSkip;
@@ -247,7 +247,7 @@ public class MusicStorePanel : MonoBehaviour
             Sfx.Ui("ui_click");
         }
         GUI.enabled = wasEnabled;
-        if (!selected && Button(new Rect(r.xMax - 126f, r.y + 9f, 120f, r.height - 18f), "Pick")) Pick(null);
+        if (!selected && Button(new Rect(r.xMax - 126f, r.y + 9f, 120f, r.height - 18f), Loc.T("music.pick"))) Pick(null);
     }
 
     // One paper strip: art, title over style, the Playing / picked stamps, price, the action button
@@ -271,8 +271,8 @@ public class MusicStorePanel : MonoBehaviour
         // the stamps: what you hear, and what you picked
         var stamp = new Rect(right - priceW - stampW, r.y, stampW, r.height);
         if (isPick && starArt != null) GUI.DrawTexture(new Rect(stamp.center.x - 15f, r.y + 4f, 30f, 30f), starArt, ScaleMode.ScaleToFit, true);
-        if (hearing) GUI.Label(new Rect(stamp.x, isPick ? r.y + 32f : r.y, stampW, isPick ? 22f : r.height), "Playing", stampStyle);
-        else if (isPick) GUI.Label(new Rect(stamp.x, r.y + 32f, stampW, 22f), "Picked", stampStyle);
+        if (hearing) GUI.Label(new Rect(stamp.x, isPick ? r.y + 32f : r.y, stampW, isPick ? 22f : r.height), Loc.T("music.playing"), stampStyle);
+        else if (isPick) GUI.Label(new Rect(stamp.x, r.y + 32f, stampW, 22f), Loc.T("music.picked"), stampStyle);
 
         if (price != "") GUI.Label(new Rect(right - priceW, r.y, priceW - 10f, r.height), price, priceStyle);
         if (action != null && Button(new Rect(right + 6f, r.y + 9f, 120f, r.height - 18f), action)) onClick();

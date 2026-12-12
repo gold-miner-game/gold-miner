@@ -22,7 +22,9 @@ public static class SurvivalScoreboard
     public const string LocalKey = "survival_scoreboard";
     public const int MaxRows = 20;
 
-    static readonly string[] championNames = { "Mr. Hyde", "JK. Rolling", "Scrat", "Rero Rero", "Elsa", "Hulk" };
+    static string[] championNames { get { if (championNamesLocalized == null) championNamesLocalized = new string[] { Loc.T("survival.mr_hyde"), Loc.T("survival.jk_rolling"), Loc.T("survival.scrat"), Loc.T("survival.rero_rero"), Loc.T("survival.elsa"), Loc.T("survival.hulk") }; return championNamesLocalized; } }
+
+    static string[] championNamesLocalized;
 
     [Serializable]
     public class Entry
@@ -132,7 +134,7 @@ public static class SurvivalScoreboard
     {
         name = (name ?? "").Trim();
         if (name.Length > 16) name = name.Substring(0, 16);
-        return name.Length == 0 ? "Player" : name;
+        return name.Length == 0 ? Loc.T("survival.player") : name;
     }
 
     // ---- The shared board (Supabase REST: POST / PATCH / GET on <url>/rest/v1/<table>) ----
@@ -204,15 +206,15 @@ public static class SurvivalScoreboard
         var rightHead = new GUIStyle(head) { alignment = TextAnchor.MiddleRight };
 
         GUI.Label(new Rect(x, y, cRank, rowH), "#", head);
-        GUI.Label(new Rect(x + cRank + cIcon, y, cName, rowH), "Name", head);
-        GUI.Label(new Rect(x + w - cMoney - cTime, y, cTime, rowH), "Time", rightHead);
-        GUI.Label(new Rect(x + w - cMoney, y, cMoney, rowH), "Gold", rightHead);
+        GUI.Label(new Rect(x + cRank + cIcon, y, cName, rowH), Loc.T("survival.name"), head);
+        GUI.Label(new Rect(x + w - cMoney - cTime, y, cTime, rowH), Loc.T("survival.time_2"), rightHead);
+        GUI.Label(new Rect(x + w - cMoney, y, cMoney, rowH), Loc.T("survival.gold_2"), rightHead);
         y += rowH;
         Rule(new Rect(x, y - 2f, w, 2f));   // art: a stitched rule under the heading
 
         if (rows.Count == 0)
         {
-            if (firstRow == 0) GUI.Label(new Rect(x, y, w, rowH), Status == State.Loading ? "Loading..." : "No runs yet", cell);
+            if (firstRow == 0) GUI.Label(new Rect(x, y, w, rowH), Status == State.Loading ? Loc.T("survival.loading") : Loc.T("survival.no_runs_yet"), cell);
             return;
         }
         for (int i = firstRow; i < rows.Count && i < firstRow + maxRows; i++)

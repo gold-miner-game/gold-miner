@@ -38,7 +38,7 @@ public class CatController : PlayerCharacter
     public float RollCooldown => (Record is CatStatus s ? s.getRollCooldown() : cooldown) * CooldownScale;
 
     public override bool HasSkill => SkillUnlockSummary.RollUnlocked;
-    public override string SkillName => "roll";
+    public override string SkillName => Loc.T("skills.roll");
     public override bool SkillActive => IsRolling;
     public override float SkillReadyIn => CooldownRemaining;
     public override float SkillWait => Mathf.Max(.001f, RollDuration) + Mathf.Max(0f, RollCooldown);

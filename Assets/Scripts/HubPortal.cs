@@ -154,7 +154,7 @@ public class HubPortal : MonoBehaviour
         // A story film opening the map (first visit after the tutorial) plays first: the reveal, its
         // hint and the camera focus follow once it is over, instead of drawing over the film
         while (FilmScreen.Playing) yield return null;
-        hub.ShowHint(Node.displayName + " appears!");
+        hub.ShowHint(Loc.F("map.appears", Node.displayName));
         if (!ProgressStore.WasRevealed(Node.id)) hub.FocusPortal(this);
         star.enabled = true;
         label.enabled = true;
@@ -184,8 +184,7 @@ public class HubPortal : MonoBehaviour
         {
             PlayAnalytics.LockedPortal(Node.id, 0);
             Sfx.Play("denied", transform.position);   // sound
-            hub.ShowHint((PrerequisiteIsBattle() ? "Beat " : "Visit ") + PrerequisiteNames()
-                         + " first to unlock " + Node.displayName);
+            hub.ShowHint(Loc.F("map.first_to_unlock", (PrerequisiteIsBattle() ? Loc.T("map.beat") : Loc.T("map.visit")) + PrerequisiteNames(), Node.displayName));
             return;
         }
         armed = false;
@@ -208,7 +207,7 @@ public class HubPortal : MonoBehaviour
             MapNode n = map != null ? map.Find(ids[i]) : null;
             names[i] = n != null ? n.displayName : ids[i];
         }
-        return names.Length == 0 ? "the levels before" : string.Join(" or ", names);
+        return names.Length == 0 ? Loc.T("map.the_levels_before") : string.Join(Loc.T("map.or"), names);
     }
 
     bool PrerequisiteIsBattle()

@@ -17,17 +17,17 @@ public static class CharacterUnlocks
         if (index < 0 || index >= Count) return false;
         if (IsUnlocked(index)) return true; // Repeat clicks and the console override never charge.
         int price = Price(index);
-        if (price <= 0) { message = "This character is not available yet."; return false; }
+        if (price <= 0) { message = Loc.T("characters.this_character_is_not_available_yet"); return false; }
         CrossLevelStatus wallet = CrossLevelStatus.Ensure();
         int balance = wallet.getWallet();
         if (balance < price)
         {
-            message = "Need $" + (price - balance).ToString("N0") + " more to unlock this character.";
+            message = Loc.F("characters.need_more_to_unlock_this_character", (price - balance).ToString("N0"));
             return false;
         }
         wallet.addWallet(-price);
         ProgressStore.MarkCompleted(Key(index));
-        message = "Character unlocked! Select them to play.";
+        message = Loc.T("characters.character_unlocked_select_them_to_play");
         return true;
     }
 }

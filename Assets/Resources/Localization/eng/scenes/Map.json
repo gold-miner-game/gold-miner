@@ -1,0 +1,16 @@
+{
+  "scenes/Map.MapCanvas/Title": "WORLD MAP",
+  "scenes/Map.MapCanvas/Nodes/Node_role_pick/Label": "Pick Character",
+  "scenes/Map.MapCanvas/Nodes/Node_store_1/Label": "Store",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_01/Label": "Level 1",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_02/Label": "Level 2",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_03/Label": "Level 3",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_04/Label": "Level 4",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_05/Label": "Level 5",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_06/Label": "Level 6",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_07/Label": "Level 7",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_08/Label": "Level 8",
+  "scenes/Map.MapCanvas/Nodes/Node_survival/Label": "Survive Mode",
+  "scenes/Map.MapCanvas/MenuButton/Label": "Menu",
+  "scenes/Map.MapCanvas/ResetButton/Label": "Reset progress"
+}

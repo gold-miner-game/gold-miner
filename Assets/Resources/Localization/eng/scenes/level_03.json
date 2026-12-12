@@ -1,0 +1,6 @@
+{
+  "scenes/level_03.Tutorial/MoneyTargetIntro/UIOverlay/UICallout/Label": "Reach the red flag target to pass.",
+  "scenes/level_03.Tutorial/Eat/Callout/Label": "eat the gold",
+  "scenes/level_03.Tutorial/EatDiamond/Callout/Label": "eat the diamonds",
+  "scenes/level_03.Tutorial/Digest/UIOverlay/UICallout/Label": "Digest takes time."
+}
