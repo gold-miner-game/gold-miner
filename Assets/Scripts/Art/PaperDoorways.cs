@@ -11,13 +11,15 @@ using UnityEngine.SceneManagement;
 //
 // A doorway is found from the rocks, so it follows the level designer's layout: a wall end, and another
 // rock across a walkable gap (0.9 - 2.8 units) with no rock between them, where some treasure behind the
-// gap is enclosed: every way out of it runs into stone except through that gap. Sealed pens (Level 2
-// "Hold the Line") and plain gaps between walls are left alone.
+// gap is enclosed by that cave's own walls (a small stand-alone set, within 2.6 units): every way out of it
+// runs into them except through that gap. Sealed pens (Level 2 "Hold the Line"), plain gaps between walls
+// and a maze's dead ends and alcoves (they open onto a narrow hall, not open floor; Level 8 "Maze") are left alone.
 public class PaperDoorways : MonoBehaviour
 {
     const float Reach = 0.48f;          // rocks this close are one wall (PaperRocks' packing reach)
     const float RockRadius = 0.27f;     // what a ray treats as stone round a rock centre
     const float MinGap = 0.9f, MaxGap = 2.8f;
+    const int MaxCaveRocks = 80;        // a cave is a small set of walls of its own (Slit Caves' biggest is about 60)
     static readonly Color TrackTint = new Color(0.72f, 0.67f, 0.6f, 0.9f);
 
     static PaperDoorways instance;
@@ -78,11 +80,29 @@ public class PaperDoorways : MonoBehaviour
                     { drop.Add((a, b)); break; }
             }
         foreach ((int a, int b) in drop) { near[a].Remove(b); near[b].Remove(a); }
+        // the walls (connected rocks), and how many rocks each has: a cave is a small stand-alone set of
+        // walls; a maze's walls are one big net, and its dead ends are not caves
+        var comp = new int[n];
+        var compSize = new List<int>();
+        for (int i = 0; i < n; i++) comp[i] = -1;
+        for (int i = 0; i < n; i++)
+        {
+            if (comp[i] >= 0) continue;
+            int id = compSize.Count, size = 0;
+            var stack = new Stack<int>();
+            stack.Push(i); comp[i] = id;
+            while (stack.Count > 0)
+            {
+                int k = stack.Pop(); size++;
+                foreach (int m in near[k]) if (comp[m] < 0) { comp[m] = id; stack.Push(m); }
+            }
+            compSize.Add(size);
+        }
 
         var doors = new List<Door>();
         for (int e = 0; e < n; e++)
         {
-            if (near[e].Count != 1) continue;
+            if (near[e].Count != 1 || compSize[comp[e]] > MaxCaveRocks) continue;
             Vector2 outward = (at[e] - at[near[e][0]]).normalized;
             // partners across a walkable gap, nearest first; the first that opens into an enclosed cave wins
             var partners = new List<int>();
@@ -108,9 +128,9 @@ public class PaperDoorways : MonoBehaviour
                 {
                     float side = Vector2.Dot(t - mid, normal);
                     if ((t - mid).sqrMagnitude > 9f || Mathf.Abs(side) < 0.2f) continue;
-                    if (Enclosed(t, at, at[e], at[p])) { inward = side > 0f ? normal : -normal; break; }
+                    if (Enclosed(t, at, comp, comp[e], at[e], at[p])) { inward = side > 0f ? normal : -normal; break; }
                 }
-                if (inward == null) continue;
+                if (inward == null || !OpenOutside(mid, -inward.Value, at)) continue;
                 SpriteRenderer look = rocks[e].GetComponent<SpriteRenderer>();
                 doors.Add(new Door { a = at[e], b = at[p], inward = inward.Value,
                     order = look != null ? look.sortingOrder : 0, layer = look != null ? look.sortingLayerID : 0 });
@@ -137,10 +157,10 @@ public class PaperDoorways : MonoBehaviour
 
     // Treasure at t is inside a cave whose only way out is the gap a-b: rays from it run into stone,
     // except those that leave through the gap
-    static bool Enclosed(Vector2 t, Vector2[] at, Vector2 a, Vector2 b)
+    static bool Enclosed(Vector2 t, Vector2[] at, int[] comp, int cave, Vector2 a, Vector2 b)
     {
         const int Rays = 32;
-        const float Far = 3.5f, Step = 0.06f;
+        const float Far = 2.6f, Step = 0.06f;
         int throughDoor = 0, open = 0;
         for (int r = 0; r < Rays; r++)
         {
@@ -151,11 +171,35 @@ public class PaperDoorways : MonoBehaviour
             {
                 Vector2 p = t + dir * s, q = t + dir * (s - Step);
                 if (Crosses(q, p, a, b)) { throughDoor++; done = true; break; }
-                foreach (Vector2 c in at) if ((p - c).sqrMagnitude < RockRadius * RockRadius) { done = true; break; }
+                for (int c = 0; c < at.Length && !done; c++)
+                    if ((p - at[c]).sqrMagnitude < RockRadius * RockRadius) { if (comp[c] != cave) open++; done = true; }
             }
             if (!done) open++;
         }
         return throughDoor > 0 && open <= 1;
+    }
+
+    // A cave's doorway opens onto open floor; a maze's alcove opens onto a narrow hall with a wall across.
+    // Most rays fanning out from the doorway (within 60 degrees of straight out) must run 2.4 units clear
+    static bool OpenOutside(Vector2 mid, Vector2 outward, Vector2[] at)
+    {
+        const int Rays = 13;
+        const float Far = 2.4f, Step = 0.08f;
+        float baseAngle = Mathf.Atan2(outward.y, outward.x);
+        int clear = 0;
+        for (int r = 0; r < Rays; r++)
+        {
+            float ang = baseAngle + Mathf.Lerp(-60f, 60f, r / (Rays - 1f)) * Mathf.Deg2Rad;
+            Vector2 dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+            bool hit = false;
+            for (float s = 0.3f; s <= Far && !hit; s += Step)
+            {
+                Vector2 p = mid + dir * s;
+                foreach (Vector2 c in at) if ((p - c).sqrMagnitude < RockRadius * RockRadius) { hit = true; break; }
+            }
+            if (!hit) clear++;
+        }
+        return clear >= Rays * 0.7f;
     }
 
     static bool Crosses(Vector2 p1, Vector2 p2, Vector2 q1, Vector2 q2)

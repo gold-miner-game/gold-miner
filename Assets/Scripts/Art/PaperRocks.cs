@@ -407,6 +407,9 @@ public class PaperRocks : MonoBehaviour
         chain.plans.Clear();
         treasure.Clear();
         Scene scene = chain.nodes.Count > 0 && chain.nodes[0].rock != null ? chain.nodes[0].rock.gameObject.scene : default;
+        laneRocks.Clear();
+        foreach (Node other in tracked)
+            if (other.rock != null && other.active && other.rock.gameObject.scene == scene) laneRocks.Add(other.at);
         foreach (Treasure t in FindObjectsByType<Treasure>(FindObjectsSortMode.None))
         {
             if (t == null || t.gameObject.scene != scene) continue;
@@ -444,6 +447,27 @@ public class PaperRocks : MonoBehaviour
     const float MinDiameter = 0.44f;   // a 0.4 rock and a little paper round it
     // the treasure lying in this wall's scene when it was packed: where it is, and its size
     readonly List<(Vector2 at, float radius)> treasure = new List<(Vector2, float)>();
+    // every rock of the wall's scene when it was packed, to measure the lane across from a stone
+    readonly List<Vector2> laneRocks = new List<Vector2>();
+    const float MinLane = 1.0f;   // a lane between walls always shows at least this much floor
+    // The widest stone that fits at a point of a wall running along `along` without narrowing the lane to the
+    // wall across below MinLane (a maze's 1.5 lanes read as lanes, not as cracks between boulders). Rocks
+    // across the lane sit to the side of the wall, not along it; both walls' stones may swell, so each gets half
+    float LaneRoom(Vector2 at, Vector2 along)
+    {
+        Vector2 side = new Vector2(-along.y, along.x);
+        float across = float.PositiveInfinity;
+        foreach (Vector2 r in laneRocks)
+        {
+            Vector2 v = r - at;
+            float s = Mathf.Abs(Vector2.Dot(v, side));
+            if (s < 0.45f || Mathf.Abs(Vector2.Dot(v, along)) > 0.6f) continue;
+            across = Mathf.Min(across, s);
+        }
+        // only a walkable lane counts: a pen's inside (narrower than a hero can walk) keeps its stones
+        if (across < 1.6f) return float.PositiveInfinity;
+        return across - MinLane;   // centre to centre minus the floor to keep: this stone's share and the other's
+    }
     // The widest stone that fits at a point without covering any treasure
     float Room(Vector2 at)
     {
@@ -573,6 +597,14 @@ public class PaperRocks : MonoBehaviour
             // path then simply gets more stones, so the wall stays covered)
             float room = Room(PointAt(points, arc, Mathf.Min(usable, cursor + diameter * 0.5f)));
             if (room < diameter) diameter = Mathf.Min(remaining, Mathf.Max(FillerMinimum, room));
+            // and in a narrow lane (a maze) a big stone would make the lane look like a crack: keep it slimmer
+            Vector2 here = PointAt(points, arc, Mathf.Min(usable, cursor + diameter * 0.5f));
+            Vector2 along = (Vector2)(PointAt(points, arc, Mathf.Min(length, cursor + diameter * 0.5f + 0.1f)) - PointAt(points, arc, Mathf.Max(0f, cursor + diameter * 0.5f - 0.1f)));
+            if (along.sqrMagnitude > 0.0001f)
+            {
+                float lane = LaneRoom(here, along.normalized);
+                if (lane < diameter) diameter = Mathf.Min(remaining, Mathf.Max(FillerMinimum, lane));
+            }
             diameters.Add(diameter);
             cursor += diameter;
             if (cursor >= usable) break;

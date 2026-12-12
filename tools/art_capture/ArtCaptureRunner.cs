@@ -94,9 +94,11 @@ public class ArtCaptureRunner : MonoBehaviour
                 LevelLoader.AdvanceNow = false;
                 SceneManager.LoadScene("Game");
             }
-            else if (!Application.CanStreamedLevelBeLoaded(scene) && Resources.Load<TextAsset>("Levels/" + scene) is TextAsset file)
+            else if (Resources.Load<TextAsset>("Levels/" + scene) is TextAsset file)
             {
-                // a level with no scene of its own (level_hold, level_carts): opened like GameFlow opens a map node
+                // a level: opened exactly like GameFlow opens its map node (its file handed to the loader, then its
+                // scene). Opening the scene alone made the loader fall back to the whole level list, where a level
+                // sorted before the tutorials played as a tutorial (Level 8 "Maze": "LV 1/17", other enemies)
                 LevelLoader.Requested = file;
                 SceneManager.LoadScene(LevelLayout.SceneFor(file));
             }
