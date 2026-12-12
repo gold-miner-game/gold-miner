@@ -7,8 +7,10 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 // Batch: -executeMethod LevelSceneBaker.BakeAll, then -executeMethod LevelSceneBaker.Verify.
-// Same hierarchy as LevelSceneBuilder / level_02: Level -> PlayerStart, Hooks, Items.
-// Walking enemies stay ONLY in JSON: SetUpRoam adds file entries AND scene markers.
+// Same hierarchy as LevelSceneBuilder / level_02: Level -> PlayerStart, Hooks, Items, and for a roam level
+// with walking enemies an Enemies group of markers like level_roam (Red Round N / Red Square N / Gold Round N).
+// SetUpRoam spawns file entries AND scene markers, so each enemy must live in ONE place: after baking, empty the
+// file's "enemies" list (the scene markers are then the source, as in level_roam.json).
 public static class LevelSceneBaker
 {
     const string LevelDir = "Assets/Resources/Levels/";
@@ -70,6 +72,17 @@ public static class LevelSceneBaker
                 PrefabUtility.RecordPrefabInstancePropertyModifications(go);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(go.transform);
             }
+            if (data.enemies.Count > 0)
+            {
+                Transform enemies = Child(root.transform, LevelLoader.EnemiesName, Vector2.zero);
+                var counts = new Dictionary<string, int>();
+                foreach (LevelData.Enemy e in data.enemies)
+                {
+                    string label = MarkerName(e.type);
+                    counts[label] = counts.TryGetValue(label, out int n) ? n + 1 : 1;
+                    Child(enemies, label + " " + counts[label], e.position);
+                }
+            }
 
             // Shipped level scenes have no camera, light or background objects. Game supplies them.
             RenderSettings.skybox = null;
@@ -86,7 +99,7 @@ public static class LevelSceneBaker
             AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
             Register(path);
             Debug.Log("LevelSceneBaker: baked " + path + " hooks=" + data.hooks.Count
-                      + " items=" + data.items.Count + " enemies=" + data.enemies.Count + " (JSON only)");
+                      + " items=" + data.items.Count + " enemy_markers=" + data.enemies.Count);
         }
         finally
         {
@@ -125,7 +138,7 @@ public static class LevelSceneBaker
             }
 
             if (errors.Count == 0)
-                Debug.Log("SCENE_MATCH " + name + " pig_start hooks/types/order items/types/positions/scales enemies (JSON only)");
+                Debug.Log("SCENE_MATCH " + name + " pig_start hooks/types/order items/types/positions/scales enemies (one source)");
             else
             {
                 failed++;
@@ -150,7 +163,8 @@ public static class LevelSceneBaker
         Check(layout.levelFile == file, "levelFile reference differs", errors);
         Require(layout.levelFile != null, "missing levelFile");
         Require(layout.playerStart != null && layout.hooks != null && layout.items != null, "missing layout references");
-        Check(layout.transform.childCount == 3, "expected PlayerStart, Hooks, Items only (no Enemies markers)", errors);
+        Transform markers = layout.transform.Find(LevelLoader.EnemiesName);
+        Check(layout.transform.childCount == (markers != null ? 4 : 3), "expected PlayerStart, Hooks, Items (+ Enemies) only", errors);
         CheckGroup(layout, layout.playerStart, "PlayerStart", 0, errors);
         CheckGroup(layout, layout.hooks, "Hooks", 1, errors);
         CheckGroup(layout, layout.items, "Items", 2, errors);
@@ -196,14 +210,31 @@ public static class LevelSceneBaker
                       "item[" + i + "] LevelLayout entry differs", errors);
         }
 
-        Check(layout.transform.Find("Enemies") == null, "Enemies markers would add a second enemy source", errors);
-        Check(actual.enemies.Count == expected.enemies.Count, "enemy count differs", errors);
-        for (int i = 0; i < Math.Min(expected.enemies.Count, actual.enemies.Count); i++)
-            Check(actual.enemies[i].type == expected.enemies[i].type
-                  && actual.enemies[i].position.Equals(expected.enemies[i].position),
-                  "enemy[" + i + "] type/position/order differs", errors);
-        Check(actual.enemies.Count == 0 || actual.Param("roam", 0f) > 0.5f,
-              "file enemies need roam mode to spawn", errors);
+        // One enemy source: scene markers (like level_roam) with an empty file list, or file entries alone.
+        if (markers != null)
+        {
+            CheckGroup(layout, markers, LevelLoader.EnemiesName, 3, errors);
+            Check(actual.enemies.Count == 0, "file still lists enemies beside the scene's Enemies markers (they would spawn twice)", errors);
+            Check(markers.childCount > 0, "empty Enemies group", errors);
+            foreach (Transform m in markers)
+                Check(m.gameObject.activeSelf && m.childCount == 0 && m.GetComponents<Component>().Length == 1
+                      && (m.name.StartsWith(LevelLoader.RoundName + " ") || m.name.StartsWith(LevelLoader.SquareName + " ")
+                          || m.name.StartsWith(LevelLoader.GoldRoundName + " ")), "enemy marker '" + m.name + "' differs", errors);
+        }
+        Check((actual.enemies.Count == 0 && markers == null) || actual.Param("roam", 0f) > 0.5f,
+              "enemies need roam mode to spawn", errors);
+    }
+
+    // The marker names LevelLoader.SetUpRoam reads back into enemy kinds
+    static string MarkerName(string kind)
+    {
+        switch (kind)
+        {
+            case "hook": return LevelLoader.RoundName;
+            case "chaser": return LevelLoader.SquareName;
+            case "gold_hook": return LevelLoader.GoldRoundName;
+            default: throw new InvalidOperationException("no scene marker for enemy kind '" + kind + "'");
+        }
     }
 
     static void CheckGroup(LevelLayout layout, Transform group, string name, int index, List<string> errors)

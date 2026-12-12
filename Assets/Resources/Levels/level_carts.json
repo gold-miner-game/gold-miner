@@ -1,5 +1,5 @@
 {
-  "_comment": "Slit Caves (B): three Gold Round carts start around the player on the left. The gold sits in stone caves with walk-in doorways (cave 1 faces the start; the island's niches open at top and bottom; the vault opens toward the right edge). The carts' hooks pass stone (the Gold Round's own rule): race them into the caves or rob their loaded returning claws (J cut / K block). Three typed miner-cat hunters aim at the player and fire over stone. Enemy numbers are each type's fixed values: Gold Round and Red Round as in Level 6 (roam), miner-cat hunters as in Level 2. Two Red Rounds (player-chasing carts, hook) at (4.3, 2.6) and (-0.9, -3.4) add the pressure.",
+  "_comment": "Slit Caves (B): three Gold Round carts start around the player on the left. The gold sits in stone caves with walk-in doorways (cave 1 faces the start; the island's niches open at top and bottom; the vault opens toward the right edge). The carts' hooks pass stone (the Gold Round's own rule): race them into the caves or rob their loaded returning claws (J cut / K block). Three typed miner-cat hunters aim at the player and fire over stone. Enemy numbers are each type's fixed values: Gold Round and Red Round as in Level 6 (roam), miner-cat hunters as in Level 2. Two Red Rounds (player-chasing carts, hook) at (4.3, 2.6) and (-0.9, -3.4) add the pressure. The walking enemies are the scene's Enemies markers (Assets/Scenes/Levels/level_carts.unity), like level_roam; keep this file's enemies list empty so none spawns twice.",
   "pig_start": [
     -7.89,
     -2.72
@@ -770,33 +770,7 @@
       "y": 0.0
     }
   ],
-  "enemies": [
-    {
-      "type": "gold_hook",
-      "x": -6.1,
-      "y": 3.28
-    },
-    {
-      "type": "gold_hook",
-      "x": -6.1,
-      "y": -3.19
-    },
-    {
-      "type": "gold_hook",
-      "x": -7.89,
-      "y": 0.0
-    },
-    {
-      "type": "hook",
-      "x": 4.3,
-      "y": 2.6
-    },
-    {
-      "type": "hook",
-      "x": -0.9,
-      "y": -3.4
-    }
-  ],
+  "enemies": [],
   "params": {
     "roam": 1,
     "arena_width": 17.78,
