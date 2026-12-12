@@ -44,7 +44,11 @@ public class PaperMiners : MonoBehaviour
         public bool introDone, introSeen;   // the intro counts from the first beat the shaft is actually drawn
         public bool burrow;           // a world-map cat: the Burrow Bandit in its mound
         public SpriteRenderer disc;   // its hook hole's own red disc: hidden under the mound, which takes its size
+        public SpriteRenderer bump;   // a Bandit's level-start intro: the dirt bump before the burrow bursts up
+        public readonly List<Bit> bits = new List<Bit>();   // and the clods it flings
     }
+
+    class Bit { public SpriteRenderer sr; public Vector2 velocity; public float born; public float spin; }
 
     readonly List<Miner> miners = new List<Miner>();
     readonly HashSet<Hook> walkers = new HashSet<Hook>();   // walking hook holes: drawn by PaperMineCart
@@ -56,6 +60,7 @@ public class PaperMiners : MonoBehaviour
     float nextScan;
     Sprite hatch;   // Miner/HatchFlap, re-pivoted on its hinge edge
     Sprite duck, aim, strain;   // Burrow/Duck, Aim, Pull: the world map's burrow cat
+    Sprite pebbles;             // Props/Pebbles: the dirt of a Bandit bursting up at the level start
     const float MoundHole = 0.22f;   // the burrow's hole, below the sprite's centre, as a share of its width
     // Level-start intro, in held poses from introStart: closed, closed, rattle, closed, flaps half down, flaps
     // down, the cat pops low, overshoots, settles (9 poses, ~1.1 s, inside a miner's 1.5 s start delay; if the
@@ -92,6 +97,7 @@ public class PaperMiners : MonoBehaviour
         idlePaws = ArtLibrary.Get("Miner/MinerIdle_paws"); eagerPaws = ArtLibrary.Get("Miner/MinerEager_paws");
         pullPaws = ArtLibrary.Get("Miner/MinerPull_paws"); glarePaws = ArtLibrary.Get("Miner/MinerGlare_paws");
         duck = ArtLibrary.Get("Burrow/Duck"); aim = ArtLibrary.Get("Burrow/Aim"); strain = ArtLibrary.Get("Burrow/Pull");
+        pebbles = ArtLibrary.Get("Props/Pebbles");
         Sprite flap = ArtLibrary.Get("Miner/HatchFlap");
         if (flap != null)
         {
@@ -123,6 +129,8 @@ public class PaperMiners : MonoBehaviour
                 if (m.flapR != null) Destroy(m.flapR.gameObject);
                 if (m.frame != null) Destroy(m.frame.gameObject);
                 if (m.reel != null) Destroy(m.reel.gameObject);
+                if (m.bump != null) Destroy(m.bump.gameObject);
+                foreach (Bit b in m.bits) if (b.sr != null) Destroy(b.sr.gameObject);
                 miners.RemoveAt(i);
                 continue;
             }
@@ -163,7 +171,10 @@ public class PaperMiners : MonoBehaviour
         {
             Component owner = brain != null ? (Component)brain : hole;
             SpriteRenderer disc = owner != null ? owner.GetComponent<SpriteRenderer>() : null;
-            miners.Add(new Miner { hook = hook, rope = rope, body = body, ai = brain, hole = hole, look = Piece("Burrow Cat", duck), burrow = true, introDone = true, disc = disc });
+            // in a level the Bandit bursts up out of the ground at the start (not on the world map: always there)
+            bool dig = !onMap && !hook.IsBusy && pebbles != null;
+            miners.Add(new Miner { hook = hook, rope = rope, body = body, ai = brain, hole = hole, look = Piece("Burrow Cat", duck), burrow = true, disc = disc,
+                introDone = !dig, introStart = miners.Count % 3, bump = dig ? Piece("Burrow Bump", pebbles) : null });
             return true;
         }
         bool intro = hatch != null && !onMap && !hook.IsBusy;
@@ -319,12 +330,88 @@ public class PaperMiners : MonoBehaviour
         Vector2 at = m.home + Vector2.up * (width * MoundHole);   // the hole over the burrow
         Quaternion tip = Quaternion.Euler(0f, 0f, StopMotion.Enabled && !m.frozen ? -StopMotion.Rock * StopMotion.RockDegrees * 0.5f : 0f);
         Vector3 hinge = (Vector3)m.home + Vector3.down * (width * 0.25f);
+        FlyBits(m);
+        if (!m.introDone && BurrowIntro(m, width, scale, at, hinge)) return;
         m.look.transform.SetPositionAndRotation(hinge + tip * ((Vector3)at - hinge), tip);
         m.look.transform.localScale = Vector3.one * scale;
         m.look.color = m.frozen ? Ice : Color.white;
         m.look.sortingLayerID = m.rope.sortingLayerID;
         // resting, the grapple lies down the hole behind the cat; while the hook is out the chain runs over it
         m.look.sortingOrder = m.hook.IsBusy ? m.rope.sortingOrder - 2 : m.rope.sortingOrder + 7;
+    }
+
+    // A Bandit's level start, like the shaft cats' hatch: in held poses from introStart, a bump of dirt sits
+    // where the burrow will be, it trembles, then the burrow bursts up out of the ground squashed flat, flinging
+    // clods, overshoots, settles ducking, and the cat glares once before play. 9 poses, inside the start delay;
+    // if the hook fires first the intro just ends. Returns true while it is still playing (it placed the cat).
+    bool BurrowIntro(Miner m, float width, float scale, Vector2 at, Vector3 hinge)
+    {
+        if (!m.introSeen) { m.introSeen = true; m.introStart += StopMotion.Frame; }   // first drawn beat
+        int k = StopMotion.Frame - m.introStart;
+        if (m.hook.IsBusy || k >= IntroPoses)
+        {
+            m.introDone = true;
+            if (m.bump != null) { Destroy(m.bump.gameObject); m.bump = null; }
+            return false;
+        }
+        closed.Add(m.hook);   // the grapple stays down the hole until the cat is up
+        // the bump: a little heap of pebbles on the burrow, trembling on the third pose
+        if (m.bump != null)
+        {
+            m.bump.enabled = k < 3;
+            float bw = width * (k == 2 ? 0.62f : 0.55f);
+            m.bump.transform.SetPositionAndRotation(m.home, Quaternion.Euler(0f, 0f, k == 2 ? ((StopMotion.Frame & 1) == 0 ? 7f : -7f) : 0f));
+            m.bump.transform.localScale = Vector3.one * (bw / Mathf.Max(0.01f, m.bump.sprite.bounds.size.x));
+            m.bump.color = new Color(0.75f, 0.62f, 0.5f, 1f);
+            m.bump.sortingLayerID = m.rope.sortingLayerID;
+            m.bump.sortingOrder = m.rope.sortingOrder + 6;
+        }
+        if (k < 3) { m.look.enabled = false; return true; }
+        if (k == 3 && m.bits.Count == 0) Fling(m, width);
+        // bursts up squashed, overshoots, settles; glares once (the aiming pose), then ducks into play
+        float sx = k == 3 ? 1.18f : k == 4 ? 0.94f : 1f;
+        float sy = k == 3 ? 0.42f : k == 4 ? 1.14f : 1f;
+        m.look.sprite = k == 6 || k == 7 ? aim : duck;
+        m.look.enabled = true;
+        m.look.transform.SetPositionAndRotation(hinge + ((Vector3)at - hinge) * sy, Quaternion.identity);
+        m.look.transform.localScale = new Vector3(scale * sx, scale * sy, 1f);
+        m.look.color = Color.white;
+        m.look.sortingLayerID = m.rope.sortingLayerID;
+        m.look.sortingOrder = m.rope.sortingOrder + 7;
+        return true;
+    }
+
+    // clods of the bump flung out as the burrow bursts up
+    void Fling(Miner m, float width)
+    {
+        for (int i = 0; i < 5; i++)
+        {
+            SpriteRenderer sr = Piece("Burrow Clod", pebbles);
+            sr.enabled = true;
+            float ang = (20f + i * 35f + Random.Range(-10f, 10f)) * Mathf.Deg2Rad;   // a fan, mostly up and out
+            Vector2 dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+            sr.transform.position = m.home + dir * width * 0.2f;
+            sr.transform.localScale = Vector3.one * (width * Random.Range(0.14f, 0.2f) / Mathf.Max(0.01f, pebbles.bounds.size.x));
+            sr.color = new Color(0.75f, 0.62f, 0.5f, 1f);
+            sr.sortingLayerID = m.rope.sortingLayerID;
+            sr.sortingOrder = m.rope.sortingOrder + 8;
+            m.bits.Add(new Bit { sr = sr, velocity = dir * Random.Range(1.4f, 2.2f), born = Time.time, spin = Random.Range(-240f, 240f) });
+        }
+    }
+
+    // the clods fly out, fall back a little and fade in half a second
+    void FlyBits(Miner m)
+    {
+        for (int i = m.bits.Count - 1; i >= 0; i--)
+        {
+            Bit b = m.bits[i];
+            float t = Time.time - b.born;
+            if (b.sr == null || t > 0.5f) { if (b.sr != null) Destroy(b.sr.gameObject); m.bits.RemoveAt(i); continue; }
+            b.velocity += Vector2.down * 6f * Time.deltaTime;
+            b.sr.transform.position += (Vector3)(b.velocity * Time.deltaTime);
+            b.sr.transform.Rotate(0f, 0f, b.spin * Time.deltaTime);
+            Color c = b.sr.color; c.a = 1f - t / 0.5f; b.sr.color = c;
+        }
     }
 
     // The level-start hatch: the cat stays out of sight while the boards are closed, then pops out of the shaft.
