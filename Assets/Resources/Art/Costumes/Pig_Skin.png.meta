@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 17999e0fddab4f9fb85afa07157a75c4
+guid: e4dc5ce4f0374d5f8f992d77f0bd77c7
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 2653024458695132996
-    second: Pig_Bandana_0
+      213: 4705914216862219067
+    second: Pig_Skin_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -113,7 +113,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Pig_Bandana_0
+      name: Pig_Skin_0
       rect:
         serializedVersion: 2
         x: 39
@@ -128,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: cbfc02541ef445c08ca81ffaab322c1b
-      internalID: 2653024458695132996
+      spriteID: 610b7877ea2f467f9054a62ab65b56fc
+      internalID: 4705914216862219067
       vertices: []
       indices: 
       edges: []
@@ -138,7 +138,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 4555259c3c83400fbed583dd66dbd352
+    spriteID: 29bdfac7c9e743dcbc3a0647ff980445
     internalID: 0
     vertices: []
     indices: 

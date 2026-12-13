@@ -1,8 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Art: hero costumes. A costume is a few flat felt pieces (a hat, a scarf, a braid) laid on the hero's own
-// drawing, in the same felt-and-stitch style; the hero's own parts are never changed.
+// Art: hero costumes (skins). A costume is the approved sketch's own felt pieces (hat, scarf, braid, blush,
+// smile...), cut out of that sketch as one layer and laid on the hero's own drawing so the hero looks exactly
+// like the sketch; the hero's own parts are never changed, so its eyes still blink and its skills still show.
+//   - The layer's place was measured on the sketch against the plain hero's outline (tools: _claude_scratch
+//     costumes/items.py), and here it is stretched onto the hero's visible outline (its sprites' tight shapes).
 //   - Only the hero you play wears one (PaperPuppet dresses each PlayerCharacter it finds), and only that
 //     hero's pieces are ever loaded: other heroes' costumes stay on disk.
 //   - Which costume a hero wears is the shop's to say: Wear(hero, id) / Worn(hero), kept in PlayerPrefs.
@@ -13,18 +16,19 @@ using UnityEngine;
 //   - "-artcostume" on the command line (the art capture tool) dresses every hero in its first costume.
 public static class PaperCostume
 {
-    // Where a piece sits on the hero's drawing: at = (-1..1, -1..1) across its box (left..right,
-    // bottom..top, as the prefab faces); width = a share of the box's width; behind = under the hero
+    // Where a piece sits on the hero's drawing: at = (-1..1, -1..1) across its outline box (left..right,
+    // bottom..top, as the prefab faces); width / height = shares of the box's width and height
     public struct Piece
     {
-        public string art; public Vector2 at; public float width, angle; public bool behind;
-        public Piece(string art, float x, float y, float width, float angle = 0f, bool behind = false)
-        { this.art = art; at = new Vector2(x, y); this.width = width; this.angle = angle; this.behind = behind; }
+        public string art; public Vector2 at; public float width, height;
+        public Piece(string art, float x, float y, float width, float height)
+        { this.art = art; at = new Vector2(x, y); this.width = width; this.height = height; }
     }
 
     public sealed class Costume
     {
         public string hero, id; public Piece[] pieces;
+        public string[] hide = new string[0];   // the hero's own parts the sketch redraws (Elsa's happy eye): made see-through
         public Costume(string hero, string id, params Piece[] pieces) { this.hero = hero; this.id = id; this.pieces = pieces; }
     }
 
@@ -32,17 +36,11 @@ public static class PaperCostume
 
     public static readonly Costume[] All =
     {
-        new Costume(Pig, "miner",
-            new Piece("Costumes/Pig_Helmet", 0f, 0.74f, 0.5f),
-            new Piece("Costumes/Pig_Bandana", 0f, -0.6f, 1.05f)),
-        new Costume(Cat, "racer",
-            new Piece("Costumes/Cat_Goggles", 0f, 0.3f, 0.82f),
-            new Piece("Costumes/Cat_Scarf", 0.5f, -1.12f, 0.5f)),
-        new Costume(Rhino, "viking",
-            new Piece("Costumes/Rhino_Helmet", 0.32f, 0.84f, 0.46f),
-            new Piece("Costumes/Rhino_Braid", -0.3f, -1.24f, 0.13f)),
-        new Costume(Penguin, "snowday",
-            new Piece("Costumes/Penguin_Beanie", 0.1f, 0.88f, 0.62f)),
+        new Costume(Pig, "miner", new Piece("Costumes/Pig_Skin", 0.030f, -0.034f, 1.043f, 1.086f)),
+        new Costume(Cat, "racer", new Piece("Costumes/Cat_Skin", 0.078f, -0.382f, 0.965f, 1.023f)),
+        new Costume(Rhino, "viking", new Piece("Costumes/Rhino_Skin", 0.095f, -0.114f, 0.645f, 1.510f)),
+        new Costume(Penguin, "snowday", new Piece("Costumes/Penguin_Skin", 0.195f, 0.613f, 0.685f, 0.725f))
+            { hide = new[] { "Eye", "Gold Eye Ring", "Eye Catchlight" } },
     };
 
     const string Key = "Costume.";
@@ -103,6 +101,11 @@ public static class PaperCostume
         if (drawing.Find("Costume") != null) return;
         if (!Box(drawing, p.transform, out Rect box, out int layer, out int top, out int bottom)) return;
 
+        // Hidden by colour, never by enabled / forceRenderingOff (frost and hook scripts read those). Done before
+        // PaperPuppet lists the parts, so its eye outputs keep the see-through colour as their truth
+        foreach (SpriteRenderer r in p.GetComponentsInChildren<SpriteRenderer>(true))
+            if (System.Array.IndexOf(costume.hide, r.name) >= 0) { Color c = r.color; c.a = 0f; r.color = c; }
+
         var holder = new GameObject("Costume").transform;
         holder.SetParent(drawing, false);
         int n = 0;
@@ -114,13 +117,12 @@ public static class PaperCostume
             go.transform.SetParent(holder, false);
             go.transform.localPosition = new Vector3(box.center.x + piece.at.x * box.width * 0.5f,
                                                      box.center.y + piece.at.y * box.height * 0.5f, 0f);
-            go.transform.localRotation = Quaternion.Euler(0f, 0f, piece.angle);
-            float s = piece.width * box.width / Mathf.Max(0.0001f, art.bounds.size.x);
-            go.transform.localScale = new Vector3(s, s, 1f);
+            go.transform.localScale = new Vector3(piece.width * box.width / Mathf.Max(0.0001f, art.bounds.size.x),
+                                                  piece.height * box.height / Mathf.Max(0.0001f, art.bounds.size.y), 1f);
             var r = go.AddComponent<SpriteRenderer>();
             r.sprite = art;
             r.sortingLayerID = layer;
-            r.sortingOrder = piece.behind ? bottom - 1 : top + 1 + n;
+            r.sortingOrder = top + 1 + n;
             n++;
         }
     }
@@ -143,15 +145,16 @@ public static class PaperCostume
         layer = 0; top = int.MinValue; bottom = int.MaxValue;
         foreach (SpriteRenderer r in root.GetComponentsInChildren<SpriteRenderer>(true))
         {
-            if (r.sprite == null || Skip(r.transform, root)) continue;
+            if (r.sprite == null || !r.enabled || r.color.a < 0.05f || !r.gameObject.activeInHierarchy || Skip(r.transform, root)) continue;
             bool inDrawing = r.transform == drawing || r.transform.IsChildOf(drawing);
             if (r.sortingOrder > top) { top = r.sortingOrder; layer = r.sortingLayerID; }
             bottom = Mathf.Min(bottom, r.sortingOrder);
             if (!inDrawing || r.maskInteraction != SpriteMaskInteraction.None) continue;
-            Bounds b = r.sprite.bounds;
-            for (int i = 0; i < 4; i++)
+            // the sprite's tight shape (its mesh follows the drawn pixels), not its padded rectangle
+            Vector2[] shape = r.sprite.vertices;
+            for (int i = 0; i < shape.Length; i++)
             {
-                Vector3 corner = new Vector3(i % 2 == 0 ? b.min.x : b.max.x, i < 2 ? b.min.y : b.max.y, 0f);
+                Vector3 corner = new Vector3(r.flipX ? -shape[i].x : shape[i].x, r.flipY ? -shape[i].y : shape[i].y, 0f);
                 Vector2 at = drawing.InverseTransformPoint(r.transform.TransformPoint(corner));
                 if (!any) { min = max = at; any = true; }
                 else { min = Vector2.Min(min, at); max = Vector2.Max(max, at); }

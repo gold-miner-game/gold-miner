@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 9329708f25a34278bc5e4e5a3594098a
+guid: dc7208cf76d34b0a8901b52bebd01a9a
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 7490262324121509767
-    second: Rhino_Braid_0
+      213: 1559873275142336484
+    second: Rhino_Skin_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -113,7 +113,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Rhino_Braid_0
+      name: Rhino_Skin_0
       rect:
         serializedVersion: 2
         x: 39
@@ -128,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 2a1d8c5f8de04c7ab1e380cdba7ac3d7
-      internalID: 7490262324121509767
+      spriteID: ebc9a58496754f39aeb0f04f0121b8ca
+      internalID: 1559873275142336484
       vertices: []
       indices: 
       edges: []
@@ -138,7 +138,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 453e269d96fa489085dc28dbf5ddb006
+    spriteID: 74f6fd61d51f48dbb51b7d849a3f4200
     internalID: 0
     vertices: []
     indices: 

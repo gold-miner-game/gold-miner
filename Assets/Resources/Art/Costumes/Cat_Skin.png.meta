@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: c92b5231e05d4ebb98118b79af8bc120
+guid: e55971a2ff5040148b6dd8a8f71f5ae4
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 2717767620945346990
-    second: Rhino_Helmet_0
+      213: 4980179590668756322
+    second: Cat_Skin_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -113,7 +113,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Rhino_Helmet_0
+      name: Cat_Skin_0
       rect:
         serializedVersion: 2
         x: 39
@@ -128,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 645c6a73d1894c6586883b4f239152f6
-      internalID: 2717767620945346990
+      spriteID: bdd01030edcc4cde9a7a1ebb3321f7bf
+      internalID: 4980179590668756322
       vertices: []
       indices: 
       edges: []
@@ -138,7 +138,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: fab0460be28249f3a14a989101795390
+    spriteID: 5c8c6e8ac3e44b648a52ea016c562af4
     internalID: 0
     vertices: []
     indices: 

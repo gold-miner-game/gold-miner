@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: c29fc582b9b64c47b0e967c13fb8170f
+guid: c305753e2d1a4953842d8b75850aa001
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 4565476441462372310
-    second: Pig_Helmet_0
+      213: 8498138906014420425
+    second: Penguin_Skin_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -113,7 +113,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Pig_Helmet_0
+      name: Penguin_Skin_0
       rect:
         serializedVersion: 2
         x: 39
@@ -128,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 2c221f74e03143d1b0c6e2b3d7c6400a
-      internalID: 4565476441462372310
+      spriteID: e7fd21ac78cc4c8ebd10de754541a88e
+      internalID: 8498138906014420425
       vertices: []
       indices: 
       edges: []
@@ -138,7 +138,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 3042759ec2464264b3129de618684592
+    spriteID: 668b251951a442c49c6ace669dbd93f7
     internalID: 0
     vertices: []
     indices: 
