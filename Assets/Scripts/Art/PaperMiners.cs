@@ -347,8 +347,9 @@ public class PaperMiners : MonoBehaviour
     // if the hook fires first the intro just ends. Returns true while it is still playing (it placed the cat).
     bool BurrowIntro(Miner m, float width, float scale, Vector2 at, Vector3 hinge)
     {
-        if (!m.introSeen) { m.introSeen = true; m.introStart += StopMotion.Frame; }   // first drawn beat
-        int k = StopMotion.Frame - m.introStart;
+        // first drawn beat once the scene-change curtain is mostly up (behind it nobody would see the burst)
+        if (!m.introSeen && (PaperCurtain.Lifted || Aiming(m) || m.hook.IsBusy)) { m.introSeen = true; m.introStart += StopMotion.Frame; }
+        int k = m.introSeen ? StopMotion.Frame - m.introStart : 0;
         if (m.hook.IsBusy || k >= IntroPoses)
         {
             m.introDone = true;
@@ -432,8 +433,9 @@ public class PaperMiners : MonoBehaviour
     void Intro(Miner m, float size, Vector2 catAt, float catSize, float catScale)
     {
         if (m.introDone) { closed.Remove(m.hook); return; }
-        if (!m.introSeen) { m.introSeen = true; m.introStart += StopMotion.Frame; }   // first drawn beat: closed from here
-        int k = StopMotion.Frame - m.introStart;
+        // first drawn beat once the scene-change curtain is mostly up: closed from here
+        if (!m.introSeen && (PaperCurtain.Lifted || Aiming(m) || m.hook.IsBusy)) { m.introSeen = true; m.introStart += StopMotion.Frame; }
+        int k = m.introSeen ? StopMotion.Frame - m.introStart : 0;
         // aiming while the hatch is still shut: the boards fly open and the cat pops up now, behind its aim line
         if (k < 6 && Aiming(m)) { m.introStart = StopMotion.Frame - 6; k = 6; }
         if (m.hook.IsBusy || k >= IntroPoses)   // done, or the hook fired first: straight to play

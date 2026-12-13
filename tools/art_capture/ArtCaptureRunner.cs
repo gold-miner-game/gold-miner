@@ -108,9 +108,11 @@ public class ArtCaptureRunner : MonoBehaviour
                 SceneManager.LoadScene(scene);
             }
             yield return Hold(wait);
-            if (action == "overview")
+            bool overview = action == "overview";
+            if (overview)
             {
-                // "NAME:overview": also one shot of the whole level (every rock in frame), for levels bigger than a screen
+                // "NAME:overview": also one shot of the whole level (every rock in frame), for levels bigger than a
+                // screen; with -artframes the frames are whole-level shots too
                 yield return Overview(scene + "-overview");
                 action = null;
             }
@@ -139,7 +141,7 @@ public class ArtCaptureRunner : MonoBehaviour
             for (int f = 0; f < frames; f++)
             {
                 float next = Time.realtimeSinceStartup + (walk ? 1f / 30f : 1f / StopMotion.Pose);
-                yield return Shot(scene + "_" + f.ToString("000"));
+                yield return overview ? Overview(scene + "-overview_" + f.ToString("000")) : Shot(scene + "_" + f.ToString("000"));
                 if (videoFps <= 0) while (Time.realtimeSinceStartup < next) yield return null;
                 if (SceneManager.GetActiveScene().name != loaded && !(peel && scene == "Menu")) break;
             }

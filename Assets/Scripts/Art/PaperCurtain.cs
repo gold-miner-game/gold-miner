@@ -62,6 +62,10 @@ public class PaperCurtain : MonoBehaviour
         instance.Play();
     }
 
+    // the new scene can be seen: no curtain, or it is mostly pulled away (arrivals wait for this, PaperArrival)
+    public static bool Lifted => instance == null || instance.startedAt < 0f
+                                 || StopMotion.UnscaledSnap(instance.startedAt) / Duration >= 0.6f;
+
     void Play()
     {
         startedAt = Time.unscaledTime;
