@@ -53,6 +53,12 @@ public class ArtCaptureRunner : MonoBehaviour
             else if (args[i] == "-arttriggerwait" && hasValue) float.TryParse(args[i + 1], NumberStyles.Float, CultureInfo.InvariantCulture, out triggerSeconds);
             else if (args[i] == "-artvideo" && hasValue) int.TryParse(args[i + 1], out videoFps);
             else if (args[i] == "-arttext") dumpText = true;
+            // "-arthero N": play as champion N (0 Mr. Hyde, 1 JK. Rolling, 4 Elsa, 5 Hulk), unlocked in this capture save only
+            else if (args[i] == "-arthero" && hasValue && int.TryParse(args[i + 1], out int hero))
+            {
+                if (hero > 1) ProgressStore.MarkCompleted("character_" + hero);
+                ChampionSpawner.Chosen = hero;
+            }
         }
         if (string.IsNullOrEmpty(dir)) return;
         var go = new GameObject("Art Capture");
@@ -425,6 +431,11 @@ public class ArtCaptureRunner : MonoBehaviour
                     near.WakeUp();
                 }
                 break;
+            case "skill":   // press and hold the skill key (K) for a second: the hero's skill, to see its look (costumes too)
+                var skillKey = new GameObject("Capture skill").AddComponent<CaptureKey>();
+                skillKey.key = UnityEngine.InputSystem.Key.K;
+                skillKey.hold = 1.0f;
+                break;
             case "time": Debug.Log("ART_CAPTURE_TIME " + StoreView.GrantConsoleItem("Time Machine")); break;   // the console's good Time Machine
             case "shield": Debug.Log("ART_CAPTURE_SHIELD " + StoreView.GrantConsoleItem("Shield")); break;   // the console's good Shield
             case "confirm":    // menu pages: the old new-game confirm (if this menu still has it),
@@ -570,6 +581,7 @@ public class CaptureKey : MonoBehaviour
 {
     public UnityEngine.InputSystem.Key key = UnityEngine.InputSystem.Key.E;
     public float delay;   // a second press waits for the first one's pop-out
+    public float hold = 0.1f;   // seconds the key stays down (held skills: Elsa's breath)
     float start;
     int stage;
     void Start() { start = Time.unscaledTime; }
@@ -579,7 +591,7 @@ public class CaptureKey : MonoBehaviour
         if (kb == null) kb = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
         float t = Time.unscaledTime - start;
         if (stage == 0 && t > 0.4f + delay) { UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState(key)); stage = 1; }
-        else if (stage == 1 && t > 0.5f + delay) { UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState()); Destroy(gameObject); }
+        else if (stage == 1 && t > 0.4f + delay + hold) { UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState()); Destroy(gameObject); }
     }
 }
 
