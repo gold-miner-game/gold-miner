@@ -86,19 +86,22 @@ public class PaperArrival
         standIn.sortingLayerID = look.sortingLayerID;
         standIn.sortingOrder = order;
         standIn.color = Color.white;
-        float sx = 1f, sy = 1f, lift = 0f;
+        // `near`: how high above the floor it is. The camera looks straight down, so height is drawn as size
+        // (nearer the lens, bigger) over a shadow that grows as it comes down, never as a move up the screen,
+        // which would read as coming in along the floor from the north
+        float sx = 1f, sy = 1f, near = 1f;
         bool shown = k >= Reveal;
         switch (style)
         {
             case Style.Drop:
                 shown = k >= 1;
-                lift = k == 1 ? 1.4f * h : k == 2 ? 0.55f * h : 0f;
+                near = k == 1 ? 1.75f : k == 2 ? 1.3f : 1f;
                 sx = k == 3 ? 1.22f : k == 4 ? 0.94f : 1f;
                 sy = k == 3 ? 0.72f : k == 4 ? 1.1f : 1f;
                 break;
             case Style.Gloves:
                 shown = k >= 2;                       // it leaps in on the second thump
-                lift = k == 2 ? 1.3f * h : 0f;        // high above, fist first
+                near = k == 2 ? 1.6f : 1f;            // high above, fist first
                 sx = k == 3 ? 1.12f : k == 4 ? 0.95f : 1f;   // the crouched landing pose is already low: a lighter squash
                 sy = k == 3 ? 0.82f : k == 4 ? 1.08f : 1f;
                 break;
@@ -113,10 +116,13 @@ public class PaperArrival
         // local scale), squashed from the feet so they stay on the floor
         Transform t = standIn.transform;
         Vector3 own = look.transform == owner ? Vector3.one : look.transform.localScale;
-        t.localScale = new Vector3(own.x * sx, own.y * sy, 1f);
+        t.localScale = new Vector3(own.x * sx * near, own.y * sy * near, 1f);
         Vector3 centre = look.transform.position;
-        t.position = feet + (centre - feet) * sy + Vector3.up * lift;
+        // in the air: centred over its spot and drawn over everything (it is above it all); on the floor:
+        // squashed from the feet
+        t.position = near > 1f ? centre : feet + (centre - feet) * sy;
         t.rotation = Quaternion.identity;
+        if (near > 1f) standIn.sortingOrder = order + 20;
 
         DrawCover(k, w, h, b.center, feet, layer, order);
         if (k >= Reveal)
@@ -155,13 +161,14 @@ public class PaperArrival
                 cover.color = Color.white;
                 cover.sortingLayerName = layer;
                 cover.sortingOrder = order - 1;   // under the brawler as he lands on them
-                if (k == 2)
+                if (k >= 1)   // his shadow, small and faint while he is high up, wider as he comes down
                 {
                     if (shadow == null) shadow = World("Arrival shadow", shadowArt);
                     if (shadow != null)
                     {
-                        Place(shadow, feet + Vector3.up * 0.05f, w * 0.8f, w * 0.28f, 0f);
-                        shadow.color = new Color(0f, 0f, 0f, 0.35f);
+                        float sw = k == 1 ? 0.5f : 0.85f;
+                        Place(shadow, feet + Vector3.up * 0.05f, w * sw, w * sw * 0.35f, 0f);
+                        shadow.color = new Color(0f, 0f, 0f, k == 1 ? 0.22f : 0.38f);
                         shadow.sortingLayerName = layer; shadow.sortingOrder = order - 2;
                     }
                 }
