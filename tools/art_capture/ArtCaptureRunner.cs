@@ -108,6 +108,12 @@ public class ArtCaptureRunner : MonoBehaviour
                 SceneManager.LoadScene(scene);
             }
             yield return Hold(wait);
+            if (action == "overview")
+            {
+                // "NAME:overview": also one shot of the whole level (every rock in frame), for levels bigger than a screen
+                yield return Overview(scene + "-overview");
+                action = null;
+            }
             if (action != null)
             {
                 Trigger(action);
@@ -440,6 +446,37 @@ public class ArtCaptureRunner : MonoBehaviour
         File.WriteAllBytes(Path.Combine(outDir, name + ".png"), shot.EncodeToPNG());
         Destroy(shot);
         if (dumpText) File.WriteAllText(Path.Combine(outDir, name + ".txt"), TextDump());
+        Debug.Log("ART_CAPTURE_SAVED " + name);
+    }
+
+    // The main camera, moved and widened for one render so every rock is in frame, into a 2400-wide PNG
+    IEnumerator Overview(string name)
+    {
+        yield return new WaitForEndOfFrame();
+        Camera cam = Camera.main;
+        Rock[] rocks = FindObjectsByType<Rock>(FindObjectsSortMode.None);
+        if (cam == null || rocks.Length == 0) { Debug.Log("ART_CAPTURE_NOOVERVIEW " + name); yield break; }
+        var bounds = new Bounds(rocks[0].transform.position, Vector3.zero);
+        foreach (Rock r in rocks) bounds.Encapsulate(r.transform.position);
+        bounds.Expand(2f);
+        Vector3 pos = cam.transform.position;
+        float size = cam.orthographicSize;
+        int w = 2400, h = Mathf.RoundToInt(w / cam.aspect);
+        var rt = new RenderTexture(w, h, 24);
+        cam.transform.position = new Vector3(bounds.center.x, bounds.center.y, pos.z);
+        cam.orthographicSize = Mathf.Max(bounds.extents.y, bounds.extents.x / cam.aspect);
+        cam.targetTexture = rt;
+        cam.Render();
+        RenderTexture.active = rt;
+        var shot = new Texture2D(w, h, TextureFormat.RGB24, false);
+        shot.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+        RenderTexture.active = null;
+        cam.targetTexture = null;
+        cam.transform.position = pos;
+        cam.orthographicSize = size;
+        File.WriteAllBytes(Path.Combine(outDir, name + ".png"), shot.EncodeToPNG());
+        Destroy(shot);
+        Destroy(rt);
         Debug.Log("ART_CAPTURE_SAVED " + name);
     }
 
