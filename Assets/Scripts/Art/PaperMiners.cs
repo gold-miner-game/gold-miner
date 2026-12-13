@@ -318,7 +318,8 @@ public class PaperMiners : MonoBehaviour
     // shared beat from the mound's base like the shaft cats, and holds still while frozen.
     void Burrow(Miner m, float size)
     {
-        m.look.sprite = m.pose == 1 || m.pose == 3 ? aim : m.pose == 2 ? strain : duck;
+        // aiming (its line out, the claw not yet flying) it is up and glaring too, never ducked behind its own line
+        m.look.sprite = m.pose == 1 || m.pose == 3 || (!m.hook.IsBusy && Aiming(m)) ? aim : m.pose == 2 ? strain : duck;
         // the hook hole's red disc (and an old paper-square body) are hidden, never disabled (frost reads them);
         // the mound covers the disc's footprint, so the cat keeps the hole's on-screen size
         foreach (SpriteRenderer hidden in new[] { m.body, m.disc })
@@ -354,6 +355,10 @@ public class PaperMiners : MonoBehaviour
             if (m.bump != null) { Destroy(m.bump.gameObject); m.bump = null; }
             return false;
         }
+        // an aim line pointing out of bare ground would be an attacker nobody can see: the moment it starts
+        // aiming, the burrow bursts up now (the warning keeps its full length, it just has a cat behind it)
+        bool aiming = Aiming(m);
+        if (aiming && k < 3) { m.introStart = StopMotion.Frame - 3; k = 3; }
         closed.Add(m.hook);   // the grapple stays down the hole until the cat is up
         // the bump: a little heap of pebbles on the burrow, trembling on the third pose
         if (m.bump != null)
@@ -371,7 +376,7 @@ public class PaperMiners : MonoBehaviour
         // bursts up squashed, overshoots, settles; glares once (the aiming pose), then ducks into play
         float sx = k == 3 ? 1.18f : k == 4 ? 0.94f : 1f;
         float sy = k == 3 ? 0.42f : k == 4 ? 1.14f : 1f;
-        m.look.sprite = k == 6 || k == 7 ? aim : duck;
+        m.look.sprite = k == 6 || k == 7 || (aiming && k >= 4) ? aim : duck;   // glares while it aims
         m.look.enabled = true;
         m.look.transform.SetPositionAndRotation(hinge + ((Vector3)at - hinge) * sy, Quaternion.identity);
         m.look.transform.localScale = new Vector3(scale * sx, scale * sy, 1f);
@@ -379,6 +384,15 @@ public class PaperMiners : MonoBehaviour
         m.look.sortingLayerID = m.rope.sortingLayerID;
         m.look.sortingOrder = m.rope.sortingOrder + 7;
         return true;
+    }
+
+    // its aim line is showing (any of the telegraph's dots is out)
+    static bool Aiming(Miner m)
+    {
+        TelegraphLine line = m.ai != null ? m.ai.telegraph : m.hole != null ? m.hole.telegraph : null;
+        if (line == null) return false;
+        foreach (Transform dot in line.transform) if (dot.gameObject.activeSelf) return true;
+        return false;
     }
 
     // clods of the bump flung out as the burrow bursts up
@@ -420,6 +434,8 @@ public class PaperMiners : MonoBehaviour
         if (m.introDone) { closed.Remove(m.hook); return; }
         if (!m.introSeen) { m.introSeen = true; m.introStart += StopMotion.Frame; }   // first drawn beat: closed from here
         int k = StopMotion.Frame - m.introStart;
+        // aiming while the hatch is still shut: the boards fly open and the cat pops up now, behind its aim line
+        if (k < 6 && Aiming(m)) { m.introStart = StopMotion.Frame - 6; k = 6; }
         if (m.hook.IsBusy || k >= IntroPoses)   // done, or the hook fired first: straight to play
         {
             m.introDone = true;
