@@ -34,13 +34,13 @@ public static class PaperCostume
     {
         new Costume(Pig, "miner",
             new Piece("Costumes/Pig_Helmet", 0f, 0.74f, 0.5f),
-            new Piece("Costumes/Pig_Bandana", 0f, -0.8f, 0.6f)),
+            new Piece("Costumes/Pig_Bandana", 0f, -0.6f, 1.05f)),
         new Costume(Cat, "racer",
             new Piece("Costumes/Cat_Goggles", 0f, 0.3f, 0.82f),
-            new Piece("Costumes/Cat_Scarf", 0.12f, -1.12f, 0.62f)),
+            new Piece("Costumes/Cat_Scarf", 0.5f, -1.12f, 0.5f)),
         new Costume(Rhino, "viking",
             new Piece("Costumes/Rhino_Helmet", 0.32f, 0.84f, 0.46f),
-            new Piece("Costumes/Rhino_Braid", -0.15f, -1.0f, 0.17f)),
+            new Piece("Costumes/Rhino_Braid", -0.3f, -1.24f, 0.13f)),
         new Costume(Penguin, "snowday",
             new Piece("Costumes/Penguin_Beanie", 0.1f, 0.88f, 0.62f)),
     };

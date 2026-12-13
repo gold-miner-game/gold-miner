@@ -1,9 +1,9 @@
 fileFormatVersion: 2
-guid: f371b8b102a749749359a99da98f6198
+guid: 9329708f25a34278bc5e4e5a3594098a
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 7449994860836898689
+      213: 7490262324121509767
     second: Rhino_Braid_0
   externalObjects: {}
   serializedVersion: 13
@@ -128,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b96c848e36564495ac04541423b6808c
-      internalID: 7449994860836898689
+      spriteID: 2a1d8c5f8de04c7ab1e380cdba7ac3d7
+      internalID: 7490262324121509767
       vertices: []
       indices: 
       edges: []
@@ -138,7 +138,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 93241152b5b0495abe61fd8e363787ac
+    spriteID: 453e269d96fa489085dc28dbf5ddb006
     internalID: 0
     vertices: []
     indices: 

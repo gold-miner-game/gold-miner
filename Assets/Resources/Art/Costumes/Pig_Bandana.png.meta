@@ -1,9 +1,9 @@
 fileFormatVersion: 2
-guid: 7fccab1051ef4a96bbb9aafc4751f9ab
+guid: 17999e0fddab4f9fb85afa07157a75c4
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 1996163793311286214
+      213: 2653024458695132996
     second: Pig_Bandana_0
   externalObjects: {}
   serializedVersion: 13
@@ -128,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 6cf47d64926644d09cad73b13e4bc69d
-      internalID: 1996163793311286214
+      spriteID: cbfc02541ef445c08ca81ffaab322c1b
+      internalID: 2653024458695132996
       vertices: []
       indices: 
       edges: []
@@ -138,7 +138,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: c730cf07145044598e367781089058c3
+    spriteID: 4555259c3c83400fbed583dd66dbd352
     internalID: 0
     vertices: []
     indices: 
