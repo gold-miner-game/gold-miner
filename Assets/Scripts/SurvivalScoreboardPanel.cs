@@ -25,6 +25,10 @@ public class SurvivalScoreboardPanel : MonoBehaviour
         panel.row = row;
         SurvivalScoreboard.Refresh(panel);
         panel.Block();
+        // sound: the board pops out; a new personal best rings the unlock chime on top
+        Sfx.Ui("ui_pause");
+        SurvivalScoreboard.Entry best = row != null ? SurvivalScoreboard.BestOf(row.name) : null;
+        if (best != null && best.id == row.id) Sfx.Play("unlock");
     }
 
     // A clear full-screen uGUI image above the HUD: the end card's buttons below can't be clicked through

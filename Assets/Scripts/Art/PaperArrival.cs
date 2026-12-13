@@ -26,6 +26,7 @@ public class PaperArrival
     readonly bool coins;
     int start;
     bool seen;
+    bool heard;   // sound: the reveal (landing, slam, crate burst, smoke) plays once
     SpriteRenderer standIn, cover, shadow;
 
     public bool Done { get; private set; }
@@ -67,6 +68,12 @@ public class PaperArrival
         if (act && k < Reveal) { start = StopMotion.Frame - Reveal; k = Reveal; }
         if (k < 0) k = 0;   // its stagger: waits in the first pose
         if (k >= Poses) { Finish(); return -1; }
+        if (k >= Reveal && !heard && owner != null)   // sound: the enemy lands / bursts out
+        {
+            heard = true;
+            Sfx.Play(style == Style.Drop ? "cart_land" : style == Style.Gloves ? "brawler_slam"
+                     : style == Style.Crate ? "crate_burst" : "smoke_puff", owner.position);
+        }
         return k;
     }
 

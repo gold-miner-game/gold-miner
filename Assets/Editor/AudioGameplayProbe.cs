@@ -14,13 +14,13 @@ using UnityEngine.SceneManagement;
 public static class AudioGameplayProbe
 {
     const string Pending = "AudioGameplayProbe.Pending";
-    static readonly (string scene, float seconds)[] Steps = { ("level_02", 40f), ("level_roam", 30f), ("level_roam#cat", 20f), ("world_map", 12f), ("Menu", 4f) };
+    static readonly (string scene, float seconds)[] Steps = { ("level_02", 40f), ("level_roam", 30f), ("level_roam#cat", 20f), ("level_hold", 12f), ("level_survival", 14f), ("world_map", 12f), ("Menu", 4f) };
     static readonly List<string> songs = new List<string>();
     static float nextCharge;
     static readonly Dictionary<string, int> heard = new Dictionary<string, int>();
     static int step = -1;
     static float stepAt;
-    static bool skillPressed, walkedToGold;
+    static bool skillPressed, walkedToGold, spawned;
     static string scene;
     static string character = "?";
 
@@ -43,6 +43,8 @@ public static class AudioGameplayProbe
             float t = Time.realtimeSinceStartup - stepAt;
             if (scene == "level_02") Nudge(t);
             if (scene.StartsWith("level_roam")) Brawl(t);
+            // Survival's Launcher and Builder only come after a minute: call them in (the console's spawn) to hear their arrivals
+            if (scene == "level_survival" && !spawned && t > 3f) { spawned = true; EnemySpawnCommand.Execute("launcher"); EnemySpawnCommand.Execute("builder"); }
             if (t < Steps[step].seconds) return;
             if (step + 1 < Steps.Length) { Next(); return; }
             Finish();
@@ -53,13 +55,22 @@ public static class AudioGameplayProbe
     static void Next()
     {
         if (step >= 0 && SoundDirector.Instance != null) songs.Add(scene + "=" + SoundDirector.Instance.CurrentTrack);
+        if (step >= 0) Debug.Log("AUDIO_PROBE state after " + scene + ": timeScale=" + Time.timeScale + " film=" + FilmScreen.Playing
+            + " player=" + (UnityEngine.Object.FindFirstObjectByType<PlayerCharacter>() != null) + " active=" + SceneManager.GetActiveScene().name);
         step++;
         nextCharge = 0f;
         scene = Steps[step].scene;
-        skillPressed = walkedToGold = false;
+        skillPressed = walkedToGold = spawned = false;
         LevelLoader.Requested = null;
         // "level_roam#cat": the same level again as J.K. Rolling (ChampionSpawner order: 1 = the cat)
-        if (scene.EndsWith("#cat")) ChampionSpawner.Chosen = 1;
+        // The level takes the SAVED character first (save slots), so set that too, and put it back in Finish
+        if (scene.EndsWith("#cat"))
+        {
+            savedCharacter = PlayerPrefs.HasKey(CharacterKey) ? PlayerPrefs.GetString(CharacterKey) : null;
+            characterSwapped = true;
+            PlayerPrefs.SetString(CharacterKey, "1");
+            ChampionSpawner.Chosen = 1;
+        }
         SceneManager.LoadScene(scene.Split('#')[0]);
         stepAt = Time.realtimeSinceStartup;
     }
@@ -107,14 +118,26 @@ public static class AudioGameplayProbe
                 | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.FlattenHierarchy)?.Invoke(player, null);
     }
 
+    const string CharacterKey = "gm.progress.character";   // ProgressStore's saved pick
+    static string savedCharacter;
+    static bool characterSwapped;
+
     static void Finish()
     {
+        if (characterSwapped)   // leave the player's own save as it was
+        {
+            if (savedCharacter != null) PlayerPrefs.SetString(CharacterKey, savedCharacter); else PlayerPrefs.DeleteKey(CharacterKey);
+            PlayerPrefs.Save();
+            characterSwapped = false;
+        }
         if (SoundDirector.Instance != null) songs.Add(scene + "=" + SoundDirector.Instance.CurrentTrack);
         Debug.Log("AUDIO_PROBE songs by scene: " + string.Join(", ", songs));
         SessionState.SetBool(Pending, false);
         foreach (var pair in heard.OrderBy(p => p.Key)) Debug.Log("AUDIO_PROBE heard " + pair.Key + " x" + pair.Value);
         // Only the pig's block and the rhino's charge knock Brawlers back (the cat rolls through them)
-        var core = new List<string> { "hook_fire", "eat_munch", "round_start", "skill_ready" };
+        var core = new List<string> { "hook_fire", "eat_munch", "round_start", "skill_ready",
+            // the level-start intros and enemy arrivals
+            "hatch_open", "burrow_burst", "cart_land", "brawler_slam", "crate_burst", "smoke_puff" };
         if (character == "pig" || character == "rhino") core.Add("enemy_yowl");
         // J.K. Rolling's roll: the whoosh and her battle cry, heard in the cat run
         foreach (string cue in new[] { "skill_roll", "roll_cry" })

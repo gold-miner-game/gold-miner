@@ -344,7 +344,7 @@ public class SoundDirector : MonoBehaviour
             StartSong(SurvivalSong, 0f);
             return;
         }
-        if (mode == MusicMode.Radio && songNow != null) return;
+        if (mode == MusicMode.Radio && songNow != null && OnRadio(songNow)) return;   // (another save slot may not own it)
         if (radioIndex >= 0 && OnRadio(AllSongs[radioIndex]))
         {
             mode = MusicMode.Radio;
@@ -476,7 +476,7 @@ public class SoundDirector : MonoBehaviour
         bool menu = scene == GameFlow.MenuScene || scene == GameFlow.StoreScene || scene == GameFlow.RolePickScene
                     || scene == GameFlow.MapScene || scene == "RolePick";
         if (menu) PlayAmbience(null, 0f);
-        else if (MapHub.Active != null || level.Contains("world_map") || level.Contains("maze")) PlayAmbience("amb_mine", 0.18f);
+        else if (MapHub.Active != null || level.Contains("world_map") || (level.Contains("maze") && !level.StartsWith("level_"))) PlayAmbience("amb_mine", 0.18f);
         else PlayAmbience("amb_mine", survival ? 0.22f : 0.25f);
     }
 }

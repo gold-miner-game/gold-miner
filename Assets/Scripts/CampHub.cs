@@ -395,6 +395,7 @@ public class CampHub : MonoBehaviour
     // First Enter: the pop-out with the skill clip and the choice. Second Enter: the choice itself
     void Choose(Spot s)
     {
+        Sfx.Ui("ui_click");   // sound
         if (offer == s) Act(s);
         else if (s.state == State.Ready || s.state == State.ForSale) offer = s;
         else Act(s);   // not ready: just says so
@@ -402,6 +403,7 @@ public class CampHub : MonoBehaviour
 
     void Talk(Spot s)
     {
+        Sfx.Ui("ui_click");   // sound
         s.line++;
         said = CampDialogue.GetLine(s.index, Current, s.line);
         saidUntil = Time.unscaledTime + 6f;
