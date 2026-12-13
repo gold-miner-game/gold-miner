@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
+// Owner: Butian (keyboard twins)
 // Keyboard twins for the game's mouse buttons, so nothing needs a click: Esc to back out, Enter to
 // confirm, E / letters / numbers for the rest (the key is shown on the button).
 //   IMGUI (OnGUI buttons):   if (GUI.Button(r, "Sound [S]") || KeyHotkeys.Pressed(KeyCode.S)) ...
@@ -38,30 +39,4 @@ public static class KeyHotkeys
     // 1..9 as top-row digit keys (index 0 -> Digit1); Key.None past 9
     public static Key Digit(int index) => index >= 0 && index < 9 ? Key.Digit1 + index : Key.None;
     public static Key Numpad(int index) => index >= 0 && index < 9 ? Key.Numpad1 + index : Key.None;
-}
-
-[DisallowMultipleComponent]
-public class ButtonHotkey : MonoBehaviour
-{
-    public Key[] keys = new Key[0];
-    public Func<bool> when;
-    Button button;
-
-    void Update()
-    {
-        if (DeveloperConsole.CapturesInput || DeveloperConsole.IsOpen) return;
-        Keyboard keyboard = Keyboard.current;
-        if (keyboard == null || keys == null) return;
-        if (button == null) button = GetComponent<Button>();
-        if (button == null || !button.IsActive() || !button.IsInteractable()) return;
-        if (when != null && !when()) return;
-        foreach (Key key in keys)
-        {
-            if (key == Key.None) continue;
-            if (!keyboard[key].wasPressedThisFrame) continue;
-            Sfx.Ui("ui_click");
-            button.onClick.Invoke();
-            return;
-        }
-    }
 }

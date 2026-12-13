@@ -1,5 +1,6 @@
 {
   "map.appears": "{0} appears!",
+  "map.press_enter_to_enter": "[Enter] Enter {0}",
   "map.beat": "Beat ",
   "map.visit": "Visit ",
   "map.first_to_unlock": "{0} first to unlock {1}",

@@ -58,7 +58,7 @@ public class GameplayLogicProbe : MonoBehaviour
         var steps = new List<(string name, Func<IEnumerator> run)>
         {
             ("Profiles", Profiles), ("MaxHealth", MaxHealth), ("CharacterHp", CharacterHp), ("HookRule", HookRule),
-            ("Elsa", Elsa), ("Survival", Survival), ("Console", Console), ("Hotkeys", Hotkeys),
+            ("Elsa", Elsa), ("Survival", Survival), ("Console", Console), ("Hotkeys", Hotkeys), ("Rooms", Rooms),
         };
         foreach (var step in steps)
         {
@@ -280,6 +280,56 @@ public class GameplayLogicProbe : MonoBehaviour
         Check("console refuses a wrong password", (string)sha.Invoke(null, new object[] { "quui553e" }) != pass);
         Check("console starts locked", !(bool)typeof(DeveloperConsole).GetField("loggedIn", Any).GetValue(null));
         yield break;
+    }
+
+    // ---- Rooms: standing on a world-map portal never goes in by itself; Enter does ----
+    IEnumerator Rooms()
+    {
+        InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+        InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+        Keyboard keyboard = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
+        Time.timeScale = 1f;
+        ProgressStore.MarkCompleted(ProgressStore.TutorialDoneId);   // straight to the map, not the first-time tutorial
+        GameFlow.Instance.OpenMap();
+        float until = Time.realtimeSinceStartup + 20f;
+        while ((MapHub.Active == null || FindFirstObjectByType<PlayerCharacter>() == null) && Time.realtimeSinceStartup < until) yield return null;
+        yield return Frames(30);
+        if (MapHub.Active == null) { Check("world map opened", false); yield break; }
+        while (TutorialDialogue.Playing || FilmScreen.Playing) { Time.timeScale = 1f; yield return null; }
+
+        // An open portal other than the music store, and the player put on it
+        HubPortal portal = null;
+        foreach (HubPortal p in FindObjectsByType<HubPortal>(FindObjectsSortMode.None))
+            if (p.Node != null && GameFlow.Instance.Map.IsUnlocked(p.Node) && p.Node.type != NodeType.MusicStore) { portal = p; break; }
+        if (portal == null) { Check("an open portal on the map", false); yield break; }
+        PlayerCharacter player = FindFirstObjectByType<PlayerCharacter>();
+        var body = player.GetComponent<Rigidbody2D>();
+        if (body != null) body.position = portal.transform.position;
+        player.transform.position = portal.transform.position;
+        Physics2D.SyncTransforms();
+        yield return new WaitForSecondsRealtime(1.5f);
+        Check("standing on a portal doesn't go in", MapHub.Active != null && GameFlow.Instance.CurrentNode == null, portal.nodeId);
+        string prompt = (string)typeof(MapHub).GetField("prompt", Any).GetValue(MapHub.Active);
+        int promptFrame = (int)typeof(MapHub).GetField("promptFrame", Any).GetValue(MapHub.Active);
+        Check("the Enter hint shows on the portal", prompt.Contains("[Enter]") && promptFrame >= Time.frameCount - 2, prompt);
+
+        // Batch mode delivers no key to the next frame by itself: press Enter and run the portal's own
+        // Update in the same frame, as the game does every frame
+        InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Enter));
+        InputSystem.Update();
+        string why = (DeveloperConsole.CapturesInput ? "console " : "") + (MusicStorePanel.IsOpen ? "music " : "")
+                   + (SoundPanel.IsOpen ? "sound " : "") + (TutorialDialogue.Playing ? "story " : "") + (FilmScreen.Playing ? "film " : "")
+                   + (SkillUnlockSummary.Playing ? "summary " : "") + (Time.timeScale <= 0f ? "paused " : "")
+                   + (keyboard.enterKey.wasPressedThisFrame ? "" : "no-key ");
+        bool pressed = RoomEntry.Pressed;
+        typeof(HubPortal).GetMethod("Update", Any).Invoke(portal, null);
+        InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+        InputSystem.Update();
+        until = Time.realtimeSinceStartup + 10f;
+        while (GameFlow.Instance.CurrentNode == null && Time.realtimeSinceStartup < until) yield return null;
+        Check("Enter is seen on the portal", pressed, why == "" ? "nothing blocks it" : "blocked by: " + why);
+        Check("Enter goes in", GameFlow.Instance.CurrentNode != null && GameFlow.Instance.CurrentNode.id == portal.nodeId,
+              GameFlow.Instance.CurrentNode != null ? GameFlow.Instance.CurrentNode.id : "still on the map");
     }
 
     // ---- 4: a key clicks its button ----

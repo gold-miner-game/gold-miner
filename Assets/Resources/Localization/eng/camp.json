@@ -107,6 +107,7 @@
   "camp.enter_play_as": "[Enter] Play as {0}",
   "camp.enter_hire": "[Enter] Hire  ${0}",
   "camp.walk_up_to_a_friend_to_talk": "Walk up to a friend to talk or play as them.   The hatch leads back to the map.",
+  "camp.press_enter_back_to_the_map": "[Enter] Back to the map",
   "camp.fancy_an_adventure_down_the_mine_together": "Fancy an adventure down the mine together?",
   "camp.fancy_an_adventure_i_ll_join_you": "Fancy an adventure? I'll join you for ${0}.",
   "camp.still_getting_ready_you_can_chat_but": "Still getting ready. You can chat, but they can't join yet."

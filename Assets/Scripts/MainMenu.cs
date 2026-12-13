@@ -303,6 +303,7 @@ public class MainMenu : MonoBehaviour
         { Loc.T("menu.pause_back"), Loc.T("menu.esc") },
         { Loc.T("menu.restart_the_round"), Loc.T("menu.r") },
         { Loc.T("menu.back_to_map_after_a_win"), Loc.T("menu.enter") },
+        { Loc.T("menu.go_through_a_door"), Loc.T("menu.enter") },
         { Loc.T("menu.talk_play_as_a_friend_camp"), Loc.T("menu.e_enter") },
         { Loc.T("menu.next_line_skip_a_film"), Loc.T("menu.any_key") },
         { Loc.T("menu.story_choices"), Loc.T("menu.1_2_left_right_a_d") },
