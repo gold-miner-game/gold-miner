@@ -79,7 +79,9 @@ public class PaperBrawler : MonoBehaviour
         }
         look.color = new Color(1f, 1f, 1f, 0f);   // drawn by the stand-in while it arrives
         Face();
-        arrival.Draw(k, look, k == 2 ? punch : k == 3 ? windup : guard);   // falls fist first, lands crouched, guards
+        // drops in tucked behind its gloves (a punch pose up close read as a punch at the player, not a fall),
+        // lands crouched, comes up on guard
+        arrival.Draw(k, look, k == 3 ? windup : guard);
         lastPosition = transform.position;
         return true;
     }

@@ -101,7 +101,7 @@ public class PaperArrival
                 break;
             case Style.Gloves:
                 shown = k >= 2;                       // it leaps in on the second thump
-                near = k == 2 ? 1.6f : 1f;            // high above, fist first
+                near = k == 2 ? 1.6f : 1f;            // high above, tucked behind its gloves
                 sx = k == 3 ? 1.12f : k == 4 ? 0.95f : 1f;   // the crouched landing pose is already low: a lighter squash
                 sy = k == 3 ? 0.82f : k == 4 ? 1.08f : 1f;
                 break;
