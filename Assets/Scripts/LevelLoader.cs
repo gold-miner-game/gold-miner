@@ -499,6 +499,7 @@ public class LevelLoader : MonoBehaviour
     // round plays like a normal level: the clock, the halfway gold goal, Lives.
 
     public const string GoldRoundName = "Gold Round";
+    public const string LauncherName = "Launcher";   // the rocket cat: lobs missiles (Survival's Launcher)
 
     public bool Roam => level != null && level.Param("roam", 0f) > 0.5f;
 
@@ -527,7 +528,8 @@ public class LevelLoader : MonoBehaviour
                 if (!spot.gameObject.activeSelf) continue;
                 string kind = spot.name.StartsWith(RoundName) ? "hook"
                             : spot.name.StartsWith(SquareName) ? "chaser"
-                            : spot.name.StartsWith(GoldRoundName) ? "gold_hook" : spot.name;
+                            : spot.name.StartsWith(GoldRoundName) ? "gold_hook"
+                            : spot.name.StartsWith(LauncherName) ? "launcher" : spot.name;
                 AddEnemy(kind, spot.position);
                 spot.gameObject.SetActive(false);   // only a marker
             }
@@ -540,9 +542,10 @@ public class LevelLoader : MonoBehaviour
             case "hook": if (AddRound(at)) enemies++; break;
             case "chaser": if (AddSquare(at)) enemies++; break;
             case "gold_hook": AddGoldRound(at); break;
+            case "launcher": AddLauncher(at); break;   // AddLauncher counts it
             default:
-                Debug.LogWarning("LevelLoader: unknown enemy '" + kind + "' (use hook, chaser or gold_hook, or name a marker "
-                                 + RoundName + " / " + SquareName + " / " + GoldRoundName + ")");
+                Debug.LogWarning("LevelLoader: unknown enemy '" + kind + "' (use hook, chaser, gold_hook or launcher, or name a marker "
+                                 + RoundName + " / " + SquareName + " / " + GoldRoundName + " / " + LauncherName + ")");
                 break;
         }
     }

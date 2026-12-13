@@ -39,5 +39,8 @@
   "map.asset_level_4": "Level 4",
   "map.asset_level_5": "Level 5",
   "map.asset_music_store": "Music Store",
-  "map.node_battle_maze": "Level 8"
+  "map.node_battle_maze": "Level 8",
+  "map.node_battle_maze_d": "Level 9",
+  "map.node_battle_maze_e": "Level 10",
+  "map.node_battle_maze_f": "Level 11"
 }

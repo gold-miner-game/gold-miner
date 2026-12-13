@@ -30,7 +30,7 @@ More enemies come in every wave, and the gold keeps coming back: eat it, it all 
     "launcher_cooldown": 4.0,
     "launcher_flight": 1.2,
     "launcher_blast": 2.0,
-    "launcher_damage": 2,
+    "launcher_damage": 1,
     "builder_after": 240.0,
     "builder_every": 45.0,
     "max_builders": 2,
