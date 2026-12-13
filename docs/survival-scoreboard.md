@@ -39,3 +39,13 @@ editor, for example to remove a cheated score.
 
 The publishable key is meant to be public, and it ships inside the build. Anyone who digs it out can post a
 made-up score. That is fine for a class game, but a real release would need a server-side check.
+
+## Keeping it awake
+
+Free Supabase projects pause after about a week with no requests, and then the board shows "offline". The
+GitHub Actions workflow `.github/workflows/scoreboard-keepalive.yml` reads the board on Mondays and Thursdays, so
+the project never sits idle that long. It reads the address and key from `Assets/Resources/Online/scoreboard.json`,
+and it fails (GitHub emails about it) if the board doesn't answer. Schedules run only from the default branch, so
+the file works once it is on `main`. GitHub turns schedules off in a repository with no commits for 60 days; the
+Actions tab re-enables them. If the project paused anyway: sign in to the Supabase dashboard (GitHub login) and
+press Resume project, which is free. It stays resumable for about a year after pausing.
