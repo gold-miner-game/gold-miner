@@ -59,18 +59,18 @@ public class PaperBrawler : MonoBehaviour
         look.color = Color.white;   // painted felt, not a tinted block
         lastPosition = transform.position;
         Show(guard);
-        if (PaperArrival.Allowed) arrival = new PaperArrival(transform, PaperArrival.Style.Burst);
+        if (PaperArrival.Allowed) arrival = new PaperArrival(transform, PaperArrival.Style.Gloves);
     }
 
-    // Its level start: punching out through a paper sheet (PaperArrival.Burst). Returns true while that plays.
+    // Its level start: its gloves wait on the floor, it leaps in and slams down into them (PaperArrival.Gloves).
+    // Returns true while that plays.
     PaperArrival arrival;
     bool Arrive(bool frozen)
     {
         if (arrival == null) return false;
         bool moving = (transform.position - lastPosition).sqrMagnitude > 0.0004f;
         bool act = moving || square.WindingUp || square.IsRushing || square.BeingPushed || square.Rammed;
-        int k = frozen ? -1 : arrival.Beat(act);
-        if (k < 0)
+        int k = frozen ? -1 : arrival.Beat(act);        if (k < 0)
         {
             arrival.Finish();
             arrival = null;
@@ -79,7 +79,7 @@ public class PaperBrawler : MonoBehaviour
         }
         look.color = new Color(1f, 1f, 1f, 0f);   // drawn by the stand-in while it arrives
         Face();
-        arrival.Draw(k, look, k == 2 ? windup : k == 3 || k == 4 ? punch : guard);   // cocks back, punches through
+        arrival.Draw(k, look, k == 2 ? punch : k == 3 ? windup : guard);   // falls fist first, lands crouched, guards
         lastPosition = transform.position;
         return true;
     }

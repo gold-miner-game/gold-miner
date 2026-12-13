@@ -15,11 +15,11 @@ using UnityEngine.SceneManagement;
 // its reveal, so nothing ever attacks from behind a cover. Not on the world map, where everyone is home.
 public class PaperArrival
 {
-    public enum Style { Drop, Burst, Crate, Smoke }
+    public enum Style { Drop, Gloves, Crate, Smoke }
     public const int Reveal = 3, Poses = 7;
 
     static int staggered;
-    static Sprite shadowArt, smokeArt, starArt, crateArt, plankArt, coinArt, runesArt;
+    static Sprite shadowArt, smokeArt, glovesArt, pebblesArt, crateArt, plankArt, coinArt, runesArt;
 
     readonly Transform owner;
     readonly Style style;
@@ -42,14 +42,14 @@ public class PaperArrival
         if (shadowArt == null)
         {
             shadowArt = ArtLibrary.Get("Fx/SoftShadow"); smokeArt = ArtLibrary.Get("Fx/Smoke");
-            starArt = ArtLibrary.Get("Fx/PaperStar");
+            glovesArt = ArtLibrary.Get("Enemies/Brawler_Gloves"); pebblesArt = ArtLibrary.Get("Props/Pebbles");
             crateArt = ArtLibrary.Get("Props/Crate"); plankArt = ArtLibrary.Get("Props/Plank");
             coinArt = ArtLibrary.Get("Objects/Coin"); runesArt = ArtLibrary.Get("Fx/StoneRunes");
         }
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() { staggered = 0; shadowArt = smokeArt = starArt = crateArt = plankArt = coinArt = runesArt = null; }
+    static void ResetStatics() { staggered = 0; shadowArt = smokeArt = glovesArt = pebblesArt = crateArt = plankArt = coinArt = runesArt = null; }
 
     // The arrival's pose now (0..Poses-1), or -1 once it is over. `act`: the enemy has started doing something.
     public int Beat(bool act)
@@ -96,8 +96,11 @@ public class PaperArrival
                 sx = k == 3 ? 1.22f : k == 4 ? 0.94f : 1f;
                 sy = k == 3 ? 0.72f : k == 4 ? 1.1f : 1f;
                 break;
-            case Style.Burst:
-                sx = k == 3 ? 1.12f : 1f; sy = k == 3 ? 0.95f : 1f;
+            case Style.Gloves:
+                shown = k >= 2;                       // it leaps in on the second thump
+                lift = k == 2 ? 1.3f * h : 0f;        // high above, fist first
+                sx = k == 3 ? 1.12f : k == 4 ? 0.95f : 1f;   // the crouched landing pose is already low: a lighter squash
+                sy = k == 3 ? 0.82f : k == 4 ? 1.08f : 1f;
                 break;
             case Style.Crate:
             case Style.Smoke:
@@ -123,7 +126,6 @@ public class PaperArrival
         }
     }
     bool scattered;
-    int lastStar = int.MinValue;
 
     void DrawCover(int k, float w, float h, Vector3 centre, Vector3 feet, string layer, int order)
     {
@@ -140,24 +142,30 @@ public class PaperArrival
                 shadow.color = new Color(0f, 0f, 0f, 0.25f + 0.12f * k);
                 shadow.sortingLayerName = layer; shadow.sortingOrder = order - 4;
                 return;
-            case Style.Burst:
-                // a cartoon scuffle: a tan felt dust cloud (the game's Smoke cut-out) jostles where it will be,
-                // a paper star popping out of it each pose, a glove poking through on the last
-                if (cover == null) cover = World("Arrival scuffle", smokeArt);
+            case Style.Gloves:
+                // the gloves wait on the floor and thump on poses 1 and 2 (a hop and a tilt), itching for a fight;
+                // under the leaping brawler, his shadow on them on pose 2
+                if (cover == null) cover = World("Arrival gloves", glovesArt);
                 if (cover == null) return;
-                float jostle = k == 2 ? 1.1f : wobble == 0 ? 1f : 1.04f;
-                float across = Mathf.Max(w, h) * 1.25f * jostle;
-                Place(cover, centre + Vector3.right * (wobble == 0 ? -0.03f : 0.03f), across, across * 0.9f, k * 30f);
-                cover.color = new Color(0.8f, 0.68f, 0.54f, 1f);   // the floor's dust, like the carts' ruts
-                if (StopMotion.Frame != lastStar)
+                float gw = w * 0.8f;
+                Vector2 art = cover.sprite.bounds.size;
+                float gh = gw * art.y / Mathf.Max(0.001f, art.x);
+                bool thump = k == 1 || k == 2;
+                Place(cover, feet + Vector3.up * (gh * 0.5f + (thump ? 0.12f : 0f)), gw * (thump ? 1.06f : 1f), gh, thump ? (k == 1 ? 14f : -14f) : 0f);
+                cover.color = Color.white;
+                cover.sortingLayerName = layer;
+                cover.sortingOrder = order - 1;   // under the brawler as he lands on them
+                if (k == 2)
                 {
-                    lastStar = StopMotion.Frame;
-                    float a = (k * 120f + 40f) * Mathf.Deg2Rad;
-                    var star = PaperFlyBit.Spawn(starArt, centre + new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * across * 0.4f,
-                                                 w * 0.25f, Color.white, layer, order + 4);
-                    if (star != null) { star.velocity = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 1.2f; star.gravity = 0f; star.spin = 200f; star.life = 0.25f; }
+                    if (shadow == null) shadow = World("Arrival shadow", shadowArt);
+                    if (shadow != null)
+                    {
+                        Place(shadow, feet + Vector3.up * 0.05f, w * 0.8f, w * 0.28f, 0f);
+                        shadow.color = new Color(0f, 0f, 0f, 0.35f);
+                        shadow.sortingLayerName = layer; shadow.sortingOrder = order - 2;
+                    }
                 }
-                break;
+                return;
             case Style.Crate:
                 if (cover == null) cover = World("Arrival crate", crateArt);
                 if (cover == null) return;
@@ -204,16 +212,13 @@ public class PaperArrival
                         if (c != null) { c.velocity = new Vector2((i - 1) * 0.9f, 2.6f + 0.3f * i); c.spin = 360f; c.life = 0.5f; }
                     }
                 break;
-            case Style.Burst:
-                for (int i = 0; i < 3; i++)   // the scuffle cloud bursts into three puffs as the brawler punches out
+            case Style.Gloves:
+                for (int i = 0; i < 4; i++)   // he slams down into the gloves: pebbles of the floor fly out both ways
                 {
-                    float a = (90f + (i - 1) * 110f) * Mathf.Deg2Rad;
-                    Vector2 dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-                    var puff = PaperFlyBit.Spawn(smokeArt, centre + (Vector3)dir * w * 0.3f, Mathf.Max(w, h) * 0.6f, new Color(0.8f, 0.68f, 0.54f, 0.95f), layer, order + 3);
-                    if (puff != null) { puff.velocity = dir * 1.8f; puff.gravity = 0f; puff.grow = 0.5f; puff.spin = 90f; puff.life = 0.4f; }
+                    float s = i < 2 ? -1f : 1f;
+                    var p = PaperFlyBit.Spawn(pebblesArt, feet + Vector3.right * s * w * 0.3f, w * 0.18f, new Color(0.75f, 0.62f, 0.5f, 1f), layer, order + 1);
+                    if (p != null) { p.velocity = new Vector2(s * (1.4f + 0.6f * (i % 2)), 1.6f + 0.5f * (i % 2)); p.spin = s * 260f; p.life = 0.4f; }
                 }
-                var star = PaperFlyBit.Spawn(starArt, centre, w * 0.5f, Color.white, layer, order + 4);
-                if (star != null) { star.gravity = 0f; star.grow = 0.6f; star.life = 0.3f; }
                 break;
             case Style.Crate:
                 for (int i = 0; i < 4; i++)   // the crate's planks, flung out in a fan
