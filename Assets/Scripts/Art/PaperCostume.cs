@@ -40,7 +40,7 @@ public static class PaperCostume
             { hide = new[] { "Snout", "NostrilL", "NostrilR" } },
         new Costume(Cat, "racer", new Piece("Costumes/Cat_Skin", 0.078f, -0.400f, 0.965f, 1.004f)),
         new Costume(Rhino, "viking", new Piece("Costumes/Rhino_Skin", 0.100f, -0.114f, 0.640f, 1.510f)),
-        new Costume(Penguin, "snowday", new Piece("Costumes/Penguin_Skin", 0.291f, 0.592f, 0.748f, 0.705f))
+        new Costume(Penguin, "snowday", new Piece("Costumes/Penguin_Skin", 0.285f, 0.632f, 0.663f, 0.745f))
             { hide = new[] { "Eye", "Gold Eye Ring", "Eye Catchlight" } },
     };
 
