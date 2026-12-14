@@ -8,7 +8,7 @@ using UnityEngine;
 //   hit    the hat jumps off the head and lands back with a squash; a redrawn happy eye gives way to the hero's own
 //   skill  Hulk's charge: the braid streams straight back. Elsa's breath: the bobble hat jolts back with
 //          the recoil. Mr. Hyde's skill: the helmet lamp lights up. JK. Rolling's roll turns the whole
-//          drawing (the costume rides it) and her scarf streams right out.
+//          drawing (the costume rides it), her goggles snap down over her eyes and her scarf streams out.
 public class PaperCostumeMotion : MonoBehaviour
 {
     public Transform hat, swing, lamp, lampGlow;   // pivots: the hat's at its brim, the swing's at its top
@@ -16,6 +16,9 @@ public class PaperCostumeMotion : MonoBehaviour
     public float hatHeight;              // the hat's height in the drawing's units, for the hop
     public string hero;
     public SpriteRenderer[] eyeMarks, ownEyes;   // a redrawn eye (Elsa's happy eye) and the hero's own eye parts under it
+    public Transform visor;          // goggles on the hat: down over the eyes while the skill is on
+    public Vector3 visorDrop;        // from their place on the hat to over the eyes
+    Vector3 visorRest; float visorDown;
 
     PlayerCharacter player;
     Transform drawing;
@@ -33,6 +36,7 @@ public class PaperCostumeMotion : MonoBehaviour
     {
         player = p; drawing = drawingRoot; boxWidth = Mathf.Max(0.0001f, width);
         lastAt = drawing.position;
+        if (visor != null) visorRest = visor.localPosition;
         if (lamp != null) { lampLight = lamp.GetComponent<SpriteRenderer>(); lampScale = lamp.localScale; }
         if (lampGlow != null) { glowLight = lampGlow.GetComponent<SpriteRenderer>(); glowScale = lampGlow.localScale; }
     }
@@ -106,6 +110,13 @@ public class PaperCostumeMotion : MonoBehaviour
             hat.localPosition = new Vector3(hat.localPosition.x, BaseY + y, 0f);
             hat.localScale = new Vector3(2f - sy, sy, 1f);
             hat.localRotation = Quaternion.Euler(0f, 0f, tilt);
+        }
+
+        if (visor != null)
+        {
+            // snap down in two pictures as the roll starts, back up in two after
+            visorDown = Mathf.MoveTowards(visorDown, skill ? 1f : 0f, 0.5f);
+            visor.localPosition = visorRest + visorDrop * visorDown;
         }
 
         if (eyeMarks != null)

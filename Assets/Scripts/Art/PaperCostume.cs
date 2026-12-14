@@ -18,8 +18,9 @@ public static class PaperCostume
 {
     // Where a piece sits on the hero's drawing: at = (-1..1, -1..1) across its outline box (left..right,
     // bottom..top, as the prefab faces); width / height = shares of the box's width and height
-    public enum Role { Face, Hat, Swing, Eye }   // face marks sit still; a hat hops from its brim; a swing hangs from its top;
-                                                 // an eye the sketch redraws steps aside when the hero is hurt, so its own flinching eye shows
+    public enum Role { Face, Hat, Swing, Eye, Visor }   // face marks sit still; a hat hops from its brim; a swing hangs from its top;
+                                                 // an eye the sketch redraws steps aside when the hero is hurt, so its own flinching eye shows;
+                                                 // a visor (goggles) rides on the hat and slides down over the eyes in the skill
 
     public struct Piece
     {
@@ -52,7 +53,8 @@ public static class PaperCostume
         new Costume(Cat, "racer",
             new Piece("Costumes/Cat_Face", 0.264f, -0.457f, 0.130f, 0.113f),
             new Piece("Costumes/Cat_Swing", 0.615f, -0.816f, 0.427f, 0.588f, Role.Swing),
-            new Piece("Costumes/Cat_Hat", 0.054f, 0.251f, 0.942f, 0.354f, Role.Hat))
+            new Piece("Costumes/Cat_Hat", 0.054f, 0.148f, 0.942f, 0.251f, Role.Hat),
+            new Piece("Costumes/Cat_Visor", 0.024f, 0.382f, 0.478f, 0.293f, Role.Visor))
             { flap = true },
         new Costume(Rhino, "viking",
             new Piece("Costumes/Rhino_Face", 0.550f, -0.204f, 0.190f, 0.153f),
@@ -141,6 +143,7 @@ public static class PaperCostume
         holder.SetParent(drawing, false);
         Transform hat = null, swing = null, lamp = null, lampGlow = null;
         var eyeMarks = new System.Collections.Generic.List<SpriteRenderer>();
+        Transform visor = null; Vector3 visorDrop = Vector3.zero;
         float hatHeight = 0f;
         int n = 0;
         foreach (Piece piece in costume.pieces)
@@ -161,6 +164,16 @@ public static class PaperCostume
                 local = new Vector3(0f, -edge, 0f);
                 if (piece.role == Role.Hat) { hat = pivot; hatHeight = h; } else swing = pivot;
             }
+            if (piece.role == Role.Visor && hat != null)
+            {
+                // the goggles sit on the hat (they hop with it); in the skill they slide down over the eyes
+                pivot = hat;
+                local = centre - hat.localPosition;
+                Vector3 eyes = Vector3.zero; int found = 0;
+                foreach (SpriteRenderer e in root.GetComponentsInChildren<SpriteRenderer>(true))
+                    if (e.name == "EyeL" || e.name == "EyeR") { eyes += drawing.InverseTransformPoint(e.bounds.center); found++; }
+                if (found > 0) visorDrop = eyes / found - hat.localPosition - local;
+            }
             var go = new GameObject("Costume " + n);
             go.transform.SetParent(pivot, false);
             go.transform.localPosition = local;
@@ -171,6 +184,7 @@ public static class PaperCostume
             r.sortingOrder = top + 1 + n;
             n++;
             if (piece.role == Role.Eye) eyeMarks.Add(r);
+            if (piece.role == Role.Visor) visor = go.transform;
             bool glints = !float.IsNaN(costume.glint.x);
             if (piece.role == Role.Hat && (costume.lamp || glints) && ArtLibrary.Get("Fx/Sparkle") != null)
             {
@@ -209,6 +223,7 @@ public static class PaperCostume
             var motion = holder.gameObject.AddComponent<PaperCostumeMotion>();
             motion.hat = hat; motion.swing = swing; motion.lamp = lamp; motion.lampGlow = lampGlow; motion.flap = costume.flap; motion.hatHeight = hatHeight; motion.hero = hero;
             if (eyeMarks.Count > 0) { motion.eyeMarks = eyeMarks.ToArray(); motion.ownEyes = hidden.ToArray(); }
+            if (visor != null) { motion.visor = visor; motion.visorDrop = visorDrop; }
             motion.Init(player, drawing, box.width);
         }
     }

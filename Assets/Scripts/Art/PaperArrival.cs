@@ -13,6 +13,9 @@ using UnityEngine.SceneManagement;
 // (the caller hides it) and a stand-in copy, a collider-free child, acts it out. Whatever gameplay does
 // runs from the first frame: the moment the enemy acts (aims, rolls, winds up, is hit) the arrival jumps to
 // its reveal, so nothing ever attacks from behind a cover. Not on the world map, where everyone is home.
+// For gameplay: Arriving(enemy) is true while that enemy's entrance still plays (the curtain wait included),
+// so an enemy can hold its first aim or attack until it has fully arrived. It is never true for more than
+// MaxArrival seconds, so nothing can stall on it.
 public class PaperArrival
 {
     public enum Style { Drop, Gloves, Crate, Smoke }
@@ -31,6 +34,25 @@ public class PaperArrival
 
     public bool Done { get; private set; }
 
+    public const float MaxArrival = 2f;
+    static readonly System.Collections.Generic.Dictionary<Transform, float> arriving = new System.Collections.Generic.Dictionary<Transform, float>();
+    static readonly System.Collections.Generic.List<Transform> gone = new System.Collections.Generic.List<Transform>();
+
+    // True while this enemy (or one of its parts) is still making its entrance
+    public static bool Arriving(Transform enemy)
+    {
+        if (enemy == null || arriving.Count == 0) return false;
+        bool any = false;
+        gone.Clear();
+        foreach (var a in arriving)
+        {
+            if (a.Key == null || Time.time - a.Value > MaxArrival) { gone.Add(a.Key); continue; }
+            if (a.Key == enemy || a.Key.IsChildOf(enemy) || enemy.IsChildOf(a.Key)) any = true;
+        }
+        foreach (Transform t in gone) arriving.Remove(t);
+        return any;
+    }
+
     // in a level, not on the world map or the camp
     public static bool Allowed => MapHub.Active == null && SceneManager.GetActiveScene().name != "world_map";
 
@@ -40,6 +62,7 @@ public class PaperArrival
         this.style = style;
         this.coins = coins;
         start = staggered++ % 3;   // a ripple, not everyone at once
+        if (Allowed && owner != null) arriving[owner] = Time.time;
         if (shadowArt == null)
         {
             shadowArt = ArtLibrary.Get("Fx/SoftShadow"); smokeArt = ArtLibrary.Get("Fx/Smoke");
@@ -50,7 +73,7 @@ public class PaperArrival
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() { staggered = 0; shadowArt = smokeArt = glovesArt = pebblesArt = crateArt = plankArt = coinArt = runesArt = null; }
+    static void ResetStatics() { arriving.Clear(); staggered = 0; shadowArt = smokeArt = glovesArt = pebblesArt = crateArt = plankArt = coinArt = runesArt = null; }
 
     // The arrival's pose now (0..Poses-1), or -1 once it is over. `act`: the enemy has started doing something.
     public int Beat(bool act)
@@ -261,6 +284,7 @@ public class PaperArrival
     {
         if (Done) return;
         Done = true;
+        if (owner != null) arriving.Remove(owner);
         RemoveCover();
         if (standIn != null) { Object.Destroy(standIn.gameObject); standIn = null; }
     }
