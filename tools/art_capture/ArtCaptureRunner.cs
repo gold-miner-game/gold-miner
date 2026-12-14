@@ -433,6 +433,9 @@ public class ArtCaptureRunner : MonoBehaviour
                     near.WakeUp();
                 }
                 break;
+            case "hit":   // the player takes a real hit (GameManager.PlayerHit): the lost-life look, a costume's hat hop
+                if (GameManager.Instance != null) GameManager.Instance.PlayerHit();
+                break;
             case "costumecards":   // the costume shop's card pictures: each hero in each costume (HeroPortraits), saved beside the shots
                 int[] champs = { 0, 1, 5, 4 };
                 foreach (int champ in champs)

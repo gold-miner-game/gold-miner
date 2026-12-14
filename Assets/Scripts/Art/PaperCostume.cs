@@ -18,17 +18,20 @@ public static class PaperCostume
 {
     // Where a piece sits on the hero's drawing: at = (-1..1, -1..1) across its outline box (left..right,
     // bottom..top, as the prefab faces); width / height = shares of the box's width and height
+    public enum Role { Face, Hat, Swing }   // face marks sit still; a hat hops from its brim; a swing hangs from its top
+
     public struct Piece
     {
-        public string art; public Vector2 at; public float width, height;
-        public Piece(string art, float x, float y, float width, float height)
-        { this.art = art; at = new Vector2(x, y); this.width = width; this.height = height; }
+        public string art; public Vector2 at; public float width, height; public Role role;
+        public Piece(string art, float x, float y, float width, float height, Role role = Role.Face)
+        { this.art = art; at = new Vector2(x, y); this.width = width; this.height = height; this.role = role; }
     }
 
     public sealed class Costume
     {
         public string hero, id; public Piece[] pieces;
         public string[] hide = new string[0];   // the hero's own parts the sketch redraws (Elsa's happy eye, Mr. Hyde's smaller snout): made see-through
+        public bool lamp;                       // a hat with a lamp that lights while the skill is on
         public Costume(string hero, string id, params Piece[] pieces) { this.hero = hero; this.id = id; this.pieces = pieces; }
     }
 
@@ -36,11 +39,24 @@ public static class PaperCostume
 
     public static readonly Costume[] All =
     {
-        new Costume(Pig, "miner", new Piece("Costumes/Pig_Skin", 0f, -0.035f, 1.001f, 1.082f))
-            { hide = new[] { "Snout", "NostrilL", "NostrilR" } },
-        new Costume(Cat, "racer", new Piece("Costumes/Cat_Skin", 0.078f, -0.400f, 0.965f, 1.004f)),
-        new Costume(Rhino, "viking", new Piece("Costumes/Rhino_Skin", 0.100f, -0.114f, 0.640f, 1.510f)),
-        new Costume(Penguin, "snowday", new Piece("Costumes/Penguin_Skin", 0.285f, 0.632f, 0.663f, 0.745f))
+        // cut from the approved sketches (_claude_scratch/costumes/items.py) and placed by matching each sketch to
+        // the hero in game (calib.py); Mr. Hyde is centred exactly, as he and his sketch are symmetric
+        new Costume(Pig, "miner",
+            new Piece("Costumes/Pig_Face", 0f, -0.204f, 0.759f, 0.290f),
+            new Piece("Costumes/Pig_Swing", 0f, -0.739f, 1.001f, 0.378f, Role.Swing),
+            new Piece("Costumes/Pig_Hat", 0.003f, 0.789f, 0.383f, 0.258f, Role.Hat))
+            { hide = new[] { "Snout", "NostrilL", "NostrilR" }, lamp = true },
+        new Costume(Cat, "racer",
+            new Piece("Costumes/Cat_Face", 0.264f, -0.457f, 0.130f, 0.113f),
+            new Piece("Costumes/Cat_Swing", 0.615f, -0.816f, 0.427f, 0.588f, Role.Swing),
+            new Piece("Costumes/Cat_Hat", 0.054f, 0.251f, 0.942f, 0.354f, Role.Hat)),
+        new Costume(Rhino, "viking",
+            new Piece("Costumes/Rhino_Face", 0.550f, -0.204f, 0.190f, 0.153f),
+            new Piece("Costumes/Rhino_Swing", -0.331f, -1.271f, 0.209f, 0.353f, Role.Swing),
+            new Piece("Costumes/Rhino_Hat", 0.297f, 0.957f, 0.399f, 0.439f, Role.Hat)),
+        new Costume(Penguin, "snowday",
+            new Piece("Costumes/Penguin_Face", 0.122f, 0.244f, 0.500f, 0.356f),
+            new Piece("Costumes/Penguin_Hat", 0.329f, 0.926f, 0.618f, 0.451f, Role.Hat))
             { hide = new[] { "Eye", "Gold Eye Ring", "Eye Catchlight" } },
     };
 
@@ -115,22 +131,58 @@ public static class PaperCostume
 
         var holder = new GameObject("Costume").transform;
         holder.SetParent(drawing, false);
+        Transform hat = null, swing = null, lamp = null;
+        float hatHeight = 0f;
         int n = 0;
         foreach (Piece piece in costume.pieces)
         {
             Sprite art = ArtLibrary.Get(piece.art);
             if (art == null) continue;
+            float w = piece.width * box.width, h = piece.height * box.height;
+            Vector3 centre = new Vector3(box.center.x + piece.at.x * box.width * 0.5f, box.center.y + piece.at.y * box.height * 0.5f, 0f);
+            // a moving piece hangs from a pivot: a hat from its brim, a swing from its top
+            Transform pivot = holder;
+            Vector3 local = centre;
+            if (piece.role != Role.Face)
+            {
+                float edge = piece.role == Role.Hat ? -h * 0.5f : h * 0.5f;
+                pivot = new GameObject(piece.role == Role.Hat ? "Costume Hat" : "Costume Swing").transform;
+                pivot.SetParent(holder, false);
+                pivot.localPosition = centre + new Vector3(0f, edge, 0f);
+                local = new Vector3(0f, -edge, 0f);
+                if (piece.role == Role.Hat) { hat = pivot; hatHeight = h; } else swing = pivot;
+            }
             var go = new GameObject("Costume " + n);
-            go.transform.SetParent(holder, false);
-            go.transform.localPosition = new Vector3(box.center.x + piece.at.x * box.width * 0.5f,
-                                                     box.center.y + piece.at.y * box.height * 0.5f, 0f);
-            go.transform.localScale = new Vector3(piece.width * box.width / Mathf.Max(0.0001f, art.bounds.size.x),
-                                                  piece.height * box.height / Mathf.Max(0.0001f, art.bounds.size.y), 1f);
+            go.transform.SetParent(pivot, false);
+            go.transform.localPosition = local;
+            go.transform.localScale = new Vector3(w / Mathf.Max(0.0001f, art.bounds.size.x), h / Mathf.Max(0.0001f, art.bounds.size.y), 1f);
             var r = go.AddComponent<SpriteRenderer>();
             r.sprite = art;
             r.sortingLayerID = layer;
             r.sortingOrder = top + 1 + n;
             n++;
+            if (piece.role == Role.Hat && costume.lamp && ArtLibrary.Get("Fx/Sparkle") != null)
+            {
+                // the lamp's paper sparkle, at the helmet's lamp, hidden until the skill lights it
+                var glow = new GameObject("Costume Lamp");
+                glow.transform.SetParent(pivot, false);
+                glow.transform.localPosition = local + new Vector3(0f, -h * 0.05f, 0f);
+                Sprite pool = ArtLibrary.Get("Fx/Sparkle");
+                float gs = w * 1.35f / Mathf.Max(0.0001f, pool.bounds.size.x);
+                glow.transform.localScale = new Vector3(gs, gs, 1f);
+                var g = glow.AddComponent<SpriteRenderer>();
+                g.sprite = pool; g.sortingLayerID = layer; g.sortingOrder = top + 1 + n++;
+                g.color = new Color(1f, 1f, 0.88f, 0f);
+                lamp = glow.transform;
+            }
+        }
+        // only a playing hero performs (a shop card's copy stands still)
+        PlayerCharacter player = root.GetComponent<PlayerCharacter>();
+        if (player != null && (hat != null || swing != null))
+        {
+            var motion = holder.gameObject.AddComponent<PaperCostumeMotion>();
+            motion.hat = hat; motion.swing = swing; motion.lamp = lamp; motion.hatHeight = hatHeight; motion.hero = hero;
+            motion.Init(player, drawing, box.width);
         }
     }
 

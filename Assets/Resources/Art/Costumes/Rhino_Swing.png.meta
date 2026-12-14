@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: e4dc5ce4f0374d5f8f992d77f0bd77c7
+guid: 9c423b8ea599406d9325d8e755614b39
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 4705914216862219067
-    second: Pig_Skin_0
+      213: 2036001628365828535
+    second: Rhino_Swing_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -113,7 +113,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Pig_Skin_0
+      name: Rhino_Swing_0
       rect:
         serializedVersion: 2
         x: 39
@@ -128,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 610b7877ea2f467f9054a62ab65b56fc
-      internalID: 4705914216862219067
+      spriteID: bd9df3dcfbe943b9b0ea8799beee5787
+      internalID: 2036001628365828535
       vertices: []
       indices: 
       edges: []
@@ -138,7 +138,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 29bdfac7c9e743dcbc3a0647ff980445
+    spriteID: 477ef44c2c0145b5a23a9f1a6b4f3ad6
     internalID: 0
     vertices: []
     indices: 
