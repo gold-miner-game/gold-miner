@@ -41,7 +41,7 @@ public class GoldRound : RedEnemy
     void FixedUpdate()
     {
         if (ai == null) return;
-        if (Pushed()) return;
+        if (Pushed()) { ai.holdFire = true; return; }   // knocked back or stunned: no shot
         // From the telegraph until the hook is home it stands still and keeps its aim
         if (ai.Aiming || (ai.hook != null && ai.hook.IsBusy)) return;
 

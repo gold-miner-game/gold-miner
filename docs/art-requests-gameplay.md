@@ -50,24 +50,37 @@ sits higher, above the gold rocks. The old `Page.Settings` list (`DrawSettings`,
 reached. Remove it when convenient. The new Controls tab takes its text from the same `menu.*` keys, plus a
 few new ones in `Localization/eng/menu.json`.
 
-## 4. The costume shop and music store: the art is done (in the shops' own panels)
+## 4. The shops' art
 
-Both shops are now drawn in the item store's paper-craft look, sharing the same frame (`Art/PaperShop.cs`):
-the mine floor, the felt bar with the wallet, the shop's name and Leave, and a paper shadow-box cabinet.
-
-- **Costume shop** (`CostumeShopPanel.cs`): a fitting room. The hero you play stands on the tailor cabinet's
-  shelf; the price hangs from its brass rail on a paper tag; a paper fitting booth stands beside it.
-  **[T] Try on** is free: the hero hops into the booth, it rattles with a puff, and they hop out in the
-  costume. **[Enter]** buys, wears or takes it off as before. Only the current hero's costumes are listed.
-- **Music store** (`MusicStorePanel.cs`): the radio and the songs stand as records on the record cabinet's shelf
-  and ledge, each with its price. Arrows or WASD pick one; a paper strip under the cabinet shows its name and
-  Buy / Pick. A paper gramophone stands beside the cabinet, and felt notes drift out of its horn while the
-  record you're looking at is the one playing.
-
-**For the shops' owner:** the buy, own, pick and save rules are untouched. What changed in your files is the
-drawing, plus three small things: the costume list is narrowed to the current hero, `TryOn` is a free preview
-that never saves, and the music store also moves with Left / Right. The pictures are `Art/Store/CabinetTailor`,
-`CabinetRecords`, `FittingBooth` and `Gramophone`.
+- **Music store** (`MusicStorePanel.cs`): drawn in the item store's paper-craft look, sharing its frame
+  (`Art/PaperShop.cs`): the mine floor, the felt bar with the wallet, the name and Leave. The radio and the songs
+  stand as records on the record cabinet's shelf and ledge, each with its price. Arrows or WASD pick one; a paper
+  strip under the cabinet shows its name and Buy / Pick. A paper gramophone stands beside the cabinet, and felt
+  notes drift out of its horn while the record you're looking at is the one playing. Its buy, pick and save rules
+  are untouched; it also moves with Left / Right.
+- **Costume room** (`CostumeRoom`): the art dresses the room's spots in the same paper-craft pieces:
+  `Art/Store/CabinetTailor` (the display: every costume of your hero on its shelf, so a hero can have several),
+  `FittingBooth` (the fitting box, rattling with a puff on `CostumeRoom.Changed`) and a paper counter.
 
 **An idea for audio:** let the gramophone play a short preview of the record you're looking at before you buy
 it. As a player, that's what I'd want most from a music shop.
+
+## Gameplay's answers (done, on main)
+
+1. **Entrances:** every walking enemy (cart, brawler, Launcher, Builder, Gold Round) does nothing while
+   `PaperArrival.Arriving(transform)` is true: no walking, aiming or attacking (`RedEnemy.Ready`). Its first
+   attack comes after the entrance, so the skip-to-reveal should no longer fire for them.
+2. **Hyde's parry:** a Launcher rocket that lands on Mr. Hyde while he braces doesn't go off. It turns round
+   from the landing spot and flies back to its Launcher in the same flight time. The returning rocket hurts no
+   player. It costs every enemy in its square 1 HP (`Missile.ReflectDamage`; a Launcher has 2, so two parries
+   finish one), and it still blows away rocks. Works everywhere Launchers appear, Survival included. For the art:
+   `Missile.Reflected` (event, the returning missile) and `Missile.IsReflected`; the brace also gets its usual
+   block feedback (`OnHookBlocked`).
+3. **Hulk's charge:** an enemy the charge hits is knocked 4 units (was 2) over 0.3 s, then stunned for 1.2 s:
+   it stands still and does nothing. It can't be stunned again until 3 s after its stun ends
+   (`RedEnemy.StunImmunity`). For the art: `RedEnemy.Stunned` (true while stunned) for the dizzy stars.
+4. **The costume room:** built as asked, see `docs/costumes.md` ("The shop"). The plain card (`CostumeShopPanel`)
+   is gone. The room's spots are empty named objects with a text label, waiting for the art.
+
+**Settings:** the old `Page.Settings` list (`DrawSettings`, `Controls`) is removed from `MainMenu.cs`; Settings is
+the Sound card's Controls tab.

@@ -257,14 +257,14 @@ public class CampHub : MonoBehaviour
         return false;
     }
 
-    static Vector3 PrefabScale(int index)
+    internal static Vector3 PrefabScale(int index)   // also used by CostumeRoom
     {
         ChampionSpawner spawner = FindFirstObjectByType<ChampionSpawner>();
         GameObject prefab = spawner != null && index >= 0 && index < spawner.champions.Length ? spawner.champions[index] : null;
         return prefab != null ? prefab.transform.localScale : Vector3.one;
     }
 
-    static float HydeScale() => Mathf.Max(0.01f, PrefabScale(ChampionSpawner.MrHyde).x);
+    internal static float HydeScale() => Mathf.Max(0.01f, PrefabScale(ChampionSpawner.MrHyde).x);
 
     static State StateOf(int index)
     {
@@ -645,7 +645,7 @@ public class CampHub : MonoBehaviour
         return fallback;
     }
 
-    static void Place(PlayerCharacter who, Vector2 at)
+    internal static void Place(PlayerCharacter who, Vector2 at)
     {
         if (who == null) return;
         Rigidbody2D body = who.GetComponent<Rigidbody2D>();
@@ -653,7 +653,7 @@ public class CampHub : MonoBehaviour
         who.transform.position = at;
     }
 
-    static Vector2 Cell(LevelData level, Dictionary<string, object> data, string key, Vector2 fallback)
+    internal static Vector2 Cell(LevelData level, Dictionary<string, object> data, string key, Vector2 fallback)
     {
         if (data != null && data.TryGetValue(key, out object v) && v is Dictionary<string, object> d) return GridAt(level, d);
         return LevelData.GridToWorld(level, fallback.x, fallback.y);

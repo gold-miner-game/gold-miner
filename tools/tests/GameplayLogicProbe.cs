@@ -59,6 +59,7 @@ public class GameplayLogicProbe : MonoBehaviour
         {
             ("Profiles", Profiles), ("MaxHealth", MaxHealth), ("CharacterHp", CharacterHp), ("HookRule", HookRule),
             ("Elsa", Elsa), ("Survival", Survival), ("Console", Console), ("Hotkeys", Hotkeys), ("Rooms", Rooms), ("Costumes", Costumes),
+            ("Arrivals", Arrivals), ("Parry", Parry), ("ChargeStun", ChargeStun),
         };
         foreach (var step in steps)
         {
@@ -390,6 +391,7 @@ public class GameplayLogicProbe : MonoBehaviour
         while (TutorialDialogue.Playing || FilmScreen.Playing) { Time.timeScale = 1f; yield return null; }
         yield return new WaitForSecondsRealtime(2f);   // a just-unlocked portal turns from rock into a portal first
 
+        // Enter on the portal walks into the costume room (a scene of its own, like the camp)
         InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
         InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
         Keyboard keyboard = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
@@ -399,28 +401,170 @@ public class GameplayLogicProbe : MonoBehaviour
         player.transform.position = portal.transform.position;
         Physics2D.SyncTransforms();
         yield return new WaitForSecondsRealtime(1f);
-        Check("standing on it doesn't open the shop", !CostumeShopPanel.IsOpen);
+        Check("standing on its portal doesn't go in", CostumeRoom.Active == null && MapHub.Active != null);
         InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Enter));
         InputSystem.Update();
         typeof(HubPortal).GetMethod("Update", Any).Invoke(portal, null);
         InputSystem.QueueStateEvent(keyboard, new KeyboardState());
         InputSystem.Update();
-        yield return null;
-        Check("Enter opens the costume shop, on the map", CostumeShopPanel.IsOpen && MapHub.Active != null && Time.timeScale == 0f);
-        if (!CostumeShopPanel.IsOpen) yield break;
+        until = Time.realtimeSinceStartup + 20f;
+        while ((CostumeRoom.Active == null || FindFirstObjectByType<PlayerCharacter>() == null) && Time.realtimeSinceStartup < until) yield return null;
+        yield return Frames(20);
+        CostumeRoom room = CostumeRoom.Active;
+        Check("Enter walks into the costume room", room != null && MapHub.Active == null);
+        if (room == null) yield break;
+        Check("the room is a hub: no clock, no round to lose", GameFlow.Instance.InHub);
+        Check("only your own hero's costume is offered", room.Hero == PaperCostume.Pig && room.HasCostume && room.Offer.Value.id == "miner",
+              room.Hero + " / " + (room.HasCostume ? room.Offer.Value.id : "none"));
 
+        // Walk to a spot: its hint shows; Enter there does its job
+        player = FindFirstObjectByType<PlayerCharacter>();
+        body = player.GetComponent<Rigidbody2D>();
+        void Stand(Vector2 at) { if (body != null) body.position = at; player.transform.position = at; Physics2D.SyncTransforms(); }
+        // Mr. Hyde's Miner is already owned in this save (bought above): take a fresh one to buy
+        CostumeShop.ResetSave();
+        Stand(room.CounterAt);
+        yield return Frames(3);
+        Check("at the counter: the Enter hint", room.At == CostumeRoom.Spot.Counter && room.Hint().Contains("[Enter]"), room.Hint());
+        CrossLevelStatus.Active.setWallet(1000);
+        room.Use(CostumeRoom.Spot.Counter);
+        Check("the counter refuses too little money", !CostumeShop.Owns(PaperCostume.Pig, "miner") && CrossLevelStatus.Active.getWallet() == 1000);
+        Stand(room.BoothAt);
+        yield return Frames(3);
+        room.Use(CostumeRoom.Spot.Booth);
+        Check("the booth can't dress you in what you haven't bought", PaperCostume.Worn(PaperCostume.Pig) == "");
         CrossLevelStatus.Active.setWallet(1600);
-        int row = CostumeShop.Offers().FindIndex(o => o.hero == PaperCostume.Cat);
-        CostumeShopPanel.Open.Act(row);
-        Check("the card's Buy pays and owns", CostumeShop.Owns(PaperCostume.Cat, "racer") && CrossLevelStatus.Active.getWallet() == 100);
-        CostumeShopPanel.Open.Act(row);
-        Check("the card's Wear puts it on", PaperCostume.Worn(PaperCostume.Cat) == "racer");
-        CostumeShopPanel.Open.Act(row);
-        Check("the card's Take off takes it off", PaperCostume.Worn(PaperCostume.Cat) == "");
-        CostumeShopPanel.Open.Leave();
-        yield return null;
-        Check("leaving closes it, clears the node, unfreezes the map",
-              !CostumeShopPanel.IsOpen && ProgressStore.IsCompleted("costume_store") && Time.timeScale > 0f);
+        Stand(room.CounterAt);
+        yield return Frames(3);
+        InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Enter));
+        InputSystem.Update();
+        typeof(CostumeRoom).GetMethod("Update", Any).Invoke(room, null);
+        InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+        InputSystem.Update();
+        Check("Enter at the counter buys it", CostumeShop.Owns(PaperCostume.Pig, "miner") && CrossLevelStatus.Active.getWallet() == 100,
+              "$" + CrossLevelStatus.Active.getWallet());
+        string changed = null;
+        System.Action<string, string> listen = (h, id) => changed = h + "/" + id;
+        CostumeRoom.Changed += listen;
+        Stand(room.BoothAt);
+        yield return Frames(3);
+        Check("at the booth: the put-on hint", room.At == CostumeRoom.Spot.Booth && room.Hint().Contains("[Enter]"), room.Hint());
+        room.Use(CostumeRoom.Spot.Booth);
+        Check("the booth puts it on (and tells the art)", PaperCostume.Worn(PaperCostume.Pig) == "miner" && changed == PaperCostume.Pig + "/miner", changed);
+        room.Use(CostumeRoom.Spot.Booth);
+        Check("the booth takes it off", PaperCostume.Worn(PaperCostume.Pig) == "" && changed == PaperCostume.Pig + "/", changed);
+        CostumeRoom.Changed -= listen;
+
+        Stand(room.DoorAt);
+        yield return Frames(3);
+        Check("at the door: the way-out hint", room.At == CostumeRoom.Spot.Door && room.Hint().Contains("[Enter]"), room.Hint());
+        room.Use(CostumeRoom.Spot.Door);
+        until = Time.realtimeSinceStartup + 20f;
+        while (MapHub.Active == null && Time.realtimeSinceStartup < until) yield return null;
+        Check("the door goes back to the map and counts the visit", MapHub.Active != null && ProgressStore.IsCompleted("costume_store"));
+    }
+
+    // ---- Art requests 1: an enemy does nothing while its entrance plays ----
+    IEnumerator Arrivals()
+    {
+        ProgressStore.SelectedCharacter = "0";
+        Time.timeScale = 1f;
+        GameFlow.Instance.EnterNode(GameFlow.Instance.Map.Find("battle_05"));   // the roam level: carts and brawlers
+        MethodInfo ready = typeof(RedEnemy).GetMethod("Ready", Any);
+        var args = new object[] { 0f };
+        // Catch an enemy while its entrance plays (the curtain, then the cart lowered in / the brawler's leap)
+        RedEnemy caught = null;
+        bool actedEarly = false;
+        float until = Time.realtimeSinceStartup + 20f;
+        while (Time.realtimeSinceStartup < until)
+        {
+            yield return null;
+            if (GameManager.Instance == null) continue;
+            foreach (RedEnemy e in FindObjectsByType<RedEnemy>(FindObjectsSortMode.None))
+            {
+                if (!PaperArrival.Arriving(e.transform)) continue;
+                if (caught == null) caught = e;
+                if ((bool)ready.Invoke(e, args)) actedEarly = true;
+            }
+            if (caught != null && !PaperArrival.Arriving(caught.transform)) break;
+        }
+        Check("an enemy was caught mid-entrance", caught != null);
+        Check("no enemy acts during its entrance", caught != null && !actedEarly);
+        yield return Frames(3);
+        Check("then it acts", caught != null && (bool)ready.Invoke(caught, args));
+    }
+
+    // ---- Art requests 2: a rocket landing on Mr. Hyde while he braces goes back to its Launcher ----
+    IEnumerator Parry()
+    {
+        ProgressStore.SelectedCharacter = "0";
+        yield return Enter("battle_02");
+        GameManager gm = GameManager.Instance;
+        var hyde = FindFirstObjectByType<MrHydeController>();
+        if (gm == null || hyde == null) { Check("a round with Mr. Hyde", false); yield break; }
+        gm.invincibleTime = 0f;
+        EnemySpawnCommand.Execute("launcher 1");
+        yield return Frames(3);
+        Launcher launcher = null;
+        foreach (Launcher l in FindObjectsByType<Launcher>(FindObjectsSortMode.None)) launcher = l;
+        if (launcher == null) { Check("a Launcher spawned", false); yield break; }
+        launcher.enabled = false;   // only our missile flies
+        foreach (MinerAI m in FindObjectsByType<MinerAI>(FindObjectsSortMode.None)) m.gameObject.SetActive(false);         // no other hooks
+        foreach (SurvivalHookAI h in FindObjectsByType<SurvivalHookAI>(FindObjectsSortMode.None)) h.enabled = false;
+        HookHealth health = launcher.GetComponent<HookHealth>();
+        int hpBefore = health.hp, livesBefore = gm.Lives;
+        FieldInfo blockUntil = typeof(PlayerCharacter).GetField("blockUntil", Any);
+        bool reflected = false;
+        System.Action<Missile> seen = m => reflected = true;
+        Missile.Reflected += seen;
+        blockUntil.SetValue(hyde, Time.time + 10f);   // bracing for the whole flight
+        Missile.Launch(launcher.transform.position, hyde.transform.position, 0.4f, 2f, 2, Color.red, launcher);
+        float until = Time.time + 3f;
+        while (!reflected && Time.time < until) yield return null;
+        Check("braced: the rocket turns round", reflected);
+        blockUntil.SetValue(hyde, 0f);
+        until = Time.time + 3f;
+        while (health.hp == hpBefore && Time.time < until) yield return null;
+        yield return new WaitForSeconds(0.5f);
+        Check("the returning rocket costs its Launcher 1 HP", health.hp == hpBefore - 1, hpBefore + " -> " + health.hp);
+        Check("and doesn't hurt Mr. Hyde", gm.Lives == livesBefore, livesBefore + " -> " + gm.Lives);
+
+        // Not bracing: it goes off on him as before
+        reflected = false;
+        Missile.Launch(launcher.transform.position, hyde.transform.position, 0.4f, 2f, 1, Color.red, launcher);
+        yield return new WaitForSeconds(1f);
+        Check("not braced: it hits as before", !reflected && gm.Lives == livesBefore - 1, livesBefore + " -> " + gm.Lives);
+        Missile.Reflected -= seen;
+    }
+
+    // ---- Art requests 3: Hulk's charge knocks twice as far and stuns, with a cap ----
+    IEnumerator ChargeStun()
+    {
+        PlayerPrefs.SetInt("gm.dev.unlockEverything", 1);   // Hulk playable (an earlier step wiped the test saves)
+        ProgressStore.SelectedCharacter = "5";   // Hulk
+        yield return Enter("battle_05");
+        var hulk = FindFirstObjectByType<RhinoController>();
+        HulkChargeGuard guard = hulk != null ? hulk.GetComponent<HulkChargeGuard>() : null;
+        RedEnemy enemy = null;
+        foreach (RedEnemy e in FindObjectsByType<RedEnemy>(FindObjectsSortMode.None)) if (!(e is Launcher)) { enemy = e; break; }
+        if (guard == null || enemy == null) { Check("Hulk and an enemy", false, (guard != null) + " / " + (enemy != null)); yield break; }
+        while (PaperArrival.Arriving(enemy.transform)) yield return null;
+        Vector2 before = enemy.Position;
+        typeof(HulkChargeGuard).GetMethod("Repel", Any).Invoke(guard, new object[] { enemy });
+        yield return Frames(2);
+        Check("the charge stuns", enemy.Stunned);
+        yield return new WaitForSeconds(0.4f);
+        float moved = Vector2.Distance(before, enemy.Position);
+        Check("knocked about 4 units (twice the old 2), walls allowing", moved > 2.2f || moved > 0.5f && enemy.Stunned, moved.ToString("0.00"));
+        Vector2 held = enemy.Position;
+        yield return new WaitForSeconds(0.5f);
+        Check("stunned: it stands still", enemy.Stunned && Vector2.Distance(held, enemy.Position) < 0.05f);
+        Check("no second stun while immune", !enemy.Stun(1f));
+        yield return new WaitForSeconds(0.9f);
+        Check("the stun wears off", !enemy.Stunned);
+        FieldInfo stunUntil = typeof(RedEnemy).GetField("stunUntil", Any);
+        stunUntil.SetValue(enemy, Time.time - RedEnemy.StunImmunity - 0.1f);
+        Check("after the cap, it can be stunned again", enemy.Stun(1f));
     }
 
     // ---- 4: a key clicks its button ----

@@ -102,6 +102,14 @@ public class ArtCaptureRunner : MonoBehaviour
                 LevelLoader.AdvanceNow = false;
                 SceneManager.LoadScene("Game");
             }
+            else if (scene == "costumeroom")
+            {
+                // the costume shop's room (CostumeRoom), opened like GameFlow's Costume Shop node
+                LevelLoader.Requested = CostumeRoom.RoomLevel;
+                LevelLoader.WaitToAdvance = true;
+                LevelLoader.AdvanceNow = false;
+                SceneManager.LoadScene(LevelLayout.SceneFor(CostumeRoom.RoomLevel));
+            }
             else if (Resources.Load<TextAsset>("Levels/" + scene) is TextAsset file)
             {
                 // a level: opened exactly like GameFlow opens its map node (its file handed to the loader, then its
@@ -138,7 +146,7 @@ public class ArtCaptureRunner : MonoBehaviour
                 MethodInfo start = typeof(MainMenu).GetMethod("StartGame", BindingFlags.Instance | BindingFlags.NonPublic);
                 if (menu != null && start != null) start.Invoke(menu, null);
             }
-            string loaded = parts[0] == "camp" ? "Game" : parts[0];   // the camp is a level in the Game scene
+            string loaded = parts[0] == "camp" ? "Game" : parts[0] == "costumeroom" ? LevelLayout.SceneFor(CostumeRoom.RoomLevel) : parts[0];   // the camp and the costume room are levels in a game scene
             // "NAME:walk": hold the real right-arrow key (Input System) while saving frames at 30 a second, to
             // see whether moving pieces step on the stop-motion beat or glide.
             bool walk = action == "walk";
@@ -435,17 +443,6 @@ public class ArtCaptureRunner : MonoBehaviour
                 break;
             case "hit":   // the player takes a real hit (GameManager.PlayerHit): the lost-life look, a costume's hat hop
                 if (GameManager.Instance != null) GameManager.Instance.PlayerHit();
-                break;
-            case "costumemany":   // world_map: the costume shop with a full shelf (copies of the first costume, a layout test)
-                CostumeShopPanel.Show(null, null);
-                var offerList = typeof(CostumeShopPanel).GetField("offers", Private)?.GetValue(CostumeShopPanel.Open) as System.Collections.Generic.List<CostumeShop.Offer>;
-                if (offerList != null && offerList.Count > 0)
-                    for (int k = 0; k < 4; k++) { CostumeShop.Offer copy = offerList[0]; copy.costumeName += " " + (k + 2); copy.price += 250 * (k + 1); offerList.Add(copy); }
-                break;
-            case "costumeshop":   // world_map: the costume shop, as its portal opens it
-            case "costumetry":    // ... and press T: the hero tries the costume on in the booth
-                CostumeShopPanel.Show(null, null);
-                if (action == "costumetry" && CostumeShopPanel.Open != null) CostumeShopPanel.Open.TryOn(true);   // T (its key comes through IMGUI, which a queued key doesn't reach)
                 break;
             case "costumecards":   // the costume shop's card pictures: each hero in each costume (HeroPortraits), saved beside the shots
                 int[] champs = { 0, 1, 5, 4 };

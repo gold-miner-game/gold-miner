@@ -1,0 +1,38 @@
+{
+  "name": "Costume Shop",
+  "_comment": "The costume shop's room (CostumeRoom), the world map's Costume Shop node, loaded like the camp. You walk in as your current hero; only that hero's costume is on offer. Grid: # wall, P where you arrive (just inside the door). Spots are grid cells (col, row; fractions allowed): costume_counter = buy (Enter), costume_booth = the fitting box, put it on / take it off (Enter), costume_mannequin = shows the costume, costume_door = back to the map (Enter). Layout per docs/art-requests-gameplay.md section 4: counter back left, mannequin in the middle, booth on the right, door at the front. The art dresses the spots (named objects Costume Counter, Fitting Booth, Mannequin, Costume Door).",
+  "params": {
+    "costume_room": 1,
+    "tile_size": 1.0,
+    "player_scale": 0.8,
+    "digest_time": 0.0,
+    "digest_per_value": 0.0
+  },
+  "grid": [
+    "##############",
+    "#............#",
+    "#............#",
+    "#............#",
+    "#............#",
+    "#............#",
+    "#.....P......#",
+    "#............#",
+    "######..######"
+  ],
+  "costume_counter": {
+    "x": 3,
+    "y": 2
+  },
+  "costume_mannequin": {
+    "x": 6.5,
+    "y": 3.5
+  },
+  "costume_booth": {
+    "x": 10.5,
+    "y": 3
+  },
+  "costume_door": {
+    "x": 6.5,
+    "y": 7.8
+  }
+}

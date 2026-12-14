@@ -23,7 +23,7 @@ public class MainMenu : MonoBehaviour
     const float ButtonHeight = 54f;
     const float ButtonGap = 14f;
 
-    enum Page { Main, NewName, Continue, Replace, Settings }
+    enum Page { Main, NewName, Continue, Replace }   // Settings is the Sound card's Controls tab (SoundPanel)
     const string NameField = "PlayerName";
     string typedName = "";
     bool nameFocused;
@@ -156,7 +156,6 @@ public class MainMenu : MonoBehaviour
             case Page.NewName: DrawNewName(w); break;
             case Page.Continue: DrawSlots(w, false); break;
             case Page.Replace: DrawSlots(w, true); break;
-            case Page.Settings: DrawSettings(w, h); break;
         }
 
         if (page == Page.Main)
@@ -294,55 +293,6 @@ public class MainMenu : MonoBehaviour
         if (DrawButton(new Rect(panel.x + 30f, by, bw, ButtonHeight), Loc.T("menu.back_esc"), false)) { page = Page.Main; deleting = false; }
         if (!replacing && DrawButton(new Rect(panel.x + 60f + bw, by, bw, ButtonHeight), deleting ? Loc.T("menu.cancel_delete_d") : Loc.T("menu.delete_a_save_d"), false, null, KeyCode.D))
             deleting = !deleting;
-    }
-
-    // Settings: every key the game uses, and the Sound card
-    static string[,] Controls { get { if (ControlsLocalized == null) ControlsLocalized = new string[,] {
-        { Loc.T("menu.move"), Loc.T("menu.w_a_s_d_or_arrow_keys") },
-        { Loc.T("menu.character_skill"), Loc.T("menu.k_hold_for_held_skills") },
-        { Loc.T("menu.cut_nearby_ropes"), Loc.T("menu.j") },
-        { Loc.T("menu.pause_back"), Loc.T("menu.esc") },
-        { Loc.T("menu.restart_the_round"), Loc.T("menu.r") },
-        { Loc.T("menu.back_to_map_after_a_win"), Loc.T("menu.enter") },
-        { Loc.T("menu.go_through_a_door"), Loc.T("menu.enter") },
-        { Loc.T("menu.talk_play_as_a_friend_camp"), Loc.T("menu.e_enter") },
-        { Loc.T("menu.next_line_skip_a_film"), Loc.T("menu.any_key") },
-        { Loc.T("menu.story_choices"), Loc.T("menu.1_2_left_right_a_d") },
-        { Loc.T("menu.store_buy_leave"), Loc.T("menu.1_5_esc_or_e") },
-        { Loc.T("menu.music_store"), Loc.T("menu.up_down_or_w_s_enter_or") },
-        { Loc.T("menu.costume_shop"), Loc.T("menu.up_down_or_w_s_enter_or") },
-        { Loc.T("menu.pause_menu"), Loc.T("menu.s_sound_r_restart_q_quit") },
-        { Loc.T("menu.sound_card"), Loc.T("menu.up_down_pick_left_right_volume_m") },
-        { Loc.T("menu.developer_console"), Loc.T("menu.needs_a_login") },
-    }; return ControlsLocalized; } }
-
-    static string[,] ControlsLocalized;
-
-    void DrawSettings(float w, float h)
-    {
-        int n = Controls.GetLength(0);
-        float rowH = 26f;
-        Rect panel = new Rect((w - 760f) * 0.5f, 262f, 760f, Mathf.Min(h - 280f, 74f + n * rowH + ButtonHeight + 30f));
-        // art: the rows fit the panel (the panel stops below the logo, so a long list tightens its rows
-        // instead of running under the buttons)
-        rowH = Mathf.Clamp((panel.height - 74f - ButtonHeight - 30f) / Mathf.Max(1, n), 15f, 26f);
-        int rowFont = Mathf.Clamp(Mathf.RoundToInt(rowH * 0.62f), 11, 16);
-        DrawPanel(panel);
-        var left = new GUIStyle(bodyStyle) { alignment = TextAnchor.MiddleLeft, fontSize = rowFont, wordWrap = false };
-        var right = new GUIStyle(left) { fontStyle = FontStyle.Bold };
-        right.normal.textColor = Gold;
-        GUI.Label(new Rect(panel.x, panel.y + 14f, panel.width, 30f), Loc.T("menu.controls"), bodyStyle);
-        float y = panel.y + 48f;
-        for (int i = 0; i < n; i++)
-        {
-            GUI.Label(new Rect(panel.x + 40f, y, 330f, rowH), Controls[i, 0], left);
-            GUI.Label(new Rect(panel.x + 380f, y, panel.width - 420f, rowH), Controls[i, 1], right);
-            y += rowH;
-        }
-        float bw = (panel.width - 90f) * 0.5f;
-        float by = panel.yMax - ButtonHeight - 16f;
-        if (DrawButton(new Rect(panel.x + 30f, by, bw, ButtonHeight), Loc.T("menu.back_esc"), false)) page = Page.Main;
-        if (DrawButton(new Rect(panel.x + 60f + bw, by, bw, ButtonHeight), Loc.T("menu.sound_s"), false, null, KeyCode.S)) SoundPanel.Show();
     }
 
     void Play()

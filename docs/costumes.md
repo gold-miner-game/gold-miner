@@ -8,9 +8,13 @@ the costume shop sells it.
 - **Where:** a world-map node, `costume_store` in `Resources/LevelRegister.json` (type `costume_store`,
   map cell [23, 8], a green rock until it opens). It opens after the music store (`"after": ["music_store"]`),
   as a side branch. Go in like any room: stand on the portal and press Enter.
-- **The card:** `CostumeShopPanel`, on the map itself like the music store (the map freezes while it is open).
-  One row per costume: hero, costume, price or Owned, and Buy / Wear / Take off. Keys: Up/Down or W/S,
-  Enter or E, Esc to leave. Leaving marks the node cleared. Plain IMGUI for now; its look is the art's.
+- **The room:** `CostumeRoom`, a small walkable room loaded like the camp (`Resources/Hub/costume_room.json`,
+  `"costume_room": 1`). You walk in as your current hero and only that hero's costume is offered. Stand at a
+  spot and press Enter: the **counter** buys it, the **fitting box** puts it on or takes it off, the **door**
+  goes back to the map (the node counts as visited). The **mannequin** only shows it. A hint at the bottom
+  says what Enter does where you stand. The spots are plain named objects with a text label
+  (`Costume Counter`, `Fitting Booth`, `Mannequin`, `Costume Door`) for the art to dress; their places are
+  cells in the room file. `CostumeRoom.Changed(hero, id)` fires when the box puts a costume on (`id`) or takes it off (`""`).
 - **Rules:** `CostumeShop`. Prices are in `Resources/Costumes/costume_shop.json` ($1,500 each for now); a
   costume the art adds later with no row is still sold at `CostumeShop.DefaultPrice`. It is paid from the run
   wallet. Bought costumes are kept for good (`gm.costumes.owned`), and only an owned costume can be worn.
