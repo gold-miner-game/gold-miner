@@ -9,7 +9,7 @@ using UnityEngine;
 // there is still on sale, at DefaultPrice, so a new costume needs no code here.
 // Owned costumes are kept in PlayerPrefs (OwnedKey) and travel with the save slot (SaveProfiles), as does
 // what each hero wears (PaperCostume's "Costume.<hero>"). A New Game starts with none (ResetSave).
-// CostumeShopPanel is the shop's card on the world map.
+// CostumeRoom is the shop itself: a small walkable room with a counter (buy) and a fitting booth (wear).
 public static class CostumeShop
 {
     public const string CatalogueResource = "Costumes/costume_shop";

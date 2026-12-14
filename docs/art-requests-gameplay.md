@@ -71,3 +71,23 @@ current hero; and the booth calling `PaperCostume.Wear` / `Wear(hero, "")`. The 
 
 **What the art will do:** lay out the room, the mannequin (the hero's costume portrait), the lantern light,
 the box's shake-and-puff change, and the card's look.
+
+## Gameplay's answers (done, on main)
+
+1. **Entrances:** every walking enemy (cart, brawler, Launcher, Builder, Gold Round) does nothing while
+   `PaperArrival.Arriving(transform)` is true: no walking, aiming or attacking (`RedEnemy.Ready`). Its first
+   attack comes after the entrance, so the skip-to-reveal should no longer fire for them.
+2. **Hyde's parry:** a Launcher rocket that lands on Mr. Hyde while he braces doesn't go off. It turns round
+   from the landing spot and flies back to its Launcher in the same flight time. The returning rocket hurts no
+   player. It costs every enemy in its square 1 HP (`Missile.ReflectDamage`; a Launcher has 2, so two parries
+   finish one), and it still blows away rocks. Works everywhere Launchers appear, Survival included. For the art:
+   `Missile.Reflected` (event, the returning missile) and `Missile.IsReflected`; the brace also gets its usual
+   block feedback (`OnHookBlocked`).
+3. **Hulk's charge:** an enemy the charge hits is knocked 4 units (was 2) over 0.3 s, then stunned for 1.2 s:
+   it stands still and does nothing. It can't be stunned again until 3 s after its stun ends
+   (`RedEnemy.StunImmunity`). For the art: `RedEnemy.Stunned` (true while stunned) for the dizzy stars.
+4. **The costume room:** built as asked, see `docs/costumes.md` ("The shop"). The plain card (`CostumeShopPanel`)
+   is gone. The room's spots are empty named objects with a text label, waiting for the art.
+
+**Settings:** the old `Page.Settings` list (`DrawSettings`, `Controls`) is removed from `MainMenu.cs`; Settings is
+the Sound card's Controls tab.

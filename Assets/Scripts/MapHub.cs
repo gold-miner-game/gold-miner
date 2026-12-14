@@ -151,7 +151,7 @@ public class MapHub : MonoBehaviour
             GameFlow.Instance.OpenMenu();
         });
         // Keyboard: Esc quits to the menu, unless a card on top (music store, sound) or a story has it
-        KeyHotkeys.Bind(quit, () => MusicStorePanel.Open == null && !CostumeShopPanel.IsOpen && !SoundPanel.IsOpen && !TutorialDialogue.Playing
+        KeyHotkeys.Bind(quit, () => MusicStorePanel.Open == null && !SoundPanel.IsOpen && !TutorialDialogue.Playing
                                     && focusRoot == null, Key.Escape);
         if (lastPortal == null) return;
         TutorialEvents.Fire(TutorialEvents.MapBackFrom(lastPortal));
@@ -407,7 +407,6 @@ public class MapHub : MonoBehaviour
     {
         // The music store opens right here on the map; the player stays on its portal
         if (portal.Node.type == NodeType.MusicStore) { MusicStorePanel.Show(portal.Node, transform); return; }
-        if (portal.Node.type == NodeType.CostumeStore) { CostumeShopPanel.Show(portal.Node, transform); return; }
         lastPortal = portal.Node.id;
         GameFlow.Instance.EnterNode(portal.Node);
     }
@@ -434,7 +433,7 @@ public class MapHub : MonoBehaviour
         if (FilmScreen.Playing) return;   // OnGUI draws over every canvas, the film included
         ScreenFrame.BeginGUI();
         bool showHint = hint != "" && Time.time <= hintUntil;
-        bool showPrompt = prompt != "" && promptFrame >= Time.frameCount - 1 && !MusicStorePanel.IsOpen && !CostumeShopPanel.IsOpen;
+        bool showPrompt = prompt != "" && promptFrame >= Time.frameCount - 1 && !MusicStorePanel.IsOpen;
         if (!showHint && !showPrompt) return;
         if (hintStyle == null)
         {

@@ -123,6 +123,9 @@ public sealed class HulkChargeGuard : MonoBehaviour
         }
         return true;
     }
+    const float ChargeKnock = 4f, ChargeKnockTime = .3f;   // world units, seconds
+    const float ChargeStun = 1.2f;                         // seconds stunned after the knock
+
     void Repel(RedEnemy enemy)
     {
         if (!pushed.Add(enemy)) return;
@@ -131,7 +134,9 @@ public sealed class HulkChargeGuard : MonoBehaviour
         if (enemy.IsFrozen) FrostField2D.BreakIce(enemy.transform);
         Vector2 away = enemy.Position - Centre;
         Vector2 direction = away.sqrMagnitude > .0001f ? away.normalized : Forward;
-        enemy.PushBack(direction, 2f, .2f);
+        // Heavy: twice the usual knock (2 units), then a short stun (RedEnemy.Stun caps repeats)
+        enemy.PushBack(direction, ChargeKnock, ChargeKnockTime);
+        enemy.Stun(ChargeKnockTime + ChargeStun);
         // Mobile-enemy blocks need the same visible feedback as deflected claws.
         BlockFlash.Show(Centre + direction * Radius, direction, Radius * .6f);
     }

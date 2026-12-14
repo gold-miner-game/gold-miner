@@ -392,12 +392,21 @@ public class LevelLoader : MonoBehaviour
             camp.Build(level, list[current], player);
             return;
         }
+        // "costume_room": 1 is the costume shop's room (the Costume Shop node), built like the camp
+        if (IsCostumeRoom)
+        {
+            CostumeRoom room = GetComponent<CostumeRoom>();
+            if (room == null) room = gameObject.AddComponent<CostumeRoom>();
+            room.Build(level, list[current], player);
+            return;
+        }
         MapHub hub = GetComponent<MapHub>();
         if (hub == null) hub = gameObject.AddComponent<MapHub>();
         hub.Build(level, player, hex, grey, baked);
     }
 
     bool IsCamp => level != null && level.Param("camp", 0f) > 0.5f;
+    bool IsCostumeRoom => level != null && level.Param("costume_room", 0f) > 0.5f;
 
     // --- Attack mode ("attack": 1) ----------------------------------------------------------------
     // No gold: a sector arena_width x arena_height (default twice the screen each way) with wall
@@ -1820,7 +1829,7 @@ public class LevelLoader : MonoBehaviour
             {
                 MazeHubState.ReadPrefsIfNeeded();
                 // the camp keeps its own layout: the world map's saved spot means nothing there
-                if (MazeHubState.HasSave && !IsCamp) MazeHubState.ApplyToScene(null, player, GameManager.Instance);
+                if (MazeHubState.HasSave && !IsCamp && !IsCostumeRoom) MazeHubState.ApplyToScene(null, player, GameManager.Instance);
                 else MazeHubState.ApplyDisplayMoney(GameManager.Instance);
             }
             // Restore only map HP; armed goods wait for the next battle.
