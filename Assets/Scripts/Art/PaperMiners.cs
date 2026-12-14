@@ -42,6 +42,7 @@ public class PaperMiners : MonoBehaviour
         public SpriteRenderer flapL, flapR;   // the shaft's board hatch, for the level-start intro
         public int introStart;        // beat the intro began on; introDone once the cat has popped out
         public bool introDone, introSeen;   // the intro counts from the first beat the shaft is actually drawn
+        public bool rattleHeard, openHeard;   // sound: the intro's rattle and its opening play once each
         public bool burrow;           // a world-map cat: the Burrow Bandit in its mound
         public SpriteRenderer disc;   // its hook hole's own red disc: hidden under the mound, which takes its size
         public SpriteRenderer bump;   // a Bandit's level-start intro: the dirt bump before the burrow bursts up
@@ -347,8 +348,9 @@ public class PaperMiners : MonoBehaviour
     // if the hook fires first the intro just ends. Returns true while it is still playing (it placed the cat).
     bool BurrowIntro(Miner m, float width, float scale, Vector2 at, Vector3 hinge)
     {
-        if (!m.introSeen) { m.introSeen = true; m.introStart += StopMotion.Frame; }   // first drawn beat
-        int k = StopMotion.Frame - m.introStart;
+        // first drawn beat once the scene-change curtain is mostly up (behind it nobody would see the burst)
+        if (!m.introSeen && (PaperCurtain.Lifted || Aiming(m) || m.hook.IsBusy)) { m.introSeen = true; m.introStart += StopMotion.Frame; }
+        int k = m.introSeen ? StopMotion.Frame - m.introStart : 0;
         if (m.hook.IsBusy || k >= IntroPoses)
         {
             m.introDone = true;
@@ -372,6 +374,7 @@ public class PaperMiners : MonoBehaviour
             m.bump.sortingOrder = m.rope.sortingOrder + 6;
         }
         if (k < 3) { m.look.enabled = false; return true; }
+        if (!m.openHeard) { m.openHeard = true; Sfx.Play("burrow_burst", m.home); }   // sound
         if (k == 3 && m.bits.Count == 0) Fling(m, width);
         // bursts up squashed, overshoots, settles; glares once (the aiming pose), then ducks into play
         float sx = k == 3 ? 1.18f : k == 4 ? 0.94f : 1f;
@@ -432,8 +435,9 @@ public class PaperMiners : MonoBehaviour
     void Intro(Miner m, float size, Vector2 catAt, float catSize, float catScale)
     {
         if (m.introDone) { closed.Remove(m.hook); return; }
-        if (!m.introSeen) { m.introSeen = true; m.introStart += StopMotion.Frame; }   // first drawn beat: closed from here
-        int k = StopMotion.Frame - m.introStart;
+        // first drawn beat once the scene-change curtain is mostly up: closed from here
+        if (!m.introSeen && (PaperCurtain.Lifted || Aiming(m) || m.hook.IsBusy)) { m.introSeen = true; m.introStart += StopMotion.Frame; }
+        int k = m.introSeen ? StopMotion.Frame - m.introStart : 0;
         // aiming while the hatch is still shut: the boards fly open and the cat pops up now, behind its aim line
         if (k < 6 && Aiming(m)) { m.introStart = StopMotion.Frame - 6; k = 6; }
         if (m.hook.IsBusy || k >= IntroPoses)   // done, or the hook fired first: straight to play
@@ -453,6 +457,8 @@ public class PaperMiners : MonoBehaviour
         float open = k == 4 ? 0.55f : k == 5 ? 0.18f : 1f;   // swinging down into the shaft, foreshortened on its hinge
         float shade = k == 4 ? 0.72f : k == 5 ? 0.5f : 1f;   // and darker as it falls into the dark
         float rattle = k == 2 ? 3f : 0f;
+        if (k == 2 && !m.rattleHeard) { m.rattleHeard = true; Sfx.Play("hatch_rattle", m.home); }   // sound
+        if (k >= 4 && !m.openHeard) { m.openHeard = true; Sfx.Play("hatch_open", m.home); }   // sound: the flaps fall open
         for (int side = 0; side < 2; side++)   // no per-frame array: the two flaps in turn
         {
             SpriteRenderer f = side == 0 ? m.flapL : m.flapR;

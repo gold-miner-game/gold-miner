@@ -83,6 +83,15 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Levels/level_maze.unity
     guid: 12e23f113463f0f468eff049dc73f6b9
+  - enabled: 1
+    path: Assets/Scenes/Levels/level_maze_d.unity
+    guid: fd617b97b0bf8704e82fd4d6968c06dd
+  - enabled: 1
+    path: Assets/Scenes/Levels/level_maze_e.unity
+    guid: c3192319bac9dc546beb3ed7614822bf
+  - enabled: 1
+    path: Assets/Scenes/Levels/level_maze_f.unity
+    guid: a2f093c37b1972645806197669797d51
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

@@ -15,7 +15,9 @@ param(
     [int]$Video = 0,           # record at this many frames a second on a locked game clock (every frame saved)
     [double]$TriggerWait = 2.5, # seconds after a NAME:action trigger before its shot
     [switch]$SkipBuild,
-    [switch]$DumpText,           # also save NAME.txt beside each shot: every uGUI / TextMeshPro text (see ArtCaptureRunner)
+    [switch]$DumpText,
+    [int]$Hero = -1,           # play as this champion (0 Mr. Hyde, 1 JK. Rolling, 4 Elsa, 5 Hulk)
+    [switch]$Costume,          # every hero wears its first costume (PaperCostume)           # also save NAME.txt beside each shot: every uGUI / TextMeshPro text (see ArtCaptureRunner)
     [string]$Product = 'GoldMinerArtCapture'   # the capture build's product name, i.e. its own save slot
 )
 $ErrorActionPreference = 'Stop'
@@ -67,6 +69,8 @@ $playerArgs = @('-screen-fullscreen', '0', '-screen-width', '1600', '-screen-hei
     '-logFile', ('"' + $playerLog + '"'))
 if ($Peel) { $playerArgs += '-artpeel' }
 if ($DumpText) { $playerArgs += '-arttext' }
+if ($Hero -ge 0) { $playerArgs += '-arthero', $Hero }
+if ($Costume) { $playerArgs += '-artcostume' }
 if ($Video -gt 0) { $playerArgs += '-artvideo', $Video }
 $p = Start-Process -FilePath $exe -ArgumentList $playerArgs -PassThru
 if (!$p.WaitForExit(600000)) { $p.Kill(); throw "Player timed out; see $playerLog" }

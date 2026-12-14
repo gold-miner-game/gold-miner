@@ -26,7 +26,7 @@ public class Launcher : RedEnemy
     [Tooltip("The blast: a square this many world units across")]
     public float blastSize = 2f;
     [Tooltip("Lives a blast costs")]
-    public int damage = 2;
+    public int damage = 1;
 
     public override bool InPack => false;
 

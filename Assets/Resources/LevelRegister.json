@@ -13,6 +13,9 @@
     {"id": "survival", "type": "survival", "level": "level_survival", "name": "map.node_survival", "cell": [2, 14], "branch": true, "after": ["battle_04"]},
     {"id": "battle_05", "level": "level_roam", "name": "map.node_battle_05", "cell": [33, 14]},
     {"id": "battle_07", "level": "level_ring", "name": "map.node_battle_07", "cell": [22, 4]},
-    {"id": "battle_maze", "level": "level_maze", "name": "map.node_battle_maze", "cell": [13, 4]}
+    {"id": "battle_maze", "level": "level_maze", "name": "map.node_battle_maze", "cell": [13, 2]},
+    {"id": "battle_maze_d", "level": "level_maze_d", "name": "map.node_battle_maze_d", "cell": [8, 8]},
+    {"id": "battle_maze_e", "level": "level_maze_e", "name": "map.node_battle_maze_e", "cell": [16, 8]},
+    {"id": "battle_maze_f", "level": "level_maze_f", "name": "map.node_battle_maze_f", "cell": [19, 8]}
   ]
 }

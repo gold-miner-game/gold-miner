@@ -59,7 +59,34 @@ public class PaperBrawler : MonoBehaviour
         look.color = Color.white;   // painted felt, not a tinted block
         lastPosition = transform.position;
         Show(guard);
+        if (PaperArrival.Allowed) arrival = new PaperArrival(transform, PaperArrival.Style.Gloves);
     }
+
+    // Its level start: its gloves wait on the floor, it leaps in and slams down into them (PaperArrival.Gloves).
+    // Returns true while that plays.
+    PaperArrival arrival;
+    bool Arrive(bool frozen)
+    {
+        if (arrival == null) return false;
+        bool moving = (transform.position - lastPosition).sqrMagnitude > 0.0004f;
+        bool act = moving || square.WindingUp || square.IsRushing || square.BeingPushed || square.Rammed;
+        int k = frozen ? -1 : arrival.Beat(act);        if (k < 0)
+        {
+            arrival.Finish();
+            arrival = null;
+            if (!frozen) look.color = Color.white;
+            return false;
+        }
+        look.color = new Color(1f, 1f, 1f, 0f);   // drawn by the stand-in while it arrives
+        Face();
+        // drops in tucked behind its gloves (a punch pose up close read as a punch at the player, not a fall),
+        // lands crouched, comes up on guard
+        arrival.Draw(k, look, k == 3 ? windup : guard);
+        lastPosition = transform.position;
+        return true;
+    }
+
+    void OnDestroy() { arrival?.Finish(); }
 
     void LateUpdate()
     {
@@ -69,6 +96,7 @@ public class PaperBrawler : MonoBehaviour
         // Frozen by Elsa: the whole brawler turns ice-blue, like the frozen miner cats (any frost patch
         // freezes all of it, so all of it reads frozen; FrostBody2D's patch still shows where the breath hit)
         bool frozen = square.IsFrozen;
+        if (Arrive(frozen)) return;
         if (frozen != wasFrozen) { wasFrozen = frozen; look.color = frozen ? Ice : Color.white; }
         if (frozen) return;
 

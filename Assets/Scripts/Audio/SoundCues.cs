@@ -39,6 +39,16 @@ public static class SoundCues
         C("gold_dropped", 0.6f, 0.06f, 0.08f, 2),
         C("miner_bank", 0.4f, 0.04f, 0.15f, 2),
         C("ice_break", 0.55f, 0.08f, 0.08f, 2),
+        // the level-start intros: a shaft's hatch rattles and falls open, a Bandit's burrow bursts up
+        C("hatch_rattle", 0.3f, 0.08f, 0.06f, 3),
+        C("hatch_open", 0.45f, 0.07f, 0.06f, 3),
+        C("burrow_burst", 0.55f, 0.07f, 0.06f, 3),
+        // enemy arrivals (PaperArrival): a cart lowered onto the set, a Brawler slamming into its gloves,
+        // a Launcher's crate bursting, a Builder rising out of smoke
+        C("cart_land", 0.5f, 0.07f, 0.06f, 3),
+        C("brawler_slam", 0.55f, 0.06f, 0.06f, 3),
+        C("crate_burst", 0.55f, 0.06f, 0.06f, 3),
+        C("smoke_puff", 0.45f, 0.05f, 0.06f, 3),
 
         // --- the player eating and picking things up
         C("eat_munch", 0.6f, 0.08f, 0.05f, 2),

@@ -67,6 +67,7 @@ public class PaperSurvivalFoes : MonoBehaviour
         public bool moving, wasBuilding;
         public float slamUntil, fireUntil, buildStart;
         public Sprite shown;
+        public PaperArrival arrival;   // its first second: out of a crate (Launcher) or a swirl of smoke (Builder)
         public readonly List<Vector3> planned = new List<Vector3>();   // its wall-to-be, while it casts: every spot, lit or failed
         public float plannedSize;
     }
@@ -193,6 +194,7 @@ public class PaperSurvivalFoes : MonoBehaviour
             if (f.enemy == null || f.look == null) { Drop(f); foes.RemoveAt(i); continue; }
             Mirror(f);
             if (f.launcher) PoseLauncher(f); else { Stones(f); PoseBuilder(f); }
+            Arrive(f);
         }
         if (magic != null) Walls();
         Dust();
@@ -213,11 +215,26 @@ public class PaperSurvivalFoes : MonoBehaviour
         go.transform.SetParent(enemy.transform, false);
         var felt = go.AddComponent<SpriteRenderer>();
         var f = new Foe { enemy = enemy, look = look, felt = felt, launcher = launcher, last = enemy.transform.position };
+        if (PaperArrival.Allowed) f.arrival = new PaperArrival(enemy.transform, launcher ? PaperArrival.Style.Crate : PaperArrival.Style.Smoke);
         foes.Add(f);
         Show(f, launcher ? lWalk : bWalk);
     }
 
-    static void Drop(Foe f) { }
+    static void Drop(Foe f) { f.arrival?.Finish(); }
+
+    // Its first second (PaperArrival): the felt is drawn clear while a stand-in bursts out of the crate or the
+    // smoke; the moment it acts (walks, aims, fires, casts, is shoved, freezes) it is out at once
+    void Arrive(Foe f)
+    {
+        if (f.arrival == null) return;
+        // walking is fine: the crate (or the smoke) shuffles along with it, a little gag; aiming, firing,
+        // casting or a shove end it at once
+        bool act = f.enemy.BeingPushed || f.shown == lFire || f.shown == lAim || f.shown == bWindup || f.shown == bSlam;
+        int k = f.enemy.IsFrozen ? -1 : f.arrival.Beat(act);        if (k < 0) { f.arrival.Finish(); f.arrival = null; return; }
+        Color c = f.felt.color; c.a = 0f; f.felt.color = c;
+        Sprite pose = f.launcher ? (k == 4 || k == 5 ? lAim : lWalk) : (k == 3 || k == 4 ? bSlam : bWalk);
+        f.arrival.Draw(k, f.felt, pose);
+    }
 
     // The enemy's own renderer keeps the current picture (frost reads its shape) but is drawn clear; the felt
     // child shows it, and blinks with it (HookHealth turns the own renderer off and on for a hit)

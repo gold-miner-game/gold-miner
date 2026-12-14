@@ -315,6 +315,8 @@ public class PaperRocks : MonoBehaviour
                 if (((Vector2)(nodes[i].at - nodes[j].at)).sqrMagnitude < DenseSpacing * DenseSpacing)
                 { nodes[i].neighbours.Add(nodes[j]); nodes[j].neighbours.Add(nodes[i]); }
         DropShortcuts(nodes);
+        statSamples = 0;
+        statCaps.Clear();
         var seen = new HashSet<Node>();
         foreach (Node first in nodes)
         {
@@ -329,7 +331,25 @@ public class PaperRocks : MonoBehaviour
             wall.chains.Add(chain);
             Repack(chain);
         }
+        // Most of the level's wall lines tight halls (a maze): note its stone size for the walls that could not
+        // tell, and pack them again with it
+        // (only a real maze, its halls 1.9 between wall centres: rooms and wider lanes keep their stones)
+        if (nodes.Count > 0 && nodes[0].rock != null && statSamples > 0 && statCaps.Count * 2 >= statSamples)
+        {
+            statCaps.Sort();
+            float cap = statCaps[statCaps.Count / 4];
+            if (cap <= MazeWall)
+            {
+                mazeCap[nodes[0].rock.gameObject.scene.handle] = Mathf.Max(FillerMinimum, cap);
+                foreach (Chain chain in wall.chains) Repack(chain);
+            }
+        }
     }
+    // per scene: the maze stone size (see BuildChains), and the counts gathered while packing to find it
+    readonly Dictionary<int, float> mazeCap = new Dictionary<int, float>();
+    readonly List<float> statCaps = new List<float>();
+    int statSamples, packScene;
+    const float MazeWall = 0.5f;   // a tight hall's stone (LaneRoom: under 2.0 across, less 1.5 of floor)
     // Where rocks sit closer than the packing reach (a tight corner, a row end almost on a column), three of
     // them all link to each other. That triangle made a junction, the wall split into several paths over
     // the same ground, and their stones piled on each other (Level 1's rock boxes). A link is dropped when
@@ -407,6 +427,7 @@ public class PaperRocks : MonoBehaviour
         chain.plans.Clear();
         treasure.Clear();
         Scene scene = chain.nodes.Count > 0 && chain.nodes[0].rock != null ? chain.nodes[0].rock.gameObject.scene : default;
+        packScene = scene.handle;
         laneRocks.Clear();
         foreach (Node other in tracked)
             if (other.rock != null && other.active && other.rock.gameObject.scene == scene) laneRocks.Add(other.at);
@@ -574,11 +595,16 @@ public class PaperRocks : MonoBehaviour
                 float c = LaneRoom(PointAt(points, arc, s), dir.normalized);
                 if (!float.IsPositiveInfinity(c)) caps.Add(c);
             }
+            statSamples += samples;
+            statCaps.AddRange(caps);
             if (samples > 0 && caps.Count * 2 >= samples)
             {
                 caps.Sort();
                 wallCap = Mathf.Max(FillerMinimum, caps[caps.Count / 4]);
             }
+            // a short piece by a junction or a loop in a maze level (Levels 9-11) cannot tell its lanes apart
+            // either: it takes the level's maze size instead of a boulder
+            else if (mazeCap.TryGetValue(packScene, out float levelCap)) wallCap = levelCap;
         }
         var diameters = new List<float>();
         float cursor = 0f;

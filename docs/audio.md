@@ -126,6 +126,10 @@ Sound director pass (ElevenLabs SFX v3, flow "Gold Miner - SFX pass 1", nodes `*
 | gold_dropped | treasure knocked off a hook (`treasure_stolen`) |
 | miner_bank | a miner's hook gets treasure home |
 | ice_break | frozen claws, rocks or treasure crack |
+| hatch_rattle / hatch_open | level start: a miner cat's shaft hatch rattles, then its flaps fall open (`PaperMiners` intro) |
+| burrow_burst | level start: a Bandit's burrow bursts up out of the dirt (`PaperMiners` intro) |
+| cart_land / brawler_slam / crate_burst / smoke_puff | an enemy's arrival reveal (`PaperArrival`): a cart lands, a Brawler slams into its gloves, a Launcher's crate bursts, a Builder rises from smoke |
+| ui_pause (+ unlock) | the Survival scoreboard pops out (a new personal best adds the unlock chime) |
 | launcher_fire | a Launcher fires a missile |
 | missile_whistle | missile flight warning, pitched to match its flight time |
 | missile_boom | a missile lands and explodes |

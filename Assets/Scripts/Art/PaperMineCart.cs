@@ -94,6 +94,36 @@ public class PaperMineCart : MonoBehaviour
         lastPosition = rutFrom = transform.position;
         Show(lurk);
         Order();
+        if (PaperArrival.Allowed) arrival = new PaperArrival(transform, PaperArrival.Style.Drop, kind == Kind.Gold);
+    }
+
+    // Its level start: lowered onto the set (PaperArrival.Drop). Returns true while that still plays.
+    PaperArrival arrival;
+    bool Arrive(bool frozen)
+    {
+        if (arrival == null) return false;
+        // rolling is fine mid-drop (the stand-in rides along); aiming, a hook out or a hit end the wait at once
+        bool act = ai.Aiming || (ai.hook != null && ai.hook.IsBusy) || (health != null && health.Blinking);
+        int k = frozen ? -1 : arrival.Beat(act);
+        if (k < 0)
+        {
+            arrival.Finish();
+            arrival = null;
+            if (!frozen) look.color = Color.white;
+            if (wheelL != null) wheelL.enabled = true;
+            if (wheelR != null) wheelR.enabled = true;
+            return false;
+        }
+        look.color = new Color(1f, 1f, 1f, 0f);   // the cart itself is drawn by the stand-in while it arrives
+        bool landed = k >= PaperArrival.Reveal;
+        if (wheelL != null) wheelL.enabled = landed;
+        if (wheelR != null) wheelR.enabled = landed;
+        Transform target = walker != null ? walker.target : ai.target;
+        if (target != null && Mathf.Abs(target.position.x - transform.position.x) > 0.15f) look.flipX = target.position.x < transform.position.x;
+        Order();
+        arrival.Draw(k, look, k == 5 || k == 6 || ai.Aiming ? aim : lurk);   // a glare once it has landed
+        lastPosition = transform.position;
+        return true;
     }
 
     SpriteRenderer Wheel(string wheelName, Sprite art, float side)
@@ -108,13 +138,18 @@ public class PaperMineCart : MonoBehaviour
         return sr;
     }
 
-    void OnDestroy() { if (rutRoot != null) Destroy(rutRoot.gameObject); }
+    void OnDestroy()
+    {
+        if (rutRoot != null) Destroy(rutRoot.gameObject);
+        arrival?.Finish();
+    }
 
     void LateUpdate()
     {
         if (Time.timeScale <= 0f) return;   // paused: a still photo
         FadeRuts();
         bool frozen = walker != null && walker.IsFrozen;
+        if (Arrive(frozen)) return;
         if (frozen != wasFrozen)
         {
             wasFrozen = frozen;
