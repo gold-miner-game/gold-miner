@@ -18,7 +18,8 @@ public static class PaperCostume
 {
     // Where a piece sits on the hero's drawing: at = (-1..1, -1..1) across its outline box (left..right,
     // bottom..top, as the prefab faces); width / height = shares of the box's width and height
-    public enum Role { Face, Hat, Swing }   // face marks sit still; a hat hops from its brim; a swing hangs from its top
+    public enum Role { Face, Hat, Swing, Eye }   // face marks sit still; a hat hops from its brim; a swing hangs from its top;
+                                                 // an eye the sketch redraws steps aside when the hero is hurt, so its own flinching eye shows
 
     public struct Piece
     {
@@ -59,7 +60,8 @@ public static class PaperCostume
             new Piece("Costumes/Rhino_Hat", 0.297f, 0.957f, 0.399f, 0.439f, Role.Hat))
             { glint = new Vector2(0.42f, 0.47f) },   // the horn's tip glints in the charge
         new Costume(Penguin, "snowday",
-            new Piece("Costumes/Penguin_Face", 0.122f, 0.244f, 0.500f, 0.356f),
+            new Piece("Costumes/Penguin_Face", 0.186f, 0.244f, 0.436f, 0.356f),
+            new Piece("Costumes/Penguin_Eye", -0.198f, 0.355f, 0.180f, 0.110f, Role.Eye),
             new Piece("Costumes/Penguin_Hat", 0.329f, 0.926f, 0.618f, 0.451f, Role.Hat))
             { hide = new[] { "Eye", "Gold Eye Ring", "Eye Catchlight" } },
     };
@@ -131,12 +133,14 @@ public static class PaperCostume
 
         // Hidden by colour, never by enabled / forceRenderingOff (frost and hook scripts read those). Done before
         // PaperPuppet lists the parts, so its eye outputs keep the see-through colour as their truth
+        var hidden = new System.Collections.Generic.List<SpriteRenderer>();
         foreach (SpriteRenderer r in root.GetComponentsInChildren<SpriteRenderer>(true))
-            if (System.Array.IndexOf(costume.hide, r.name) >= 0) { Color c = r.color; c.a = 0f; r.color = c; }
+            if (System.Array.IndexOf(costume.hide, r.name) >= 0) { hidden.Add(r); Color c = r.color; c.a = 0f; r.color = c; }
 
         var holder = new GameObject("Costume").transform;
         holder.SetParent(drawing, false);
         Transform hat = null, swing = null, lamp = null, lampGlow = null;
+        var eyeMarks = new System.Collections.Generic.List<SpriteRenderer>();
         float hatHeight = 0f;
         int n = 0;
         foreach (Piece piece in costume.pieces)
@@ -148,7 +152,7 @@ public static class PaperCostume
             // a moving piece hangs from a pivot: a hat from its brim, a swing from its top
             Transform pivot = holder;
             Vector3 local = centre;
-            if (piece.role != Role.Face)
+            if (piece.role == Role.Hat || piece.role == Role.Swing)
             {
                 float edge = piece.role == Role.Hat ? -h * 0.5f : h * 0.5f;
                 pivot = new GameObject(piece.role == Role.Hat ? "Costume Hat" : "Costume Swing").transform;
@@ -166,6 +170,7 @@ public static class PaperCostume
             r.sortingLayerID = layer;
             r.sortingOrder = top + 1 + n;
             n++;
+            if (piece.role == Role.Eye) eyeMarks.Add(r);
             bool glints = !float.IsNaN(costume.glint.x);
             if (piece.role == Role.Hat && (costume.lamp || glints) && ArtLibrary.Get("Fx/Sparkle") != null)
             {
@@ -199,10 +204,11 @@ public static class PaperCostume
         }
         // only a playing hero performs (a shop card's copy stands still)
         PlayerCharacter player = root.GetComponent<PlayerCharacter>();
-        if (player != null && (hat != null || swing != null))
+        if (player != null && (hat != null || swing != null || eyeMarks.Count > 0))
         {
             var motion = holder.gameObject.AddComponent<PaperCostumeMotion>();
             motion.hat = hat; motion.swing = swing; motion.lamp = lamp; motion.lampGlow = lampGlow; motion.flap = costume.flap; motion.hatHeight = hatHeight; motion.hero = hero;
+            if (eyeMarks.Count > 0) { motion.eyeMarks = eyeMarks.ToArray(); motion.ownEyes = hidden.ToArray(); }
             motion.Init(player, drawing, box.width);
         }
     }

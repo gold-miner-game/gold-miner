@@ -5,7 +5,7 @@ using UnityEngine;
 // reads, and it sets their pose from scratch each picture, so nothing builds up.
 //   move   the hanging piece (bandana tip, scarf end, braid) trails behind the motion and swings past rest
 //          when the hero stops, like the ears; the hat bobs with the step
-//   hit    the hat jumps off the head and lands back with a squash
+//   hit    the hat jumps off the head and lands back with a squash; a redrawn happy eye gives way to the hero's own
 //   skill  Hulk's charge: the braid streams straight back. Elsa's breath: the bobble hat jolts back with
 //          the recoil. Mr. Hyde's skill: the helmet lamp lights up. JK. Rolling's roll turns the whole
 //          drawing (the costume rides it) and her scarf streams right out.
@@ -15,6 +15,7 @@ public class PaperCostumeMotion : MonoBehaviour
     public bool flap;                    // the hanging piece is tied cloth (bandana, scarf): it flutters from a fixed top edge, never turns
     public float hatHeight;              // the hat's height in the drawing's units, for the hop
     public string hero;
+    public SpriteRenderer[] eyeMarks, ownEyes;   // a redrawn eye (Elsa's happy eye) and the hero's own eye parts under it
 
     PlayerCharacter player;
     Transform drawing;
@@ -105,6 +106,14 @@ public class PaperCostumeMotion : MonoBehaviour
             hat.localPosition = new Vector3(hat.localPosition.x, BaseY + y, 0f);
             hat.localScale = new Vector3(2f - sy, sy, 1f);
             hat.localRotation = Quaternion.Euler(0f, 0f, tilt);
+        }
+
+        if (eyeMarks != null)
+        {
+            // hurt: the happy eye steps aside and her own eye shows, squeezing shut with the puppet's flinch
+            bool hurt = Time.time - hitAt < 1.1f;
+            foreach (SpriteRenderer m in eyeMarks) if (m != null) { Color c = m.color; c.a = hurt ? 0f : 1f; m.color = c; }
+            if (ownEyes != null) foreach (SpriteRenderer e in ownEyes) if (e != null) { Color c = e.color; c.a = hurt ? 1f : 0f; e.color = c; }
         }
 
         if (lampLight != null)
