@@ -11,7 +11,8 @@ using UnityEngine;
 //          drawing already; the scarf trails it.
 public class PaperCostumeMotion : MonoBehaviour
 {
-    public Transform hat, swing, lamp;   // pivots: the hat's at its brim, the swing's at its top
+    public Transform hat, swing, lamp, lampGlow;   // pivots: the hat's at its brim, the swing's at its top
+    public bool flap;                    // the hanging piece is tied cloth (bandana, scarf): it flutters from a fixed top edge, never turns
     public float hatHeight;              // the hat's height in the drawing's units, for the hop
     public string hero;
 
@@ -23,13 +24,16 @@ public class PaperCostumeMotion : MonoBehaviour
     float swingAngle, swingSpeed, gait;
     float hitAt = -10f;
     int lastLives = -1, lastFrame = -1;
-    SpriteRenderer lampLight;
+    SpriteRenderer lampLight, glowLight;
+    float lampOnAt = -10f;
+    Vector3 lampScale, glowScale;
 
     public void Init(PlayerCharacter p, Transform drawingRoot, float width)
     {
         player = p; drawing = drawingRoot; boxWidth = Mathf.Max(0.0001f, width);
         lastAt = drawing.position;
-        if (lamp != null) lampLight = lamp.GetComponent<SpriteRenderer>();
+        if (lamp != null) { lampLight = lamp.GetComponent<SpriteRenderer>(); lampScale = lamp.localScale; }
+        if (lampGlow != null) { glowLight = lampGlow.GetComponent<SpriteRenderer>(); glowScale = lampGlow.localScale; }
     }
 
     void LateUpdate()
@@ -59,25 +63,42 @@ public class PaperCostumeMotion : MonoBehaviour
 
         if (swing != null)
         {
-            // a spring towards trailing the motion: overshoots when the hero stops, settles in a few pictures
-            float target = Mathf.Clamp(-speed * 6f, -22f, 22f);
-            if (skill && hero == PaperCostume.Rhino) target = 40f;   // the drawing faces left: its back is +x, where the braid streams
-            swingSpeed += (target - swingAngle) * 0.55f;
-            swingSpeed *= 0.55f;
-            swingAngle += swingSpeed;
-            float wobble = walking ? (gait % 2f < 1f ? 3f : -3f) : 0f;
-            swing.localRotation = Quaternion.Euler(0f, 0f, swingAngle + wobble);
+            if (flap)
+            {
+                // tied cloth: its top edge stays put; the loose tip stretches out with speed and flutters each
+                // step, and springs back past rest when the hero stops
+                float target = Mathf.Clamp01(Mathf.Abs(speed) * 0.5f);
+                swingSpeed += (target - swingAngle) * 0.55f;
+                swingSpeed *= 0.55f;
+                swingAngle += swingSpeed;
+                float flutter = walking ? (gait % 2f < 1f ? 0.07f : -0.03f) : 0f;
+                float sy = 1f + 0.16f * swingAngle + flutter;
+                swing.localScale = new Vector3(1f - (sy - 1f) * 0.35f, sy, 1f);
+                swing.localRotation = Quaternion.identity;
+            }
+            else
+            {
+                // hanging from one point (a braid): trails the motion, overshoots when the hero stops
+                float target = Mathf.Clamp(-speed * 6f, -22f, 22f);
+                if (skill && hero == PaperCostume.Rhino) target = 40f;   // the drawing faces left: its back is +x, where the braid streams
+                swingSpeed += (target - swingAngle) * 0.55f;
+                swingSpeed *= 0.55f;
+                swingAngle += swingSpeed;
+                float wobble = walking ? (gait % 2f < 1f ? 3f : -3f) : 0f;
+                swing.localRotation = Quaternion.Euler(0f, 0f, swingAngle + wobble);
+            }
         }
 
         if (hat != null)
         {
             float since = Time.time - hitAt;
             int pose = Mathf.FloorToInt(since * StopMotion.Pose);
-            // the hop: up, up, falling, down with a squash, back
-            float[] lift = { 0.5f, 0.75f, 0.45f, 0f, 0f, 0f };
-            float[] squashY = { 1.05f, 1.08f, 1f, 0.8f, 0.92f, 1f };
+            // the hop: knocked high off the head, spinning a little, a short hang at the top, then down with a squash
+            float[] lift = { 0.9f, 1.6f, 2.0f, 2.1f, 1.7f, 0.9f, 0f, 0f, 0f };
+            float[] squashY = { 1.1f, 1.06f, 1f, 1f, 1f, 1.04f, 0.72f, 0.9f, 1f };
+            float[] spin = { 12f, -6f, 16f, -10f, 10f, -6f, 0f, 0f, 0f };
             float y = 0f, sy = 1f, tilt = 0f;
-            if (pose >= 0 && pose < lift.Length) { y = lift[pose] * hatHeight; sy = squashY[pose]; tilt = pose < 3 ? (pose % 2 == 0 ? 8f : -6f) : 0f; }
+            if (pose >= 0 && pose < lift.Length) { y = lift[pose] * hatHeight; sy = squashY[pose]; tilt = spin[pose]; }
             else if (walking) y = (gait % 2f < 1f ? 0.04f : 0f) * hatHeight;
             if (skill && hero == PaperCostume.Penguin) tilt -= 16f;   // jolted back by the breath's recoil (her back is +x as drawn)
             hat.localPosition = new Vector3(hat.localPosition.x, BaseY + y, 0f);
@@ -87,11 +108,20 @@ public class PaperCostumeMotion : MonoBehaviour
 
         if (lampLight != null)
         {
-            bool on = skill && hero == PaperCostume.Pig;
-            Color c = lampLight.color;
-            c.a = on ? (lastFrame % 2 == 0 ? 1f : 0.75f) : 0f;   // a flickering lamp while the skill is on
-            lampLight.color = c;
-            lamp.localRotation = Quaternion.Euler(0f, 0f, lastFrame % 2 == 0 ? 0f : 22f);
+            // the lamp blazes while he braces: a warm glow and a pulsing, turning sparkle, fading over a few pictures after
+            if (skill && hero == PaperCostume.Pig) lampOnAt = Time.time;
+            float after = Time.time - lampOnAt;
+            float strength = after <= 0.01f ? 1f : Mathf.Clamp01(1f - after / 0.4f);
+            strength = Mathf.Round(strength * 3f) / 3f;               // fades in steps, like paper cut-outs
+            bool beat = lastFrame % 2 == 0;
+            Color c = lampLight.color; c.a = strength; lampLight.color = c;
+            lamp.localScale = lampScale * (beat ? 1.25f : 0.95f);
+            lamp.localRotation = Quaternion.Euler(0f, 0f, beat ? 0f : 22f);
+            if (glowLight != null)
+            {
+                Color g = glowLight.color; g.a = strength * (beat ? 0.85f : 0.65f); glowLight.color = g;
+                lampGlow.localScale = glowScale * (beat ? 1.1f : 1f);
+            }
         }
     }
 

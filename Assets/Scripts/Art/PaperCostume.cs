@@ -32,6 +32,7 @@ public static class PaperCostume
         public string hero, id; public Piece[] pieces;
         public string[] hide = new string[0];   // the hero's own parts the sketch redraws (Elsa's happy eye, Mr. Hyde's smaller snout): made see-through
         public bool lamp;                       // a hat with a lamp that lights while the skill is on
+        public bool flap;                       // its hanging piece is tied cloth: it flutters from a fixed top edge
         public Costume(string hero, string id, params Piece[] pieces) { this.hero = hero; this.id = id; this.pieces = pieces; }
     }
 
@@ -45,11 +46,12 @@ public static class PaperCostume
             new Piece("Costumes/Pig_Face", 0f, -0.204f, 0.759f, 0.290f),
             new Piece("Costumes/Pig_Swing", 0f, -0.739f, 1.001f, 0.378f, Role.Swing),
             new Piece("Costumes/Pig_Hat", 0.003f, 0.789f, 0.383f, 0.258f, Role.Hat))
-            { hide = new[] { "Snout", "NostrilL", "NostrilR" }, lamp = true },
+            { hide = new[] { "Snout", "NostrilL", "NostrilR" }, lamp = true, flap = true },
         new Costume(Cat, "racer",
             new Piece("Costumes/Cat_Face", 0.264f, -0.457f, 0.130f, 0.113f),
             new Piece("Costumes/Cat_Swing", 0.615f, -0.816f, 0.427f, 0.588f, Role.Swing),
-            new Piece("Costumes/Cat_Hat", 0.054f, 0.251f, 0.942f, 0.354f, Role.Hat)),
+            new Piece("Costumes/Cat_Hat", 0.054f, 0.251f, 0.942f, 0.354f, Role.Hat))
+            { flap = true },
         new Costume(Rhino, "viking",
             new Piece("Costumes/Rhino_Face", 0.550f, -0.204f, 0.190f, 0.153f),
             new Piece("Costumes/Rhino_Swing", -0.331f, -1.271f, 0.209f, 0.353f, Role.Swing),
@@ -132,7 +134,7 @@ public static class PaperCostume
 
         var holder = new GameObject("Costume").transform;
         holder.SetParent(drawing, false);
-        Transform hat = null, swing = null, lamp = null;
+        Transform hat = null, swing = null, lamp = null, lampGlow = null;
         float hatHeight = 0f;
         int n = 0;
         foreach (Piece piece in costume.pieces)
@@ -164,16 +166,30 @@ public static class PaperCostume
             n++;
             if (piece.role == Role.Hat && costume.lamp && ArtLibrary.Get("Fx/Sparkle") != null)
             {
-                // the lamp's paper sparkle, at the helmet's lamp, hidden until the skill lights it
+                // the lamp: a warm glow behind a paper sparkle, at the helmet's lamp, hidden until the skill lights it
+                Vector3 at = local + new Vector3(0f, -h * 0.05f, 0f);
+                Sprite pool = ArtLibrary.Get("Fx/LampPool");
+                if (pool != null)
+                {
+                    var halo = new GameObject("Costume Lamp Glow");
+                    halo.transform.SetParent(pivot, false);
+                    halo.transform.localPosition = at;
+                    float hs = w * 2.8f / Mathf.Max(0.0001f, pool.bounds.size.x);
+                    halo.transform.localScale = new Vector3(hs, hs, 1f);
+                    var hr = halo.AddComponent<SpriteRenderer>();
+                    hr.sprite = pool; hr.sortingLayerID = layer; hr.sortingOrder = top + 1 + n++;
+                    hr.color = new Color(1f, 0.85f, 0.3f, 0f);
+                    lampGlow = halo.transform;
+                }
+                Sprite star = ArtLibrary.Get("Fx/Sparkle");
                 var glow = new GameObject("Costume Lamp");
                 glow.transform.SetParent(pivot, false);
-                glow.transform.localPosition = local + new Vector3(0f, -h * 0.05f, 0f);
-                Sprite pool = ArtLibrary.Get("Fx/Sparkle");
-                float gs = w * 1.35f / Mathf.Max(0.0001f, pool.bounds.size.x);
+                glow.transform.localPosition = at;
+                float gs = w * 1.9f / Mathf.Max(0.0001f, star.bounds.size.x);
                 glow.transform.localScale = new Vector3(gs, gs, 1f);
                 var g = glow.AddComponent<SpriteRenderer>();
-                g.sprite = pool; g.sortingLayerID = layer; g.sortingOrder = top + 1 + n++;
-                g.color = new Color(1f, 1f, 0.88f, 0f);
+                g.sprite = star; g.sortingLayerID = layer; g.sortingOrder = top + 1 + n++;
+                g.color = new Color(1f, 1f, 0.82f, 0f);
                 lamp = glow.transform;
             }
         }
@@ -182,7 +198,7 @@ public static class PaperCostume
         if (player != null && (hat != null || swing != null))
         {
             var motion = holder.gameObject.AddComponent<PaperCostumeMotion>();
-            motion.hat = hat; motion.swing = swing; motion.lamp = lamp; motion.hatHeight = hatHeight; motion.hero = hero;
+            motion.hat = hat; motion.swing = swing; motion.lamp = lamp; motion.lampGlow = lampGlow; motion.flap = costume.flap; motion.hatHeight = hatHeight; motion.hero = hero;
             motion.Init(player, drawing, box.width);
         }
     }
