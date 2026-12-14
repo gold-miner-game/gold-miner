@@ -109,8 +109,8 @@ public class PaperCostumeMotion : MonoBehaviour
 
         if (lampLight != null)
         {
-            // the lamp blazes while he braces: a warm glow and a pulsing, turning sparkle, fading over a few pictures after
-            if (skill && hero == PaperCostume.Pig) lampOnAt = Time.time;
+            // the lamp blazes while the skill is on: a warm glow and a pulsing, turning sparkle, fading over a few pictures after
+            if (skill) lampOnAt = Time.time;   // Mr. Hyde's lamp while he braces; Hulk's horn glint in the charge
             float after = Time.time - lampOnAt;
             float strength = after <= 0.01f ? 1f : Mathf.Clamp01(1f - after / 0.4f);
             strength = Mathf.Round(strength * 3f) / 3f;               // fades in steps, like paper cut-outs

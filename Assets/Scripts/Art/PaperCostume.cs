@@ -31,7 +31,8 @@ public static class PaperCostume
     {
         public string hero, id; public Piece[] pieces;
         public string[] hide = new string[0];   // the hero's own parts the sketch redraws (Elsa's happy eye, Mr. Hyde's smaller snout): made see-through
-        public bool lamp;                       // a hat with a lamp that lights while the skill is on
+        public bool lamp;                       // a hat with a lamp that lights while the skill is on (glow + sparkle)
+        public Vector2 glint = new Vector2(float.NaN, float.NaN);   // or just a sparkle here on the hat (shares of its size from its middle), while the skill is on
         public bool flap;                       // its hanging piece is tied cloth: it flutters from a fixed top edge
         public Costume(string hero, string id, params Piece[] pieces) { this.hero = hero; this.id = id; this.pieces = pieces; }
     }
@@ -55,7 +56,8 @@ public static class PaperCostume
         new Costume(Rhino, "viking",
             new Piece("Costumes/Rhino_Face", 0.550f, -0.204f, 0.190f, 0.153f),
             new Piece("Costumes/Rhino_Swing", -0.331f, -1.271f, 0.209f, 0.353f, Role.Swing),
-            new Piece("Costumes/Rhino_Hat", 0.297f, 0.957f, 0.399f, 0.439f, Role.Hat)),
+            new Piece("Costumes/Rhino_Hat", 0.297f, 0.957f, 0.399f, 0.439f, Role.Hat))
+            { glint = new Vector2(0.42f, 0.47f) },   // the horn's tip glints in the charge
         new Costume(Penguin, "snowday",
             new Piece("Costumes/Penguin_Face", 0.122f, 0.244f, 0.500f, 0.356f),
             new Piece("Costumes/Penguin_Hat", 0.329f, 0.926f, 0.618f, 0.451f, Role.Hat))
@@ -164,11 +166,13 @@ public static class PaperCostume
             r.sortingLayerID = layer;
             r.sortingOrder = top + 1 + n;
             n++;
-            if (piece.role == Role.Hat && costume.lamp && ArtLibrary.Get("Fx/Sparkle") != null)
+            bool glints = !float.IsNaN(costume.glint.x);
+            if (piece.role == Role.Hat && (costume.lamp || glints) && ArtLibrary.Get("Fx/Sparkle") != null)
             {
-                // the lamp: a warm glow behind a paper sparkle, at the helmet's lamp, hidden until the skill lights it
-                Vector3 at = local + new Vector3(0f, -h * 0.05f, 0f);
-                Sprite pool = ArtLibrary.Get("Fx/LampPool");
+                // the lamp: a warm glow behind a paper sparkle, at the helmet's lamp, hidden until the skill lights it.
+                // A glint: the sparkle alone, smaller, at its spot on the hat
+                Vector3 at = glints ? local + new Vector3(costume.glint.x * w, costume.glint.y * h, 0f) : local + new Vector3(0f, -h * 0.05f, 0f);
+                Sprite pool = glints ? null : ArtLibrary.Get("Fx/LampPool");
                 if (pool != null)
                 {
                     var halo = new GameObject("Costume Lamp Glow");
@@ -185,7 +189,7 @@ public static class PaperCostume
                 var glow = new GameObject("Costume Lamp");
                 glow.transform.SetParent(pivot, false);
                 glow.transform.localPosition = at;
-                float gs = w * 1.9f / Mathf.Max(0.0001f, star.bounds.size.x);
+                float gs = w * (glints ? 0.75f : 1.9f) / Mathf.Max(0.0001f, star.bounds.size.x);
                 glow.transform.localScale = new Vector3(gs, gs, 1f);
                 var g = glow.AddComponent<SpriteRenderer>();
                 g.sprite = star; g.sortingLayerID = layer; g.sortingOrder = top + 1 + n++;
