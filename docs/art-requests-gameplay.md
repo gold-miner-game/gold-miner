@@ -50,24 +50,24 @@ sits higher, above the gold rocks. The old `Page.Settings` list (`DrawSettings`,
 reached. Remove it when convenient. The new Controls tab takes its text from the same `menu.*` keys, plus a
 few new ones in `Localization/eng/menu.json`.
 
-## 4. The costume shop as a room (art direction chosen)
+## 4. The costume shop and music store: the art is done (in the shops' own panels)
 
-Instead of the plain card, the shop becomes a small walkable tent like the camp. You go in through its
-door with Enter, as you do the other rooms. The art pick is **option 2** in
-`docs/images/costume-shop-room-options.png`, drawn out in `docs/images/costume-shop-room.png` with a tailor's
-counter in place of the item store's cabinet, which reads as a magic shelf:
+Both shops are now drawn in the item store's paper-craft look, sharing the same frame (`Art/PaperShop.cs`):
+the mine floor, the felt bar with the wallet, the shop's name and Leave, and a paper shadow-box cabinet.
 
-- **The mannequin:** in the middle, under a lantern, on a crate, wearing **your current hero's** costume.
-  Only your own hero's costume is on show, so nobody buys outfits for other heroes.
-- **The counter:** a plank table on two crates, at the back left, with the costume hanging on a rope line behind
-  it, like a shop rail. Walk up and press Enter to buy.
-- **The fitting booth:** the cardboard box, on the right. Step in and press Enter: the box shakes with a puff
-  and you come out wearing the costume, or with it taken off. This replaces the card's Wear / Take off.
-- **The door:** back to the map.
+- **Costume shop** (`CostumeShopPanel.cs`): a fitting room. The hero you play stands on the tailor cabinet's
+  shelf; the price hangs from its brass rail on a paper tag; a paper fitting booth stands beside it.
+  **[T] Try on** is free: the hero hops into the booth, it rattles with a puff, and they hop out in the
+  costume. **[Enter]** buys, wears or takes it off as before. Only the current hero's costumes are listed.
+- **Music store** (`MusicStorePanel.cs`): the radio and the songs stand as records on the record cabinet's shelf
+  and ledge, each with its price. Arrows or WASD pick one; a paper strip under the cabinet shows its name and
+  Buy / Pick. A paper gramophone stands beside the cabinet, and felt notes drift out of its horn while the
+  record you're looking at is the one playing.
 
-**What gameplay needs:** the room's walking and interaction, like `CampHub`; the shop list narrowed to the
-current hero; and the booth calling `PaperCostume.Wear` / `Wear(hero, "")`. The buy, own and save rules in
-`CostumeShop` stay as they are.
+**For the shops' owner:** the buy, own, pick and save rules are untouched. What changed in your files is the
+drawing, plus three small things: the costume list is narrowed to the current hero, `TryOn` is a free preview
+that never saves, and the music store also moves with Left / Right. The pictures are `Art/Store/CabinetTailor`,
+`CabinetRecords`, `FittingBooth` and `Gramophone`.
 
-**What the art will do:** lay out the room, the mannequin (the hero's costume portrait), the lantern light,
-the box's shake-and-puff change, and the card's look.
+**An idea for audio:** let the gramophone play a short preview of the record you're looking at before you buy
+it. As a player, that's what I'd want most from a music shop.

@@ -7,7 +7,13 @@ using UnityEngine;
 // the hero, the costume, its price or "Owned", and the row's action: Buy, Wear or Take off. A costume
 // shows on its hero from the next level or map visit (PaperCostume), which the card says after a change.
 // Keys: Up / Down (or W / S) pick a row, Enter (or E) does its action, Esc leaves. A click does the same.
-// Plain IMGUI for now: its look is the art's to dress later.
+// Art: a fitting room in the item store's paper-craft look (PaperShop's frame: the mine floor, the felt bar with
+// the wallet, the name and Leave). The tailor's cabinet (Art/Store/CabinetTailor) holds the hero you play on its
+// shelf, as the game draws them (HeroPortraits); the price hangs from its brass rail as a paper tag; the paper
+// fitting booth (Art/Store/FittingBooth) stands beside it. [T] try it on, free: the hero hops into the booth, it
+// rattles with a puff and sparkles, and out they hop in the costume (once more to take it off). Buying is a
+// burst of sparkles at the tag.
+// Only the current hero's costumes are on show (no buying for other heroes); with more, Up / Down flips them.
 public class CostumeShopPanel : MonoBehaviour
 {
     public static CostumeShopPanel Open { get; private set; }
@@ -23,6 +29,11 @@ public class CostumeShopPanel : MonoBehaviour
     Vector2 scroll;
     List<CostumeShop.Offer> offers;
     GUIStyle titleStyle, rowStyle, noteStyle;
+    GUIStyle card, paper, hintStyle, heroStyle, nameStyle, tagStyle, actionStyle, stripInk, tagName, inkSmall, smallAction;   // art
+    Texture cabinet, booth, smoke, sparkle;
+    bool dressed, lookSet; int lookFor = -1;   // art: the look on the pedestal (tried on, or as worn)
+    float changeAt = -10f, boughtAt = -10f;
+    const int ChangePoses = 9;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatics() { Open = null; }
@@ -35,6 +46,9 @@ public class CostumeShopPanel : MonoBehaviour
         var panel = go.AddComponent<CostumeShopPanel>();
         panel.node = node;
         panel.offers = CostumeShop.Offers();
+        // art: only the hero you play shops here (with no hero in the scene, all are shown)
+        string mine = PaperCostume.HeroOf(Object.FindFirstObjectByType<PlayerCharacter>());
+        if (mine != null && panel.offers.Exists(o => o.hero == mine)) panel.offers.RemoveAll(o => o.hero != mine);
         panel.timeScaleBefore = Time.timeScale > 0f ? Time.timeScale : 1f;
         panel.openedAt = Time.unscaledTime;
         Time.timeScale = 0f;
@@ -58,7 +72,19 @@ public class CostumeShopPanel : MonoBehaviour
     }
 
     // Keep the map frozen even if the pause popup opens and closes on top of the shop
-    void Update() { if (Open == this) Time.timeScale = 0f; }
+    void Update()
+    {
+        if (Open == this) Time.timeScale = 0f;
+        // art: the hero's costumed picture is rendered here, not in OnGUI (HeroPortraits makes it once and keeps it)
+        if (offers != null && offers.Count > 0)
+        {
+            int champ = ChampionOf(offers[Mathf.Clamp(keyRow, 0, offers.Count - 1)].hero);
+            if (champ >= 0) { HeroPortraits.GetBig(champ); HeroPortraits.Get(champ, offers[Mathf.Clamp(keyRow, 0, offers.Count - 1)].id); }
+        }
+    }
+
+    static int ChampionOf(string hero) => hero == PaperCostume.Pig ? 0 : hero == PaperCostume.Cat ? 1 : hero == PaperCostume.Squirrel ? 2
+        : hero == PaperCostume.Frog ? 3 : hero == PaperCostume.Penguin ? 4 : hero == PaperCostume.Rhino ? 5 : -1;
 
     void OnDestroy()
     {
@@ -113,54 +139,201 @@ public class CostumeShopPanel : MonoBehaviour
             if (KeyHotkeys.Pressed(KeyCode.Escape)) { Sfx.Ui("ui_click"); Leave(); return; }
             if (KeyHotkeys.Pressed(KeyCode.UpArrow, KeyCode.W)) keyRow = Mathf.Max(0, keyRow - 1);
             else if (KeyHotkeys.Pressed(KeyCode.DownArrow, KeyCode.S)) keyRow = Mathf.Min(offers.Count - 1, keyRow + 1);
-            else if (KeyHotkeys.Pressed(KeyCode.Return, KeyCode.KeypadEnter, KeyCode.E)) Act(keyRow);
+            else if (KeyHotkeys.Pressed(KeyCode.Return, KeyCode.KeypadEnter, KeyCode.E)) Do(keyRow);
         }
 
-        float arenaWidth = ScreenFrame.GuiWidth * (1f - HUDLayout.SidebarWidth);
-        float width = Mathf.Min(720f, arenaWidth - 40f);
-        float height = Mathf.Min(560f, ScreenFrame.GuiHeight - 30f);
-        var box = new Rect((arenaWidth - width) * 0.5f, (ScreenFrame.GuiHeight - height) * 0.5f, width, height);
-        GUI.Box(box, GUIContent.none);
-
-        float x = box.x + 24f, w = box.width - 48f, y = box.y + 14f;
-        GUI.Label(new Rect(x, y, w, 40f), node != null ? node.displayName : Loc.T("costume.title"), titleStyle);
-        y += 42f;
+        float W = ScreenFrame.GuiWidth, H = ScreenFrame.GuiHeight;
         CrossLevelStatus wallet = CrossLevelStatus.Active;
-        GUI.Label(new Rect(x, y, w, 24f), Loc.F("costume.wallet", wallet != null ? wallet.WalletLabel() : "$0"), noteStyle);
-        y += 30f;
-
-        float listHeight = box.yMax - 96f - y;
-        var view = new Rect(0f, 0f, w - 16f, offers.Count * (RowH + RowGap));
-        float top = keyRow * (RowH + RowGap);
-        scroll.y = Mathf.Clamp(scroll.y, top + RowH - listHeight, top);   // keep the keyboard's row in view
-        scroll = GUI.BeginScrollView(new Rect(x, y, w, listHeight), scroll, view);
-        for (int i = 0; i < offers.Count; i++) Row(new Rect(0f, i * (RowH + RowGap), view.width, RowH), i);
-        GUI.EndScrollView();
-
-        GUI.Label(new Rect(x, box.yMax - 88f, w, 26f), message, noteStyle);
-        GUI.Label(new Rect(x, box.yMax - 30f, w, 22f), Loc.T("costume.keys"), noteStyle);
-        if (GUI.Button(new Rect(box.center.x - 90f, box.yMax - 60f, 180f, 30f), Loc.T("costume.leave_esc"))) { Sfx.Ui("ui_click"); Leave(); }
-    }
-
-    void Row(Rect r, int i)
-    {
-        CostumeShop.Offer o = offers[i];
-        GUI.Box(r, GUIContent.none);
-        if (i == keyRow) GUI.Box(new Rect(r.x, r.y, 6f, r.height), GUIContent.none);   // the keyboard's row
+        Rect cab = PaperShop.Frame(node != null ? node.displayName : Loc.T("costume.title"),
+            wallet != null ? wallet.WalletLabel() : "$0", cabinet, out bool leave, 0.4f, 0.6f);
+        if (leave) { Sfx.Ui("ui_click"); Leave(); return; }
+        int shown = Mathf.Clamp(keyRow, 0, Mathf.Max(0, offers.Count - 1));
+        if (offers.Count == 0) return;
+        CostumeShop.Offer o = offers[shown];
+        int champ = ChampionOf(o.hero);
         bool owned = CostumeShop.Owns(o.hero, o.id);
         bool worn = owned && CostumeShop.IsWorn(o.hero, o.id);
-        GUI.Label(new Rect(r.x + 14f, r.y, r.width * 0.5f, r.height), o.heroName + "  -  " + o.costumeName, rowStyle);
-        string state = worn ? Loc.T("costume.wearing_now") : owned ? Loc.T("costume.owned") : "$" + o.price.ToString("N0");
-        GUI.Label(new Rect(r.x + r.width * 0.5f, r.y, 140f, r.height), state, rowStyle);
+        if (!lookSet || lookFor != shown) { dressed = worn; lookSet = true; lookFor = shown; }
+
+        // keys of the room: T tries it on (or off), free
+        if (Time.unscaledTime - openedAt >= 0.2f && KeyHotkeys.Pressed(KeyCode.T)) TryOn(!dressed);
+
+        // the paper fitting booth, standing on the floor beside the cabinet
+        float bh = cab.height * 0.94f, bw = bh * 0.57f;
+        var booth = new Rect(cab.xMax + 26f, cab.yMax - bh, bw, bh);
+        int pose = Mathf.FloorToInt((Time.unscaledTime - changeAt) * StopMotion.Pose);
+        bool changing = pose >= 0 && pose < ChangePoses;
+        Booth(booth, changing && pose >= 2 && pose < 6 ? pose : -1);
+        Hero(champ, o, cab, booth, pose, changing);
+        PriceTag(o, owned, worn, cab);
+
+        // what you can do, under the cabinet: buy / wear / take off, and try it on (free)
         Action action = ActionOf(o);
-        string label = action == Action.Buy ? Loc.T("costume.buy") : action == Action.Wear ? Loc.T("costume.wear") : Loc.T("costume.take_off");
-        if (GUI.Button(new Rect(r.xMax - 136f, r.y + 7f, 128f, r.height - 14f), label)) { keyRow = i; Act(i); }
+        string label = (action == Action.Buy ? Loc.T("costume.buy") : action == Action.Wear ? Loc.T("costume.wear") : Loc.T("costume.take_off")) + " [Enter]";
+        float by = cab.yMax + 18f;
+        bool tryButton = action == Action.Buy;
+        float bx = tryButton ? cab.center.x - 240f : cab.center.x - 115f;
+        if (KeyCaps.Button(new Rect(bx, by, 230f, 54f), label, actionStyle)) Do(keyRow);
+        if (tryButton && KeyCaps.Button(new Rect(bx + 250f, by, 230f, 54f),
+                (dressed ? Loc.T("costume.change_back") : Loc.T("costume.try_on")) + " [T]", actionStyle)) TryOn(!dressed);
+        if (message != "") Note(message, new Rect(W * 0.5f - 330f, by + 64f, 660f, 46f));
+        GUI.Label(new Rect(0f, H - 26f, W, 22f), Loc.T("costume.keys_room"), hintStyle);
+    }
+
+    // --- the fitting room (art) -----------------------------------------------------------------------
+
+    // the hero: on the cabinet's shelf, or hopping into the booth and back out changed
+    void Hero(int champ, CostumeShop.Offer o, Rect cab, Rect booth, int pose, bool changing)
+    {
+        Texture plain = champ >= 0 ? HeroPortraits.PeekBig(champ) : null;
+        Texture suit = champ >= 0 ? HeroPortraits.Peek(champ, o.id) : null;
+        float size = cab.height * 0.4f;
+        Vector2 shelf = new Vector2(cab.x + cab.width * 0.42f, cab.y + cab.height * PaperShop.ShelfTop);
+        Vector2 door = new Vector2(booth.center.x, booth.yMax - booth.height * 0.08f);
+        bool showDressed = dressed;
+        Vector2 feet = shelf; float scale = 1f, lift = 0f; bool hidden = false;
+        if (changing)
+        {
+            showDressed = pose < 5 ? !dressed : dressed;                  // the change happens behind the curtain
+            if (pose < 2) { float t = (pose + 1) / 3f; feet = Vector2.Lerp(shelf, door, t); lift = cab.height * 0.12f; }
+            else if (pose < 6) hidden = true;
+            else { float t = (pose - 5) / 3f; feet = Vector2.Lerp(door, shelf, t); lift = pose < 8 ? cab.height * 0.12f : 0f; }
+        }
+        Texture look = showDressed && suit != null ? suit : plain != null ? plain : suit;
+        if (!hidden && look != null)
+        {
+            float s = size * scale;
+            float squash = changing && pose == ChangePoses - 1 ? 0.9f : 1f;   // lands with a little squash
+            GUI.DrawTexture(new Rect(feet.x - s * 0.5f / squash, feet.y - lift - s * squash, s / squash, s * squash), look, ScaleMode.ScaleToFit, true);
+        }
+        if (GUI.Button(new Rect(shelf.x - size * 0.5f, shelf.y - size, size, size), GUIContent.none, GUIStyle.none)) TryOn(!dressed);
+    }
+
+    // the booth: still, or rattling with a puff and sparkles while the hero changes inside
+    void Booth(Rect r, int pose)
+    {
+        if (booth == null) return;
+        if (pose < 0) { GUI.DrawTexture(r, booth, ScaleMode.ScaleToFit, true); return; }
+        Matrix4x4 was = GUI.matrix;
+        GUIUtility.RotateAroundPivot(pose % 2 == 0 ? 3f : -3f, new Vector2(r.center.x, r.yMax));
+        float hop = pose % 2 == 0 ? 6f : 0f;
+        GUI.DrawTexture(new Rect(r.x, r.y - hop, r.width, r.height), booth, ScaleMode.ScaleToFit, true);
+        GUI.matrix = was;
+        Color c = GUI.color;
+        float s = r.width * (pose % 2 == 0 ? 0.9f : 1.05f);
+        if (smoke != null)
+        {
+            GUI.color = new Color(1f, 0.95f, 0.88f, 0.9f);
+            GUI.DrawTexture(new Rect(r.center.x - s * 0.5f, r.y - s * 0.45f, s, s * 0.8f), smoke, ScaleMode.ScaleToFit, true);
+        }
+        if (sparkle != null)
+        {
+            GUI.color = new Color(1f, 0.9f, 0.5f);
+            float k = r.width * 0.22f;
+            Vector2[] at = { new Vector2(0.1f, 0.15f), new Vector2(0.85f, 0.25f), new Vector2(0.2f, 0.5f), new Vector2(0.8f, 0.6f) };
+            for (int i = 0; i < at.Length; i++)
+                if ((i + pose) % 2 == 0) GUI.DrawTexture(new Rect(r.x + at[i].x * r.width - k * 0.5f, r.y + at[i].y * r.height - k * 0.5f, k, k), sparkle, ScaleMode.ScaleToFit, true);
+        }
+        GUI.color = c;
+    }
+
+    // the price tag, hanging on a string from the cabinet's brass rail: the costume's name and price
+    void PriceTag(CostumeShop.Offer o, bool owned, bool worn, Rect cab)
+    {
+        var tag = new Rect(cab.x + cab.width * 0.6f, cab.y + cab.height * 0.27f, cab.width * 0.26f, cab.height * 0.3f);
+        Color was = GUI.color; GUI.color = new Color(0.86f, 0.78f, 0.62f);
+        GUI.DrawTexture(new Rect(tag.center.x - 1f, cab.y + cab.height * 0.2f, 2f, tag.y - cab.y - cab.height * 0.2f + 6f), Texture2D.whiteTexture);
+        GUI.color = was;
+        Matrix4x4 m = GUI.matrix;
+        GUIUtility.RotateAroundPivot(-4f, new Vector2(tag.center.x, tag.y));   // hangs a little crooked, like a real tag
+        GUI.Box(tag, GUIContent.none, paper);
+        GUI.Label(new Rect(tag.x, tag.y + 6f, tag.width, 24f), o.heroName, inkSmall);
+        GUI.Label(new Rect(tag.x, tag.y + 28f, tag.width, 42f), o.costumeName, tagName);
+        string state = worn ? Loc.T("costume.wearing_now") : owned ? Loc.T("costume.owned") : "$" + o.price.ToString("N0");
+        GUI.Label(new Rect(tag.x, tag.yMax - 46f, tag.width, 40f), state, tagStyle);
+        GUI.matrix = m;
+        if (Time.unscaledTime - boughtAt < 0.6f) Coins(tag);
+    }
+
+    // a little burst of coins and sparkles at the tag when you buy
+    void Coins(Rect tag)
+    {
+        if (sparkle == null) return;
+        int pose = Mathf.FloorToInt((Time.unscaledTime - boughtAt) * StopMotion.Pose);
+        Color was = GUI.color; GUI.color = new Color(1f, 0.85f, 0.35f);
+        for (int i = 0; i < 5; i++)
+        {
+            float a = i * 72f * Mathf.Deg2Rad, r = 30f + pose * 18f;
+            GUI.DrawTexture(new Rect(tag.center.x + Mathf.Cos(a) * r - 14f, tag.center.y + Mathf.Sin(a) * r * 0.6f - 14f, 28f, 28f), sparkle, ScaleMode.ScaleToFit, true);
+        }
+        GUI.color = was;
+    }
+
+    static void Strings(Rect r, float fromY)
+    {
+        Color was = GUI.color; GUI.color = new Color(0.86f, 0.78f, 0.62f);
+        GUI.DrawTexture(new Rect(r.x + r.width * 0.2f, fromY, 2f, r.y - fromY + 6f), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(r.xMax - r.width * 0.2f, fromY, 2f, r.y - fromY + 6f), Texture2D.whiteTexture);
+        GUI.color = was;
+    }
+
+
+    void Note(string text, Rect r)
+    {
+        GUI.Box(r, GUIContent.none, paper);
+        GUI.Label(new Rect(r.x + 10f, r.y, r.width - 20f, r.height), text, inkSmall);
+    }
+
+    // try on / take off, free: the booth plays and the look changes inside it
+    public void TryOn(bool on)
+    {
+        if (Time.unscaledTime - changeAt < ChangePoses / StopMotion.Pose) return;   // one change at a time
+        dressed = on;
+        lookSet = true; lookFor = Mathf.Clamp(keyRow, 0, Mathf.Max(0, offers != null ? offers.Count - 1 : 0));   // the look is now this, whatever it was
+        changeAt = Time.unscaledTime;
+        Sfx.Ui("ui_click");
+    }
+
+    // Enter: the row's action; buying keeps what you tried on, wearing / taking off plays the booth
+    void Do(int row)
+    {
+        if (offers == null || row < 0 || row >= offers.Count) return;
+        CostumeShop.Offer o = offers[row];
+        Action before = ActionOf(o);
+        Act(row);
+        if (before == Action.Buy && CostumeShop.Owns(o.hero, o.id)) boughtAt = Time.unscaledTime;
+        else if (before == Action.Wear) TryOn(true);
+        else if (before == Action.TakeOff) TryOn(false);
     }
 
     void Styles()
     {
-        titleStyle = new GUIStyle(GUI.skin.label) { fontSize = 28, alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+        Color gold = new Color(1f, 0.84f, 0.42f), cream = new Color(0.97f, 0.9f, 0.74f), ink = new Color(0.24f, 0.16f, 0.1f);
+        card = new GUIStyle(GUI.skin.box); ArtLibrary.FeltBox(card);
+        paper = new GUIStyle(GUI.skin.box); ArtLibrary.PaperBox(paper);
+        titleStyle = new GUIStyle(GUI.skin.label) { fontSize = 34, alignment = TextAnchor.MiddleCenter };
+        if (PaperType.Display != null) titleStyle.font = PaperType.Display;
+        titleStyle.normal.textColor = gold;
         rowStyle = new GUIStyle(GUI.skin.label) { fontSize = 19, alignment = TextAnchor.MiddleLeft };
-        noteStyle = new GUIStyle(GUI.skin.label) { fontSize = 16, alignment = TextAnchor.MiddleCenter, wordWrap = true };
+        noteStyle = new GUIStyle(GUI.skin.label) { fontSize = 17, alignment = TextAnchor.MiddleCenter, wordWrap = true };
+        noteStyle.normal.textColor = cream;
+        hintStyle = new GUIStyle(noteStyle) { fontSize = 13 };
+        hintStyle.normal.textColor = new Color(0.85f, 0.74f, 0.56f);
+        heroStyle = new GUIStyle(GUI.skin.label) { fontSize = 22, alignment = TextAnchor.MiddleCenter };
+        heroStyle.normal.textColor = cream;
+        nameStyle = new GUIStyle(titleStyle) { fontSize = 42 };
+        tagStyle = new GUIStyle(GUI.skin.label) { fontSize = 26, alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+        tagStyle.normal.textColor = ink;
+        actionStyle = new GUIStyle(GUI.skin.button) { fontSize = 24 };
+        Sprite cb = ArtLibrary.Get("Store/CabinetTailor"); cabinet = cb != null ? cb.texture : null;
+        Sprite bt = ArtLibrary.Get("Store/FittingBooth"); booth = bt != null ? bt.texture : null;
+        Sprite sm = ArtLibrary.Get("Fx/Smoke"); smoke = sm != null ? sm.texture : null;
+        Sprite sp = ArtLibrary.Get("Fx/Sparkle"); sparkle = sp != null ? sp.texture : null;
+        tagName = new GUIStyle(titleStyle) { fontSize = 30 };
+        inkSmall = new GUIStyle(GUI.skin.label) { fontSize = 18, alignment = TextAnchor.MiddleCenter, wordWrap = true };
+        inkSmall.normal.textColor = ink;
+        smallAction = new GUIStyle(GUI.skin.button) { fontSize = 20 };
+        stripInk = new GUIStyle(GUI.skin.label) { fontSize = 26, alignment = TextAnchor.MiddleLeft, fontStyle = FontStyle.Bold };
+        stripInk.normal.textColor = ink;
     }
 }

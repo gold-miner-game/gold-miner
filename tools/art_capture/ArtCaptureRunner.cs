@@ -436,6 +436,11 @@ public class ArtCaptureRunner : MonoBehaviour
             case "hit":   // the player takes a real hit (GameManager.PlayerHit): the lost-life look, a costume's hat hop
                 if (GameManager.Instance != null) GameManager.Instance.PlayerHit();
                 break;
+            case "costumeshop":   // world_map: the costume shop, as its portal opens it
+            case "costumetry":    // ... and press T: the hero tries the costume on in the booth
+                CostumeShopPanel.Show(null, null);
+                if (action == "costumetry" && CostumeShopPanel.Open != null) CostumeShopPanel.Open.TryOn(true);   // T (its key comes through IMGUI, which a queued key doesn't reach)
+                break;
             case "costumecards":   // the costume shop's card pictures: each hero in each costume (HeroPortraits), saved beside the shots
                 int[] champs = { 0, 1, 5, 4 };
                 foreach (int champ in champs)

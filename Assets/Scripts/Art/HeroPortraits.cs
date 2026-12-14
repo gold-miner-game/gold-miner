@@ -54,12 +54,27 @@ public static class HeroPortraits
         return t;
     }
 
+    // The plain hero as big as a costume's picture (the costume shop's pedestal); "" is its key in `dressed`
+    public static Texture GetBig(int champion)
+    {
+        if (dressed.TryGetValue((champion, ""), out Texture t) && t != null) return t;
+        ChampionSpawner spawner = Object.FindFirstObjectByType<ChampionSpawner>();
+        if (spawner == null || spawner.champions == null || champion < 0 || champion >= spawner.champions.Length) return null;
+        GameObject prefab = spawner.champions[champion];
+        if (prefab == null) return null;
+        t = Render(prefab, "");
+        if (t != null) dressed[(champion, "")] = t;
+        return t;
+    }
+
+    public static Texture PeekBig(int champion) => dressed.TryGetValue((champion, ""), out Texture t) ? t : null;
+
     public static Texture Peek(int champion, string costume) =>
         string.IsNullOrEmpty(costume) ? Peek(champion) : dressed.TryGetValue((champion, costume), out Texture t) ? t : null;
 
     static Texture Render(GameObject prefab, string costume = null)
     {
-        string hero = costume != null ? PaperCostume.HeroOf(prefab.GetComponent<PlayerCharacter>()) : null;
+        string hero = !string.IsNullOrEmpty(costume) ? PaperCostume.HeroOf(prefab.GetComponent<PlayerCharacter>()) : null;
         var holder = new GameObject("Portrait holder");
         holder.SetActive(false);
         GameObject copy = Object.Instantiate(prefab, holder.transform);
@@ -104,7 +119,8 @@ public static class HeroPortraits
             if (!any) { b = sr.bounds; any = true; } else b.Encapsulate(sr.bounds);
         }
 
-        var rt = new RenderTexture(Size, Size, 16, RenderTextureFormat.ARGB32) { name = "Hero portrait " + prefab.name };
+        int size = costume != null ? Size * 2 : Size;   // a costume is shown big (the costume shop's pedestal)
+        var rt = new RenderTexture(size, size, 16, RenderTextureFormat.ARGB32) { name = "Hero portrait " + prefab.name };
         var camObject = new GameObject("Portrait camera");
         var cam = camObject.AddComponent<Camera>();
         cam.enabled = false;

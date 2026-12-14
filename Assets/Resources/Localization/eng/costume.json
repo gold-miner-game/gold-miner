@@ -22,5 +22,8 @@
   "costume.wearing": "{0} wears {1} from the next level.",
   "costume.taken_off": "{0} takes the costume off from the next level.",
   "costume.keys": "Up/Down or W/S pick   Enter or E buy / wear   Esc leave",
-  "costume.leave_esc": "Leave [Esc]"
+  "costume.leave_esc": "Leave [Esc]",
+  "costume.try_on": "Try on",
+  "costume.change_back": "Change back",
+  "costume.keys_room": "T try on   Enter buy / wear   Esc leave"
 }

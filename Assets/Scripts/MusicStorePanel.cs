@@ -98,7 +98,7 @@ public class MusicStorePanel : MonoBehaviour
         stripStyle = new GUIStyle(GUI.skin.box);
         ArtLibrary.PaperBox(stripStyle);
         titleStyle = new GUIStyle(GUI.skin.label) { fontSize = 34, alignment = TextAnchor.MiddleCenter };
-        rowStyle = new GUIStyle(GUI.skin.label) { fontSize = 21, alignment = TextAnchor.MiddleLeft, clipping = TextClipping.Clip };
+        rowStyle = new GUIStyle(GUI.skin.label) { fontSize = 21, alignment = TextAnchor.MiddleLeft, clipping = TextClipping.Clip, wordWrap = false };
         styleStyle = new GUIStyle(rowStyle) { fontSize = 15 };
         priceStyle = new GUIStyle(rowStyle) { alignment = TextAnchor.MiddleRight };
         stampStyle = new GUIStyle(rowStyle) { fontSize = 15, alignment = TextAnchor.MiddleCenter };
@@ -133,63 +133,103 @@ public class MusicStorePanel : MonoBehaviour
         if (open > 0 && title.EndsWith(")")) { style = title.Substring(open + 2, title.Length - open - 3); title = title.Substring(0, open); }
     }
 
+    Texture cabinetArt;   // art: the record cabinet the songs stand in
+
     void OnGUI()
     {
         ScreenFrame.BeginGUI();
         GUI.depth = -10;
         if (cardStyle == null) Styles();
 
-        float arenaWidth = ScreenFrame.GuiWidth * (1f - HUDLayout.SidebarWidth);
-        float width = Mathf.Min(760f, arenaWidth - 40f);
-        float height = Mathf.Min(650f, ScreenFrame.GuiHeight - 30f);
-        var box = new Rect((arenaWidth - width) * 0.5f, (ScreenFrame.GuiHeight - height) * 0.5f, width, height);
-        GUI.Box(box, GUIContent.none, cardStyle);
-
-        float x = box.x + 30f, w = box.width - 60f, y = box.y + 18f;
-        GUI.Label(new Rect(x, y, w, 44f), node != null ? node.displayName : Loc.T("music.music_store"), titleStyle);
-        y += 46f;
+        // art: a shop like the item store (PaperShop): the felt bar with the wallet and Leave, and the record
+        // cabinet (Art/Store/CabinetRecords) with the radio and every song standing on its shelf and ledge as
+        // records, each with its price under it; a paper strip below says what the chosen one is and does
+        if (cabinetArt == null) { Sprite c = ArtLibrary.Get("Store/CabinetRecords"); cabinetArt = c != null ? c.texture : Texture2D.blackTexture; }
         CrossLevelStatus wallet = CrossLevelStatus.Active;
-        GUI.Label(new Rect(x, y, w, 24f), Loc.F("music.wallet", (wallet != null ? wallet.WalletLabel() : "$0")), noteStyle);
-        y += 32f;
+        Rect cab = PaperShop.Frame(node != null ? node.displayName : Loc.T("music.music_store"),
+            wallet != null ? wallet.WalletLabel() : "$0", cabinetArt != Texture2D.blackTexture ? cabinetArt : null, out bool leave, 0.4f, 0.6f);
+        if (leave) { Sfx.Ui("ui_click"); Leave(); return; }
+        float W = ScreenFrame.GuiWidth, H = ScreenFrame.GuiHeight;
 
         string picked = MusicLibrary.SelectedId;
         SoundDirector.Song now = SoundDirector.NowPlaying;
         var songs = MusicLibrary.Songs;
+        int goods = songs.Count + 1;                        // the radio, then the songs
+        int perRow = Mathf.Max(3, Mathf.CeilToInt(goods / 2f));
 
-        // Keyboard twins of the clicks: Esc / E leave, Up / Down pick a row, Enter its Pick / Buy, Q / R back / next on the radio
+        // Keyboard twins of the clicks: Esc leave; arrows / WASD pick a record (Left / Right along a shelf,
+        // Up / Down between the shelf and the ledge); Enter / E its Pick / Buy; Q / R back / next on the radio
         bool rowAction = false;
+        int slot = keyRow + 1;
         if (Time.unscaledTime - openedAt < 0.2f) { }
         else if (KeyHotkeys.Pressed(KeyCode.Escape)) { Sfx.Ui("ui_click"); Leave(); return; }
-        if (Time.unscaledTime - openedAt < 0.2f) { }
-        else if (KeyHotkeys.Pressed(KeyCode.UpArrow, KeyCode.W)) keyRow = Mathf.Max(-1, keyRow - 1);
-        else if (KeyHotkeys.Pressed(KeyCode.DownArrow, KeyCode.S)) keyRow = Mathf.Min(songs.Count - 1, keyRow + 1);
+        else if (KeyHotkeys.Pressed(KeyCode.LeftArrow, KeyCode.A)) slot = Mathf.Max(0, slot - 1);
+        else if (KeyHotkeys.Pressed(KeyCode.RightArrow, KeyCode.D)) slot = Mathf.Min(goods - 1, slot + 1);
+        else if (KeyHotkeys.Pressed(KeyCode.UpArrow, KeyCode.W)) slot = slot >= perRow ? slot - perRow : slot;
+        else if (KeyHotkeys.Pressed(KeyCode.DownArrow, KeyCode.S)) slot = Mathf.Min(goods - 1, slot + perRow);
         else if (KeyHotkeys.Pressed(KeyCode.Return, KeyCode.KeypadEnter, KeyCode.E)) rowAction = true;
         else if (picked == null && SoundDirector.CanSkip && KeyHotkeys.Pressed(KeyCode.Q)) { SoundDirector.PreviousSong(); Sfx.Ui("ui_click"); }
         else if (picked == null && SoundDirector.CanSkip && KeyHotkeys.Pressed(KeyCode.R)) { SoundDirector.NextSong(); Sfx.Ui("ui_click"); }
-        keyRow = Mathf.Clamp(keyRow, -1, songs.Count - 1);
-        if (rowAction && keyRow == -1 && picked != null) { Sfx.Ui("ui_click"); Pick(null); }
-        // The radio first: the clear way back to the game's own rotation
-        RadioStrip(new Rect(x, y, w - 16f, RowH), picked == null);
-        if (keyRow == -1) KeyMark(new Rect(x, y, w - 16f, RowH));
-        y += RowH + RowGap + 4f;
+        keyRow = Mathf.Clamp(slot - 1, -1, songs.Count - 1);
 
-        float listHeight = box.yMax - 116f - y;
-        if (keyRow >= 0)   // keep the keyboard's row in view
+        // the goods: the radio first (the clear way back to the game's own music), then a record per song
+        float size = cab.height * (perRow > 4 ? 0.16f : 0.2f);   // small enough that a shelf's prices clear the records on the ledge below
+        for (int g = 0; g < goods; g++)
         {
-            float top = keyRow * (RowH + RowGap);
-            scroll.y = Mathf.Clamp(scroll.y, top + RowH - listHeight, top);
+            int row = g / perRow, col = g % perRow;
+            int inRow = Mathf.Min(perRow, goods - row * perRow);
+            Rect good = PaperShop.Spot(cab, row, col, perRow, size);
+            if (inRow < perRow) { float shift = (perRow - inRow) * 0.5f * (cab.width * (PaperShop.InsideRight - PaperShop.InsideLeft) / perRow); good.x += shift; }
+            bool chosen = g == keyRow + 1;
+            if (chosen) good.y -= 8f;                       // the chosen record lifts off the shelf
+            string under;
+            if (g == 0)
+            {
+                if (radioArt != null) GUI.DrawTexture(good, radioArt, ScaleMode.ScaleToFit, true);
+                under = picked == null ? Loc.T("music.playing") : Loc.T("music.radio");
+            }
+            else
+            {
+                MusicLibrary.Song song = songs[g - 1];
+                bool owned = MusicLibrary.IsOwned(song.id);
+                bool hearing = now != null && now.file == song.id;
+                Texture rec = ArtLibrary.RecordFrame(hearing);
+                if (rec != null) GUI.DrawTexture(good, rec, ScaleMode.ScaleToFit, true);
+                if (owned && picked == song.id && starArt != null)
+                    GUI.DrawTexture(new Rect(good.xMax - 26f, good.y - 4f, 28f, 28f), starArt, ScaleMode.ScaleToFit, true);
+                under = owned ? Loc.T("music.owned") : song.price <= 0 ? Loc.T("music.free") : "$" + song.price.ToString("N0");
+            }
+            if (GUI.Button(good, GUIContent.none, GUIStyle.none)) { keyRow = g - 1; Sfx.Ui("ui_click"); }
+            if (chosen) PaperShop.Mark(good);
+            PaperShop.Price(good, under, chosen ? 12f : 4f, perRow > 4 ? 16 : 22);   // a full shelf: smaller prices, so they never touch
         }
-        var view = new Rect(0f, 0f, w - 16f, songs.Count * (RowH + RowGap));
-        scroll = GUI.BeginScrollView(new Rect(x, y, w, listHeight), scroll, view);
-        for (int i = 0; i < songs.Count; i++)
+
+        Gramophone(cab, songs, now, picked);
+
+        // the chosen record: a paper strip under the cabinet with its title, style and what you can do
+        var strip = new Rect(cab.center.x - 340f, cab.yMax + 16f, 680f, 70f);
+        GUI.Box(strip, GUIContent.none, stripStyle);
+        if (keyRow < 0)
         {
-            MusicLibrary.Song song = songs[i];
+            GUI.Label(new Rect(strip.x + 24f, strip.y, 300f, strip.height), Loc.T("music.radio"), rowStyle);
+            bool wasEnabled = GUI.enabled;
+            GUI.enabled = wasEnabled && picked == null && SoundDirector.CanSkip;
+            if (SoundPanel.ArrowButton(new Rect(strip.xMax - 380f, strip.y + 10f, 60f, 50f), backArt, "<<")) { SoundDirector.PreviousSong(); Sfx.Ui("ui_click"); }
+            if (SoundPanel.ArrowButton(new Rect(strip.xMax - 312f, strip.y + 10f, 60f, 50f), nextArt, ">>")) { SoundDirector.NextSong(); Sfx.Ui("ui_click"); }
+            GUI.enabled = wasEnabled;
+            if (picked != null && (KeyCaps.Button(new Rect(strip.xMax - 236f, strip.y + 10f, 220f, 50f), Loc.T("music.pick") + " [Enter]") || rowAction))
+            { Sfx.Ui("ui_click"); Pick(null); }
+        }
+        else
+        {
+            MusicLibrary.Song song = songs[keyRow];
             bool owned = MusicLibrary.IsOwned(song.id);
             bool free = song.price <= 0;
             bool isPick = owned && picked == song.id;
             bool hearing = now != null && now.file == song.id;
             Split(song.title, out string title, out string style);
-            string price = owned ? Loc.T("music.owned") : free ? Loc.T("music.free") : "$" + song.price.ToString("N0");
+            GUI.Label(new Rect(strip.x + 24f, strip.y + 6f, 400f, 32f), title, rowStyle);
+            GUI.Label(new Rect(strip.x + 25f, strip.y + 38f, 400f, 24f), style + (hearing ? "   ·   " + Loc.T("music.playing") : isPick ? "   ·   " + Loc.T("music.picked") : ""), styleStyle);
             string action = isPick ? null : !owned && !free ? Loc.T("music.buy") : Loc.T("music.pick");
             System.Action act = () =>
             {
@@ -197,21 +237,48 @@ public class MusicStorePanel : MonoBehaviour
                 else if (free) { Buy(song); if (MusicLibrary.IsOwned(song.id)) Pick(song.id); }   // a free song: taken and picked in one click (Buy's message stays if it failed)
                 else Buy(song);
             };
-            Rect row = new Rect(0f, i * (RowH + RowGap), view.width, RowH);
-            Strip(row, recordArt, hearing, title, style, price, isPick, hearing, action, act);
-            if (i == keyRow)
-            {
-                KeyMark(row);
-                if (rowAction && action != null) { Sfx.Ui("ui_click"); act(); }
-            }
+            if (action != null && (KeyCaps.Button(new Rect(strip.xMax - 236f, strip.y + 10f, 220f, 50f), action + " [Enter]") || rowAction))
+            { Sfx.Ui("ui_click"); act(); }
         }
-        if (songs.Count == 0) GUI.Label(new Rect(0f, 0f, view.width, RowH), Loc.T("music.no_songs_for_sale_yet"), noteStyle);
-        GUI.EndScrollView();
-
-        GUI.Label(new Rect(x, box.yMax - 104f, w, 30f), message, noteStyle);
-        GUI.Label(new Rect(x, box.yMax - 24f, w, 20f), Loc.T("music.up_down_pick_enter_e_pick_or"), noteStyle);
-        if (Button(new Rect(box.center.x - 90f, box.yMax - 64f, 180f, 46f), Loc.T("music.leave_esc"))) Leave();
+        if (songs.Count == 0) GUI.Label(new Rect(W * 0.2f, cab.center.y, W * 0.6f, 30f), Loc.T("music.no_songs_for_sale_yet"), noteStyle);
+        if (message != "") GUI.Label(new Rect(W * 0.2f, cab.y - 40f, W * 0.6f, 32f), message, noteStyle);
+        GUI.Label(new Rect(0f, H - 30f, W, 24f), Loc.T("music.up_down_pick_enter_e_pick_or"), noteStyle);
     }
+
+    // art: the paper gramophone beside the cabinet. The record you are looking at turns on it (a held notch per
+    // stop-motion beat), and while what you look at is what you hear, felt notes drift up out of its horn
+    void Gramophone(Rect cab, System.Collections.Generic.IReadOnlyList<MusicLibrary.Song> songs, SoundDirector.Song now, string picked)
+    {
+        if (gramophoneArt == null) { Sprite gs = ArtLibrary.Get("Store/Gramophone"); gramophoneArt = gs != null ? gs.texture : Texture2D.blackTexture; }
+        if (noteArt == null) { Sprite n = ArtLibrary.Get("Music/Icon_Note"); noteArt = n != null ? n.texture : Texture2D.blackTexture; }
+        if (gramophoneArt == Texture2D.blackTexture) return;
+        float gh = cab.height * 0.78f, gw = gh * gramophoneArt.width / gramophoneArt.height;
+        var g = new Rect(cab.xMax + 20f, cab.yMax - gh, gw, gh);
+        GUI.DrawTexture(g, gramophoneArt, ScaleMode.ScaleToFit, true);
+        bool hearing = keyRow < 0 ? picked == null : now != null && keyRow < songs.Count && now.file == songs[keyRow].id;
+        // the record on the platter, seen from the front: a flat disc
+        Texture rec = ArtLibrary.RecordFrame(true);
+        if (rec != null)
+        {
+            var platter = new Rect(g.x + g.width * 0.38f, g.y + g.height * 0.66f, g.width * 0.5f, g.height * 0.08f);
+            GUI.DrawTexture(platter, rec, ScaleMode.StretchToFill, true);
+        }
+        if (!hearing || noteArt == Texture2D.blackTexture) return;
+        int beat = Mathf.FloorToInt(Time.unscaledTime * StopMotion.Pose);
+        Color was = GUI.color;
+        for (int i = 0; i < 3; i++)
+        {
+            int t = (beat + i * 5) % 15;                     // each note rises from the horn, drifts and fades
+            float k = t / 15f;
+            var mouth = new Vector2(g.x + g.width * 0.22f, g.y + g.height * 0.22f);
+            float x = mouth.x - k * g.width * 0.5f + (t % 2 == 0 ? 4f : -4f), y = mouth.y - k * g.height * 0.45f;
+            GUI.color = new Color(1f, 0.84f, 0.42f, 1f - k);
+            float s = g.width * 0.16f;
+            GUI.DrawTexture(new Rect(x - s * 0.5f, y - s * 0.5f, s, s), noteArt, ScaleMode.ScaleToFit, true);
+        }
+        GUI.color = was;
+    }
+    Texture gramophoneArt, noteArt;
 
     // The keyboard's row: a gold bar down its left edge
     static void KeyMark(Rect r)
@@ -264,7 +331,7 @@ public class MusicStorePanel : MonoBehaviour
         float tx = r.x + r.height + 6f;
         float right = r.xMax - 132f;                     // the button's column
         const float priceW = 100f, stampW = 96f;
-        float textW = right - priceW - stampW - tx - 8f;
+        float textW = right - priceW - (isPick || hearing ? stampW : 0f) - tx - 8f;   // art: a row without a stamp gives its title the room
         GUI.Label(new Rect(tx, r.y + 6f, textW, 28f), title, rowStyle);
         if (style != "") GUI.Label(new Rect(tx + 1f, r.y + 31f, textW, 20f), style, styleStyle);
 
