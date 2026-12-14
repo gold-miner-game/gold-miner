@@ -61,5 +61,16 @@
   "menu.no_song_playing": "No song playing",
   "menu.fixed_here": "{0}  (fixed here)",
   "menu.done_enter": "Done [Enter]",
-  "menu.controls": "Controls"
+  "menu.controls": "Controls",
+  "menu.settings": "Settings",
+  "menu.next_tab": "next tab",
+  "menu.controls_moving": "Moving",
+  "menu.controls_round": "In a round",
+  "menu.controls_skills": "Skills",
+  "menu.controls_places": "Rooms and shops",
+  "menu.controls_story": "Story and menus",
+  "menu.or_arrow_keys": "or arrow keys",
+  "menu.hold_for_held_skills": "hold for held skills",
+  "menu.shop_lists": "Music store, costume shop",
+  "menu.pause_menu_keys": "sound, restart, quit"
 }

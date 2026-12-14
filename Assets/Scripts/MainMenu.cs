@@ -169,7 +169,7 @@ public class MainMenu : MonoBehaviour
                 int s = Mathf.FloorToInt(best);
                 foot += Loc.F("menu.best_survival", (s / 60), (s % 60).ToString("00"));
             }
-            if (foot != "") GUI.Label(new Rect(0, h - 40, w, 24), foot, footStyle);
+            if (foot != "") GUI.Label(new Rect(0, h - 108, w, 24), foot, footStyle);   // art: on the clear paper strip, above the gold rocks
         }
     }
 
@@ -189,7 +189,8 @@ public class MainMenu : MonoBehaviour
             if (DrawButton(new Rect(x, y, ButtonWidth, ButtonHeight), Loc.T("menu.new_game_n"), false, null, KeyCode.N)) BeginNewGame();
             y += ButtonHeight + ButtonGap;
         }
-        if (DrawButton(new Rect(x, y, ButtonWidth, ButtonHeight), Loc.T("menu.settings_s"), false, null, KeyCode.S)) page = Page.Settings;
+        if (DrawButton(new Rect(x, y, ButtonWidth, ButtonHeight), Loc.T("menu.settings_s"), false, null, KeyCode.S))
+            SoundPanel.Show(null, null, SoundPanel.Tab.Controls);   // art: the one Settings card (Sound | Controls tabs)
         y += ButtonHeight + ButtonGap;
         if (CanQuit && DrawButton(new Rect(x, y, ButtonWidth, ButtonHeight), Loc.T("menu.quit_q"), false, null, KeyCode.Q)) Application.Quit();
     }

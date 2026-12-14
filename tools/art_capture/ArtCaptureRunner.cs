@@ -457,6 +457,9 @@ public class ArtCaptureRunner : MonoBehaviour
                 break;
             case "time": Debug.Log("ART_CAPTURE_TIME " + StoreView.GrantConsoleItem("Time Machine")); break;   // the console's good Time Machine
             case "shield": Debug.Log("ART_CAPTURE_SHIELD " + StoreView.GrantConsoleItem("Shield")); break;   // the console's good Shield
+            case "controls":   // the Settings card on its Controls tab (what the menu's Settings opens)
+                SoundPanel.Show(null, null, SoundPanel.Tab.Controls);
+                break;
             case "confirm":    // menu pages: the old new-game confirm (if this menu still has it),
             case "newname":    // the New Game name entry,
             case "settings":   // the Settings key list

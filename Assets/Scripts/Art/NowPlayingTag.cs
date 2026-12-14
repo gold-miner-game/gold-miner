@@ -60,6 +60,8 @@ public class NowPlayingTag : MonoBehaviour
         ScreenFrame.BeginGUI();
         float x = Mathf.Lerp(-Width - 10f, Left, ease);
         float y = ScreenFrame.GuiHeight - FromBottom;
+        // the main menu's felt pig sits bottom left: there the tag slides in at the top left, on the bare rock
+        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "Menu") y = 22f;
         Color was = GUI.color;
         GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01(shown * 1.4f));
         GUI.Box(new Rect(x, y, Width, Height), GUIContent.none, card);

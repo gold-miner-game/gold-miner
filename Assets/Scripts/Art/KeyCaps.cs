@@ -84,7 +84,7 @@ public static class KeyCaps
         if (cap != null && cap.fontSize == size && cap.font == (PaperType.Body != null ? PaperType.Body : font)) return;
         cap = new GUIStyle(GUI.skin.box) { fontSize = size, alignment = TextAnchor.MiddleCenter, padding = new RectOffset(9, 9, 2, 2) };
         ArtLibrary.PaperBox(cap);
-        cap.border = new RectOffset(10, 10, 10, 10);
+        cap.border = new RectOffset(14, 14, 14, 14);   // the paper card's cut corner fits inside
         cap.font = PaperType.Body != null ? PaperType.Body : font;
         cap.normal.textColor = Ink;
     }
