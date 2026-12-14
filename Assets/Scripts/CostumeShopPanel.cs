@@ -8,11 +8,11 @@ using UnityEngine;
 // shows on its hero from the next level or map visit (PaperCostume), which the card says after a change.
 // Keys: Up / Down (or W / S) pick a row, Enter (or E) does its action, Esc leaves. A click does the same.
 // Art: a fitting room in the item store's paper-craft look (PaperShop's frame: the mine floor, the felt bar with
-// the wallet, the name and Leave). The tailor's cabinet (Art/Store/CabinetTailor) holds the hero you play on its
-// shelf, as the game draws them (HeroPortraits); the price hangs from its brass rail as a paper tag; the paper
-// fitting booth (Art/Store/FittingBooth) stands beside it. [T] try it on, free: the hero hops into the booth, it
-// rattles with a puff and sparkles, and out they hop in the costume (once more to take it off). Buying is a
-// burst of sparkles at the tag.
+// the wallet, the name and Leave). The tailor's cabinet (Art/Store/CabinetTailor) shows every costume of the hero
+// you play along its shelf, the hero wearing each (HeroPortraits), one to five of them; the chosen one has the gold
+// mark and its price tag hangs under the shelf. You stand before the paper fitting booth (Art/Store/FittingBooth)
+// beside it. [T] try the chosen costume on, free: you hop into the booth, it rattles with a puff and sparkles, and
+// out you hop wearing it (once more to change back). Buying is a burst of sparkles at the tag.
 // Only the current hero's costumes are on show (no buying for other heroes); with more, Up / Down flips them.
 public class CostumeShopPanel : MonoBehaviour
 {
@@ -79,7 +79,7 @@ public class CostumeShopPanel : MonoBehaviour
         if (offers != null && offers.Count > 0)
         {
             int champ = ChampionOf(offers[Mathf.Clamp(keyRow, 0, offers.Count - 1)].hero);
-            if (champ >= 0) { HeroPortraits.GetBig(champ); HeroPortraits.Get(champ, offers[Mathf.Clamp(keyRow, 0, offers.Count - 1)].id); }
+            if (champ >= 0) { HeroPortraits.GetBig(champ); foreach (CostumeShop.Offer each in offers) HeroPortraits.Get(champ, each.id); }
         }
     }
 
@@ -153,10 +153,15 @@ public class CostumeShopPanel : MonoBehaviour
         int champ = ChampionOf(o.hero);
         bool owned = CostumeShop.Owns(o.hero, o.id);
         bool worn = owned && CostumeShop.IsWorn(o.hero, o.id);
-        if (!lookSet || lookFor != shown) { dressed = worn; lookSet = true; lookFor = shown; }
+        if (!lookSet || lookFor != shown) { dressed = worn; lookSet = true; lookFor = shown; }   // a new choice: you as you are
 
-        // keys of the room: T tries it on (or off), free
-        if (Time.unscaledTime - openedAt >= 0.2f && KeyHotkeys.Pressed(KeyCode.T)) TryOn(!dressed);
+        // keys of the room: T tries the chosen costume on (or off), free; Left / Right choose along the shelf
+        if (Time.unscaledTime - openedAt >= 0.2f)
+        {
+            if (KeyHotkeys.Pressed(KeyCode.T)) TryOn(!dressed);
+            else if (KeyHotkeys.Pressed(KeyCode.LeftArrow, KeyCode.A)) keyRow = Mathf.Max(0, keyRow - 1);
+            else if (KeyHotkeys.Pressed(KeyCode.RightArrow, KeyCode.D)) keyRow = Mathf.Min(offers.Count - 1, keyRow + 1);
+        }
 
         // the paper fitting booth, standing on the floor beside the cabinet
         float bh = cab.height * 0.94f, bw = bh * 0.57f;
@@ -164,8 +169,24 @@ public class CostumeShopPanel : MonoBehaviour
         int pose = Mathf.FloorToInt((Time.unscaledTime - changeAt) * StopMotion.Pose);
         bool changing = pose >= 0 && pose < ChangePoses;
         Booth(booth, changing && pose >= 2 && pose < 6 ? pose : -1);
+
+        // the shelf: every costume, the hero wearing it; the chosen one marked, its price tag under the shelf
+        int n = offers.Count;
+        int perRow = n == 1 ? 1 : Mathf.Max(3, Mathf.Min(n, 5));
+        float display = cab.height * (n == 1 ? 0.5f : n <= 3 ? 0.42f : 0.32f);
+        int first = (perRow - Mathf.Min(n, perRow)) / 2;
+        Rect chosenSpot = default;
+        for (int i = 0; i < n && i < 5; i++)
+        {
+            Rect spot = PaperShop.Spot(cab, 0, first + i, perRow, display);
+            Texture suit = champ >= 0 ? HeroPortraits.Peek(champ, offers[i].id) : null;
+            if (i == shown) { spot.y -= 6f; chosenSpot = spot; }
+            if (suit != null) GUI.DrawTexture(spot, suit, ScaleMode.ScaleToFit, true);
+            if (GUI.Button(spot, GUIContent.none, GUIStyle.none) && i != shown) { keyRow = i; Sfx.Ui("ui_click"); }
+            if (i == shown) PaperShop.Mark(spot);
+        }
+        PriceTag(o, owned, worn, cab, chosenSpot);
         Hero(champ, o, cab, booth, pose, changing);
-        PriceTag(o, owned, worn, cab);
 
         // what you can do, under the cabinet: buy / wear / take off, and try it on (free)
         Action action = ActionOf(o);
@@ -182,22 +203,22 @@ public class CostumeShopPanel : MonoBehaviour
 
     // --- the fitting room (art) -----------------------------------------------------------------------
 
-    // the hero: on the cabinet's shelf, or hopping into the booth and back out changed
+    // you: standing before the booth, or hopping into it and back out changed
     void Hero(int champ, CostumeShop.Offer o, Rect cab, Rect booth, int pose, bool changing)
     {
         Texture plain = champ >= 0 ? HeroPortraits.PeekBig(champ) : null;
         Texture suit = champ >= 0 ? HeroPortraits.Peek(champ, o.id) : null;
-        float size = cab.height * 0.4f;
-        Vector2 shelf = new Vector2(cab.x + cab.width * 0.42f, cab.y + cab.height * PaperShop.ShelfTop);
+        float size = cab.height * 0.5f;
+        Vector2 shelf = new Vector2(booth.center.x, booth.yMax + 6f);   // you: standing before the booth's curtain
         Vector2 door = new Vector2(booth.center.x, booth.yMax - booth.height * 0.08f);
         bool showDressed = dressed;
         Vector2 feet = shelf; float scale = 1f, lift = 0f; bool hidden = false;
         if (changing)
         {
             showDressed = pose < 5 ? !dressed : dressed;                  // the change happens behind the curtain
-            if (pose < 2) { float t = (pose + 1) / 3f; feet = Vector2.Lerp(shelf, door, t); lift = cab.height * 0.12f; }
+            if (pose < 2) { float t = (pose + 1) / 3f; feet = Vector2.Lerp(shelf, door, t); lift = cab.height * 0.1f; }
             else if (pose < 6) hidden = true;
-            else { float t = (pose - 5) / 3f; feet = Vector2.Lerp(door, shelf, t); lift = pose < 8 ? cab.height * 0.12f : 0f; }
+            else { float t = (pose - 5) / 3f; feet = Vector2.Lerp(door, shelf, t); lift = pose < 8 ? cab.height * 0.1f : 0f; }
         }
         Texture look = showDressed && suit != null ? suit : plain != null ? plain : suit;
         if (!hidden && look != null)
@@ -237,20 +258,20 @@ public class CostumeShopPanel : MonoBehaviour
         GUI.color = c;
     }
 
-    // the price tag, hanging on a string from the cabinet's brass rail: the costume's name and price
-    void PriceTag(CostumeShop.Offer o, bool owned, bool worn, Rect cab)
+    // the price tag of the chosen costume, hanging on a string from the shelf's front, under it
+    void PriceTag(CostumeShop.Offer o, bool owned, bool worn, Rect cab, Rect spot)
     {
-        var tag = new Rect(cab.x + cab.width * 0.6f, cab.y + cab.height * 0.27f, cab.width * 0.26f, cab.height * 0.3f);
+        float tw = Mathf.Max(spot.width * 1.1f, cab.width * 0.22f), th = cab.height * 0.17f;
+        var tag = new Rect(spot.center.x - tw * 0.5f, cab.y + cab.height * (PaperShop.ShelfTop + 0.07f), tw, th);
         Color was = GUI.color; GUI.color = new Color(0.86f, 0.78f, 0.62f);
-        GUI.DrawTexture(new Rect(tag.center.x - 1f, cab.y + cab.height * 0.2f, 2f, tag.y - cab.y - cab.height * 0.2f + 6f), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(tag.center.x - 1f, cab.y + cab.height * (PaperShop.ShelfTop + 0.02f), 2f, tag.y - cab.y - cab.height * (PaperShop.ShelfTop + 0.02f) + 6f), Texture2D.whiteTexture);
         GUI.color = was;
         Matrix4x4 m = GUI.matrix;
         GUIUtility.RotateAroundPivot(-4f, new Vector2(tag.center.x, tag.y));   // hangs a little crooked, like a real tag
         GUI.Box(tag, GUIContent.none, paper);
-        GUI.Label(new Rect(tag.x, tag.y + 6f, tag.width, 24f), o.heroName, inkSmall);
-        GUI.Label(new Rect(tag.x, tag.y + 28f, tag.width, 42f), o.costumeName, tagName);
+        GUI.Label(new Rect(tag.x, tag.y + 4f, tag.width, th * 0.5f), o.costumeName, tagName);
         string state = worn ? Loc.T("costume.wearing_now") : owned ? Loc.T("costume.owned") : "$" + o.price.ToString("N0");
-        GUI.Label(new Rect(tag.x, tag.yMax - 46f, tag.width, 40f), state, tagStyle);
+        GUI.Label(new Rect(tag.x, tag.y + th * 0.48f, tag.width, th * 0.5f), state, tagStyle);
         GUI.matrix = m;
         if (Time.unscaledTime - boughtAt < 0.6f) Coins(tag);
     }
@@ -322,14 +343,14 @@ public class CostumeShopPanel : MonoBehaviour
         heroStyle = new GUIStyle(GUI.skin.label) { fontSize = 22, alignment = TextAnchor.MiddleCenter };
         heroStyle.normal.textColor = cream;
         nameStyle = new GUIStyle(titleStyle) { fontSize = 42 };
-        tagStyle = new GUIStyle(GUI.skin.label) { fontSize = 26, alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+        tagStyle = new GUIStyle(GUI.skin.label) { fontSize = 22, alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
         tagStyle.normal.textColor = ink;
         actionStyle = new GUIStyle(GUI.skin.button) { fontSize = 24 };
         Sprite cb = ArtLibrary.Get("Store/CabinetTailor"); cabinet = cb != null ? cb.texture : null;
         Sprite bt = ArtLibrary.Get("Store/FittingBooth"); booth = bt != null ? bt.texture : null;
         Sprite sm = ArtLibrary.Get("Fx/Smoke"); smoke = sm != null ? sm.texture : null;
         Sprite sp = ArtLibrary.Get("Fx/Sparkle"); sparkle = sp != null ? sp.texture : null;
-        tagName = new GUIStyle(titleStyle) { fontSize = 30 };
+        tagName = new GUIStyle(titleStyle) { fontSize = 24 };
         inkSmall = new GUIStyle(GUI.skin.label) { fontSize = 18, alignment = TextAnchor.MiddleCenter, wordWrap = true };
         inkSmall.normal.textColor = ink;
         smallAction = new GUIStyle(GUI.skin.button) { fontSize = 20 };

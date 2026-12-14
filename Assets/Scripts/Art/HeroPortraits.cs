@@ -72,6 +72,12 @@ public static class HeroPortraits
     public static Texture Peek(int champion, string costume) =>
         string.IsNullOrEmpty(costume) ? Peek(champion) : dressed.TryGetValue((champion, costume), out Texture t) ? t : null;
 
+    static bool InCostume(Transform t)
+    {
+        for (; t != null; t = t.parent) if (t.name == "Costume") return true;
+        return false;
+    }
+
     static Texture Render(GameObject prefab, string costume = null)
     {
         string hero = !string.IsNullOrEmpty(costume) ? PaperCostume.HeroOf(prefab.GetComponent<PlayerCharacter>()) : null;
@@ -116,16 +122,19 @@ public static class HeroPortraits
         foreach (SpriteRenderer sr in copy.GetComponentsInChildren<SpriteRenderer>())
         {
             if (!sr.enabled || sr.sprite == null) continue;
+            // the costume shop's pictures are framed on the hero alone, so plain and dressed match in size
+            if (costume != null && InCostume(sr.transform)) continue;
             if (!any) { b = sr.bounds; any = true; } else b.Encapsulate(sr.bounds);
         }
 
-        int size = costume != null ? Size * 2 : Size;   // a costume is shown big (the costume shop's pedestal)
+        int size = costume != null ? Size * 2 : Size;   // a costume is shown big (the costume shop)
+        float room = costume != null ? 1.5f : 1.08f;    // ... with room around for a hat, a scarf or a braid
         var rt = new RenderTexture(size, size, 16, RenderTextureFormat.ARGB32) { name = "Hero portrait " + prefab.name };
         var camObject = new GameObject("Portrait camera");
         var cam = camObject.AddComponent<Camera>();
         cam.enabled = false;
         cam.orthographic = true;
-        cam.orthographicSize = Mathf.Max(b.extents.x, b.extents.y) * 1.08f;
+        cam.orthographicSize = Mathf.Max(b.extents.x, b.extents.y) * room;
         cam.transform.position = new Vector3(b.center.x, b.center.y, b.center.z - 10f);
         cam.cullingMask = 1 << Layer;
         cam.clearFlags = CameraClearFlags.SolidColor;
