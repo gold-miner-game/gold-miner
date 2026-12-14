@@ -109,5 +109,6 @@
   "camp.walk_up_to_a_friend_to_talk": "Approchez-vous d'un ami pour parler ou jouer avec lui.   La trappe ramène à la carte.",
   "camp.fancy_an_adventure_down_the_mine_together": "Envie d'une aventure ensemble dans la mine ?",
   "camp.fancy_an_adventure_i_ll_join_you": "Envie d'aventure ? Je vous rejoindrai pour {0} $.",
-  "camp.still_getting_ready_you_can_chat_but": "Toujours en préparation. Vous pouvez discuter, mais ils ne peuvent pas encore rejoindre."
+  "camp.still_getting_ready_you_can_chat_but": "Toujours en préparation. Vous pouvez discuter, mais ils ne peuvent pas encore rejoindre.",
+  "camp.press_enter_back_to_the_map": "[Enter] Retour à la carte"
 }

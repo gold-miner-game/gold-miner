@@ -52,6 +52,9 @@ public abstract class RedEnemy : MonoBehaviour
         distance = 0f;
         GameManager gm = GameManager.Instance;
         if (target == null || body == null || gm == null || !gm.IsPlaying || IsFrozen) return false;
+        // Its entrance first (the art's PaperArrival: the cart lowered in, the brawler's leap, the crate,
+        // the smoke): no aim, walk or attack until it has finished, so every first attack is seen coming
+        if (PaperArrival.Arriving(transform)) return false;
         if (InPack) EnemyPack.Tick(target);
         distance = Vector2.Distance(body.position, target.position);
         if (!Hunting && distance <= wakeRange) Hunting = true;
@@ -168,10 +171,31 @@ public abstract class RedEnemy : MonoBehaviour
         replanAt = 0f;   // it was moved: a fresh path afterwards
     }
 
-    // True while being pushed (and moves it): FixedUpdate does nothing else then
+    // --- Stunned (Hulk's charge) -----------------------------------------------------------------------
+    // A stunned enemy stands still and does nothing (Pushed returns true). It can't be stunned again
+    // until StunImmunity seconds after its last stun ends, so it can't be locked down for good.
+    public const float StunImmunity = 3f;
+    float stunUntil = -1f;
+    public bool Stunned => Time.time < stunUntil;   // read-only, for the art (dizzy stars)
+
+    // True if the stun took (false while it is still immune from the last one)
+    public bool Stun(float seconds)
+    {
+        if (Time.time < stunUntil + StunImmunity) return false;
+        stunUntil = Time.time + Mathf.Max(0f, seconds);
+        return true;
+    }
+
+    // True while being pushed or stunned (and moves it): FixedUpdate does nothing else then
     protected bool Pushed()
     {
         if (IsFrozen)
+        {
+            if (body != null) body.linearVelocity = Vector2.zero;
+            return true;
+        }
+        // Pushed first (the knock), then stunned in place
+        if (Stunned && Time.time >= pushUntil)
         {
             if (body != null) body.linearVelocity = Vector2.zero;
             return true;

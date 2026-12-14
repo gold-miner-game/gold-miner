@@ -109,5 +109,6 @@
   "camp.walk_up_to_a_friend_to_talk": "Avvicinati a un amico per parlare o giocare nei suoi panni.   Il portello riconduce alla mappa.",
   "camp.fancy_an_adventure_down_the_mine_together": "Voglia di un'avventura insieme nella miniera?",
   "camp.fancy_an_adventure_i_ll_join_you": "Hai voglia di un'avventura? Mi unirò a te per ${0}.",
-  "camp.still_getting_ready_you_can_chat_but": "Mi sto ancora preparando. Puoi chattare, ma loro non possono ancora unirsi."
+  "camp.still_getting_ready_you_can_chat_but": "Mi sto ancora preparando. Puoi chattare, ma loro non possono ancora unirsi.",
+  "camp.press_enter_back_to_the_map": "[Enter] Torna alla mappa"
 }

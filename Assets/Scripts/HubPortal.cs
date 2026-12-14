@@ -4,7 +4,8 @@ using UnityEngine;
 
 // Owner: Penny (Level map & tutorial)
 // One map node (a level, the Store, Pick Character, Survive Mode) as a portal tile in the world-map
-// hub. Walk into it to enter the node. A locked one only says what to clear first.
+// hub. Stand on it and press Enter to go in (RoomEntry); a hint says so while the player is on it.
+// A locked one only says what to clear first.
 // Look after Penny's maze portals: a violet hexagon with a star.
 // Every locked portal is a solid green rock until its node unlocks.
 // The first time the player sees it unlocked, the rock turns into the portal (Penny's stone morph).
@@ -39,7 +40,7 @@ public class HubPortal : MonoBehaviour
     Vector3 stoneScale;
     bool isStone;     // still a rock in the wall: solid, no star, no name
     bool revealing;
-    bool armed;       // false while the player is standing on it (just came back from it)
+    bool playerOn;    // the player is standing on it: the Enter hint shows and Enter goes in
 
     public void Init(MapNode node, float tileSize, Sprite hexSprite, MapHub owner, Vector2 playerAt)
     {
@@ -63,8 +64,6 @@ public class HubPortal : MonoBehaviour
         area = GetComponent<CircleCollider2D>();
         if (area == null) area = gameObject.AddComponent<CircleCollider2D>();
         area.radius = 0.6f;
-
-        armed = Vector2.Distance(playerAt, transform.position) > tileSize;
 
         stoneColor = MapHub.GreenRock;
         isStone = !IsUnlocked || !ProgressStore.WasRevealed(node.id);
@@ -120,6 +119,12 @@ public class HubPortal : MonoBehaviour
             return;
         }
         ApplyLook();
+        // Standing on an open portal: the hint, and Enter goes in
+        if (playerOn && IsUnlocked)
+        {
+            hub.ShowPrompt(RoomEntry.Prompt(labelName));
+            if (RoomEntry.Pressed) GoIn();
+        }
         // An open, uncleared portal breathes so the next step is easy to spot
         float pulse = IsUnlocked && !IsCleared ? 1f + 0.08f * Mathf.Sin(Time.time * 4f) : 1f;
         transform.localScale = baseScale * pulse;
@@ -177,24 +182,27 @@ public class HubPortal : MonoBehaviour
         ApplyLook();
     }
 
+    // Stepping on it never goes in by itself: an open portal waits for Enter (Update), a locked one
+    // says what to clear first
     void OnTriggerEnter2D(Collider2D other)
     {
-        if (Node == null || isStone || revealing || !armed || other.GetComponentInParent<PlayerCharacter>() == null) return;
-        if (!IsUnlocked)
-        {
-            PlayAnalytics.LockedPortal(Node.id, 0);
-            Sfx.Play("denied", transform.position);   // sound
-            hub.ShowHint(Loc.F(PrerequisiteIsBattle() ? "map.clear_to_unlock" : "map.visit_to_unlock", PrerequisiteNames(), Node.displayName));
-            return;
-        }
-        armed = false;
-        Sfx.Play("portal_enter", transform.position);   // sound
-        hub.Enter(this);
+        if (Node == null || isStone || revealing || other.GetComponentInParent<PlayerCharacter>() == null) return;
+        playerOn = true;
+        if (IsUnlocked) return;
+        PlayAnalytics.LockedPortal(Node.id, 0);
+        Sfx.Play("denied", transform.position);   // sound
+        hub.ShowHint(Loc.F(PrerequisiteIsBattle() ? "map.clear_to_unlock" : "map.visit_to_unlock", PrerequisiteNames(), Node.displayName));
     }
 
     void OnTriggerExit2D(Collider2D other)
     {
-        if (Node != null && other.GetComponentInParent<PlayerCharacter>() != null) armed = true;
+        if (Node != null && other.GetComponentInParent<PlayerCharacter>() != null) playerOn = false;
+    }
+
+    void GoIn()
+    {
+        Sfx.Play("portal_enter", transform.position);   // sound
+        hub.Enter(this);
     }
 
     string PrerequisiteNames()

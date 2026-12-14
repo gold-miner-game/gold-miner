@@ -392,12 +392,21 @@ public class LevelLoader : MonoBehaviour
             camp.Build(level, list[current], player);
             return;
         }
+        // "costume_room": 1 is the costume shop's room (the Costume Shop node), built like the camp
+        if (IsCostumeRoom)
+        {
+            CostumeRoom room = GetComponent<CostumeRoom>();
+            if (room == null) room = gameObject.AddComponent<CostumeRoom>();
+            room.Build(level, list[current], player);
+            return;
+        }
         MapHub hub = GetComponent<MapHub>();
         if (hub == null) hub = gameObject.AddComponent<MapHub>();
         hub.Build(level, player, hex, grey, baked);
     }
 
     bool IsCamp => level != null && level.Param("camp", 0f) > 0.5f;
+    bool IsCostumeRoom => level != null && level.Param("costume_room", 0f) > 0.5f;
 
     // --- Attack mode ("attack": 1) ----------------------------------------------------------------
     // No gold: a sector arena_width x arena_height (default twice the screen each way) with wall
@@ -499,6 +508,7 @@ public class LevelLoader : MonoBehaviour
     // round plays like a normal level: the clock, the halfway gold goal, Lives.
 
     public const string GoldRoundName = "Gold Round";
+    public const string LauncherName = "Launcher";   // the rocket cat: lobs missiles (Survival's Launcher)
 
     public bool Roam => level != null && level.Param("roam", 0f) > 0.5f;
 
@@ -527,7 +537,8 @@ public class LevelLoader : MonoBehaviour
                 if (!spot.gameObject.activeSelf) continue;
                 string kind = spot.name.StartsWith(RoundName) ? "hook"
                             : spot.name.StartsWith(SquareName) ? "chaser"
-                            : spot.name.StartsWith(GoldRoundName) ? "gold_hook" : spot.name;
+                            : spot.name.StartsWith(GoldRoundName) ? "gold_hook"
+                            : spot.name.StartsWith(LauncherName) ? "launcher" : spot.name;
                 AddEnemy(kind, spot.position);
                 spot.gameObject.SetActive(false);   // only a marker
             }
@@ -540,9 +551,10 @@ public class LevelLoader : MonoBehaviour
             case "hook": if (AddRound(at)) enemies++; break;
             case "chaser": if (AddSquare(at)) enemies++; break;
             case "gold_hook": AddGoldRound(at); break;
+            case "launcher": AddLauncher(at); break;   // AddLauncher counts it
             default:
-                Debug.LogWarning("LevelLoader: unknown enemy '" + kind + "' (use hook, chaser or gold_hook, or name a marker "
-                                 + RoundName + " / " + SquareName + " / " + GoldRoundName + ")");
+                Debug.LogWarning("LevelLoader: unknown enemy '" + kind + "' (use hook, chaser, gold_hook or launcher, or name a marker "
+                                 + RoundName + " / " + SquareName + " / " + GoldRoundName + " / " + LauncherName + ")");
                 break;
         }
     }
@@ -1817,7 +1829,7 @@ public class LevelLoader : MonoBehaviour
             {
                 MazeHubState.ReadPrefsIfNeeded();
                 // the camp keeps its own layout: the world map's saved spot means nothing there
-                if (MazeHubState.HasSave && !IsCamp) MazeHubState.ApplyToScene(null, player, GameManager.Instance);
+                if (MazeHubState.HasSave && !IsCamp && !IsCostumeRoom) MazeHubState.ApplyToScene(null, player, GameManager.Instance);
                 else MazeHubState.ApplyDisplayMoney(GameManager.Instance);
             }
             // Restore only map HP; armed goods wait for the next battle.

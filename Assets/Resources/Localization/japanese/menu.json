@@ -64,5 +64,18 @@
   "menu.language_current": "言語：{0}",
   "menu.select_language": "言語を選択",
   "menu.language_hint": "変更はすぐに反映され、すべてのセーブデータに適用されます。",
-  "menu.automatic_language": "自動（Steam / システムに合わせる）"
+  "menu.automatic_language": "自動（Steam / システムに合わせる）",
+  "menu.go_through_a_door": "入口に立ってステージや部屋に入る",
+  "menu.costume_shop": "衣装ショップ",
+  "menu.settings": "設定",
+  "menu.next_tab": "タブ切り替え",
+  "menu.controls_moving": "移動",
+  "menu.controls_round": "ラウンド中",
+  "menu.controls_skills": "固有スキル",
+  "menu.controls_places": "部屋とショップ",
+  "menu.controls_story": "会話とメニュー",
+  "menu.or_arrow_keys": "または矢印キー",
+  "menu.hold_for_held_skills": "持続型スキルは長押し",
+  "menu.shop_lists": "音楽ショップ, 衣装ショップ",
+  "menu.pause_menu_keys": "サウンド, ラウンドをやり直す, 終了"
 }

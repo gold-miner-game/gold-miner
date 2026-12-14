@@ -8,8 +8,19 @@ using UnityEngine;
 //     (untouchable) or blocking (the block takes it);
 //   - every rock inside is blown away, walls too, and the enemies' maps are made again
 //     (EnemyPathfinder.WallsChanged): a missile can open a way out, or close a hiding place.
+// Mr. Hyde's parry: a missile that lands on him while he braces doesn't go off. It turns round and
+// flies back at the Launcher that fired it (if that one is still up). The returning missile hurts
+// no player; it costs every enemy in its square ReflectDamage HP (the Launcher has 2), and still
+// blows away rocks. Survival included. Reflected fires for the art (the brace's ping, the new trail).
 public class Missile : MonoBehaviour
 {
+    public const int ReflectDamage = 1;
+    public static event System.Action<Missile> Reflected;
+    public bool IsReflected { get; private set; }   // read-only, for the art: a returning missile
+
+    [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() { Reflected = null; }   // Play without a domain reload keeps statics
+    Launcher owner;
     public static string DeathLine => Loc.T("enemies.blown_up_by_a_missile");
 
     Vector2 from, to;
@@ -19,11 +30,18 @@ public class Missile : MonoBehaviour
     SpriteRenderer[] edges;
     float boomAt = -1f;
 
-    public static void Launch(Vector2 from, Vector2 to, float flight, float size, int damage, Color color)
+    // `owner`: the Launcher firing it, where a parried missile goes back to (null: it can't be sent back)
+    public static Missile Launch(Vector2 from, Vector2 to, float flight, float size, int damage, Color color, Launcher owner = null)
     {
         var go = new GameObject("Missile");
-        go.AddComponent<Missile>().Init(from, to, flight, size, damage, color);
+        Missile m = go.AddComponent<Missile>();
+        m.owner = owner;
+        m.color = color;
+        m.Init(from, to, flight, size, damage, color);
+        return m;
     }
+
+    Color color;
 
     void Init(Vector2 from, Vector2 to, float flight, float size, int damage, Color color)
     {
@@ -59,6 +77,7 @@ public class Missile : MonoBehaviour
 
     void Explode()
     {
+        if (!IsReflected && TryParry()) return;
         boomAt = Time.time;
         Sfx.Play("missile_boom", to);   // sound
         bool rocks = false, hit = false;
@@ -66,7 +85,12 @@ public class Missile : MonoBehaviour
         {
             if (col == null) continue;
             PlayerCharacter player = col.GetComponentInParent<PlayerCharacter>();
-            if (player != null && !hit) { hit = true; Hurt(player); continue; }
+            if (player != null && !hit) { hit = true; if (!IsReflected) Hurt(player); continue; }
+            if (IsReflected)
+            {
+                HookHealth enemy = col.GetComponentInParent<HookHealth>();
+                if (enemy != null && hurtEnemies.Add(enemy)) enemy.Damage(ReflectDamage);
+            }
             Rock rock = col.GetComponentInParent<Rock>();
             if (rock != null && rock.Smash(100f, 1f)) rocks = true;   // instant: a missile leaves nothing standing
         }
@@ -76,6 +100,29 @@ public class Missile : MonoBehaviour
         body.enabled = shadow.enabled = zone.enabled = false;
         foreach (SpriteRenderer e in edges) e.enabled = false;
         flash = EnemyFx.Shape("Missile Blast", EnemyFx.Circle, to, Vector2.one * size * 1.5f, new Color(1f, 0.6f, 0.15f, 0.9f), 25, transform);
+    }
+
+    readonly System.Collections.Generic.HashSet<HookHealth> hurtEnemies = new System.Collections.Generic.HashSet<HookHealth>();
+
+    // Lands on Mr. Hyde while he braces, and its Launcher is still up: back it goes, from here to the
+    // Launcher, in the same flight time. True if it was sent back (this one is then gone)
+    bool TryParry()
+    {
+        if (owner == null || !owner.gameObject.activeInHierarchy) return false;   // gone (destroyed or knocked out)
+        HookHealth launcherHealth = owner.GetComponent<HookHealth>();
+        if (launcherHealth != null && !launcherHealth.Alive) return false;
+        foreach (Collider2D col in Physics2D.OverlapBoxAll(to, Vector2.one * size, 0f))
+        {
+            var hyde = col != null ? col.GetComponentInParent<MrHydeController>() : null;
+            if (hyde == null || !hyde.IsBlocking) continue;
+            hyde.OnHookBlocked();   // the brace's own block feedback
+            Missile back = Launch(to, owner.transform.position, flight, size, damage, color, owner);
+            back.IsReflected = true;
+            Reflected?.Invoke(back);
+            Destroy(gameObject);
+            return true;
+        }
+        return false;
     }
 
     void Hurt(PlayerCharacter player)

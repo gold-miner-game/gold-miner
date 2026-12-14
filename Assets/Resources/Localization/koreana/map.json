@@ -41,5 +41,10 @@
   "map.asset_music_store": "음악 상점",
   "map.node_battle_maze": "스테이지 8",
   "map.clear_to_unlock": "{0} 클리어 시 {1} 잠금 해제",
-  "map.visit_to_unlock": "{0} 방문 시 {1} 잠금 해제"
+  "map.visit_to_unlock": "{0} 방문 시 {1} 잠금 해제",
+  "map.press_enter_to_enter": "[Enter] {0} 입장",
+  "map.node_costume_store": "의상 상점",
+  "map.node_battle_maze_d": "스테이지 9",
+  "map.node_battle_maze_e": "스테이지 10",
+  "map.node_battle_maze_f": "스테이지 11"
 }

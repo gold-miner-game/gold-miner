@@ -315,6 +315,8 @@ public class PaperRocks : MonoBehaviour
                 if (((Vector2)(nodes[i].at - nodes[j].at)).sqrMagnitude < DenseSpacing * DenseSpacing)
                 { nodes[i].neighbours.Add(nodes[j]); nodes[j].neighbours.Add(nodes[i]); }
         DropShortcuts(nodes);
+        statSamples = 0;
+        statCaps.Clear();
         var seen = new HashSet<Node>();
         foreach (Node first in nodes)
         {
@@ -329,7 +331,25 @@ public class PaperRocks : MonoBehaviour
             wall.chains.Add(chain);
             Repack(chain);
         }
+        // Most of the level's wall lines tight halls (a maze): note its stone size for the walls that could not
+        // tell, and pack them again with it
+        // (only a real maze, its halls 1.9 between wall centres: rooms and wider lanes keep their stones)
+        if (nodes.Count > 0 && nodes[0].rock != null && statSamples > 0 && statCaps.Count * 2 >= statSamples)
+        {
+            statCaps.Sort();
+            float cap = statCaps[statCaps.Count / 4];
+            if (cap <= MazeWall)
+            {
+                mazeCap[nodes[0].rock.gameObject.scene.handle] = Mathf.Max(FillerMinimum, cap);
+                foreach (Chain chain in wall.chains) Repack(chain);
+            }
+        }
     }
+    // per scene: the maze stone size (see BuildChains), and the counts gathered while packing to find it
+    readonly Dictionary<int, float> mazeCap = new Dictionary<int, float>();
+    readonly List<float> statCaps = new List<float>();
+    int statSamples, packScene;
+    const float MazeWall = 0.5f;   // a tight hall's stone (LaneRoom: under 2.0 across, less 1.5 of floor)
     // Where rocks sit closer than the packing reach (a tight corner, a row end almost on a column), three of
     // them all link to each other. That triangle made a junction, the wall split into several paths over
     // the same ground, and their stones piled on each other (Level 1's rock boxes). A link is dropped when
@@ -407,6 +427,10 @@ public class PaperRocks : MonoBehaviour
         chain.plans.Clear();
         treasure.Clear();
         Scene scene = chain.nodes.Count > 0 && chain.nodes[0].rock != null ? chain.nodes[0].rock.gameObject.scene : default;
+        packScene = scene.handle;
+        laneRocks.Clear();
+        foreach (Node other in tracked)
+            if (other.rock != null && other.active && other.rock.gameObject.scene == scene) laneRocks.Add(other.at);
         foreach (Treasure t in FindObjectsByType<Treasure>(FindObjectsSortMode.None))
         {
             if (t == null || t.gameObject.scene != scene) continue;
@@ -444,6 +468,29 @@ public class PaperRocks : MonoBehaviour
     const float MinDiameter = 0.44f;   // a 0.4 rock and a little paper round it
     // the treasure lying in this wall's scene when it was packed: where it is, and its size
     readonly List<(Vector2 at, float radius)> treasure = new List<(Vector2, float)>();
+    // every rock of the wall's scene when it was packed, to measure the lane across from a stone
+    readonly List<Vector2> laneRocks = new List<Vector2>();
+    const float MinLane = 1.3f;   // a lane between walls always shows at least this much floor: room for a 1.1 cart
+    // The widest stone that fits at a point of a wall running along `along` without narrowing the lane to the
+    // wall across below MinLane (a maze's 1.5 lanes read as lanes, not as cracks between boulders). Rocks
+    // across the lane sit to the side of the wall, not along it; both walls' stones may swell, so each gets half
+    float LaneRoom(Vector2 at, Vector2 along)
+    {
+        Vector2 side = new Vector2(-along.y, along.x);
+        float across = float.PositiveInfinity;
+        foreach (Vector2 r in laneRocks)
+        {
+            Vector2 v = r - at;
+            float s = Mathf.Abs(Vector2.Dot(v, side));
+            if (s < 0.45f || Mathf.Abs(Vector2.Dot(v, along)) > 0.6f) continue;
+            across = Mathf.Min(across, s);
+        }
+        // only a walkable lane counts: a pen's inside (narrower than a hero can walk) keeps its stones
+        if (across < 1.6f) return float.PositiveInfinity;
+        // a tight hall (a maze's 1.9 between wall centres) shows its walls at the rocks' own size, so a cart in
+        // it is drawn touching stone only where it really is; wider spaces keep MinLane of floor
+        return across - (across < 2.0f ? 1.5f : MinLane);   // centre to centre minus the floor to keep
+    }
     // The widest stone that fits at a point without covering any treasure
     float Room(Vector2 at)
     {
@@ -535,6 +582,30 @@ public class PaperRocks : MonoBehaviour
         float length = arc[arc.Length - 1];
         if (length <= 0.00001f) return;
         float usable = closed ? Mathf.Max(0f, length - Gap) : length;
+        // A wall that mostly lines a tight hall (a maze) gets one stone size all along it, its corners and ends
+        // too: there the lane test cannot tell which way is across, and a boulder left at a corner sat under a cart
+        float wallCap = float.PositiveInfinity;
+        {
+            var caps = new List<float>();
+            int samples = 0;
+            for (float s = 0.15f; s < length; s += 0.3f, samples++)
+            {
+                Vector2 dir = (Vector2)(PointAt(points, arc, Mathf.Min(length, s + 0.1f)) - PointAt(points, arc, Mathf.Max(0f, s - 0.1f)));
+                if (dir.sqrMagnitude < 0.0001f) continue;
+                float c = LaneRoom(PointAt(points, arc, s), dir.normalized);
+                if (!float.IsPositiveInfinity(c)) caps.Add(c);
+            }
+            statSamples += samples;
+            statCaps.AddRange(caps);
+            if (samples > 0 && caps.Count * 2 >= samples)
+            {
+                caps.Sort();
+                wallCap = Mathf.Max(FillerMinimum, caps[caps.Count / 4]);
+            }
+            // a short piece by a junction or a loop in a maze level (Levels 9-11) cannot tell its lanes apart
+            // either: it takes the level's maze size instead of a boulder
+            else if (mazeCap.TryGetValue(packScene, out float levelCap)) wallCap = levelCap;
+        }
         var diameters = new List<float>();
         float cursor = 0f;
         while (cursor < usable)
@@ -548,12 +619,12 @@ public class PaperRocks : MonoBehaviour
                 for (int pass = 0; pass < diameters.Count && tail > 0.000001f; pass++)
                 {
                     int count = 0;
-                    foreach (float d in diameters) if (d < 1.45f) count++;
+                    foreach (float d in diameters) if (d < Mathf.Min(1.45f, wallCap)) count++;
                     if (count == 0) break;
                     float share = tail / count;
                     for (int i = 0; i < diameters.Count; i++)
                     {
-                        float grow = Mathf.Min(share, 1.45f - diameters[i]);
+                        float grow = Mathf.Max(0f, Mathf.Min(share, Mathf.Min(1.45f, wallCap) - diameters[i]));
                         diameters[i] += grow; tail -= grow;
                     }
                 }
@@ -573,6 +644,15 @@ public class PaperRocks : MonoBehaviour
             // path then simply gets more stones, so the wall stays covered)
             float room = Room(PointAt(points, arc, Mathf.Min(usable, cursor + diameter * 0.5f)));
             if (room < diameter) diameter = Mathf.Min(remaining, Mathf.Max(FillerMinimum, room));
+            // and in a narrow lane (a maze) a big stone would make the lane look like a crack: keep it slimmer
+            Vector2 here = PointAt(points, arc, Mathf.Min(usable, cursor + diameter * 0.5f));
+            Vector2 along = (Vector2)(PointAt(points, arc, Mathf.Min(length, cursor + diameter * 0.5f + 0.1f)) - PointAt(points, arc, Mathf.Max(0f, cursor + diameter * 0.5f - 0.1f)));
+            if (along.sqrMagnitude > 0.0001f)
+            {
+                float lane = LaneRoom(here, along.normalized);
+                if (lane < diameter) diameter = Mathf.Min(remaining, Mathf.Max(FillerMinimum, lane));
+            }
+            if (wallCap < diameter) diameter = Mathf.Min(remaining, wallCap);
             diameters.Add(diameter);
             cursor += diameter;
             if (cursor >= usable) break;

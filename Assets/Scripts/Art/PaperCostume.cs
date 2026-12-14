@@ -1,0 +1,279 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// Art: hero costumes (skins). A costume is the approved sketch's own felt pieces (hat, scarf, braid, blush,
+// smile...), cut out of that sketch as one layer and laid on the hero's own drawing so the hero looks exactly
+// like the sketch; the hero's own parts are never changed, so its eyes still blink and its skills still show.
+//   - The layer's place was measured on the sketch against the plain hero's outline (tools: _claude_scratch
+//     costumes/items.py), and here it is stretched onto the hero's visible outline (its sprites' tight shapes).
+//   - Only the hero you play wears one (PaperPuppet dresses each PlayerCharacter it finds), and only that
+//     hero's pieces are ever loaded: other heroes' costumes stay on disk.
+//   - Which costume a hero wears is the shop's to say: Wear(hero, id) / Worn(hero), kept in PlayerPrefs.
+//     A change shows the next time the hero appears (the next scene), not on a hero already standing there.
+//   - The pieces are children of the hero's drawing (Artwork, Frog Visuals, the squirrel's Head, else the
+//     root) with no collider or body, so the root's flip, the frog's and penguin's turns and the puppet's
+//     rock all carry them, and nothing in gameplay ever sees them.
+//   - "-artcostume" on the command line (the art capture tool) dresses every hero in its first costume.
+public static class PaperCostume
+{
+    // Where a piece sits on the hero's drawing: at = (-1..1, -1..1) across its outline box (left..right,
+    // bottom..top, as the prefab faces); width / height = shares of the box's width and height
+    public enum Role { Face, Hat, Swing, Eye, Visor }   // face marks sit still; a hat hops from its brim; a swing hangs from its top;
+                                                 // an eye the sketch redraws steps aside when the hero is hurt, so its own flinching eye shows;
+                                                 // a visor (goggles) rides on the hat and slides down over the eyes in the skill
+
+    public struct Piece
+    {
+        public string art; public Vector2 at; public float width, height; public Role role;
+        public Piece(string art, float x, float y, float width, float height, Role role = Role.Face)
+        { this.art = art; at = new Vector2(x, y); this.width = width; this.height = height; this.role = role; }
+    }
+
+    public sealed class Costume
+    {
+        public string hero, id; public Piece[] pieces;
+        public string[] hide = new string[0];   // the hero's own parts the sketch redraws (Elsa's happy eye, Mr. Hyde's smaller snout): made see-through
+        public bool lamp;                       // a hat with a lamp that lights while the skill is on (glow + sparkle)
+        public Vector2 glint = new Vector2(float.NaN, float.NaN);   // or just a sparkle here on the hat (shares of its size from its middle), while the skill is on
+        public bool flap;                       // its hanging piece is tied cloth: it flutters from a fixed top edge
+        public Costume(string hero, string id, params Piece[] pieces) { this.hero = hero; this.id = id; this.pieces = pieces; }
+    }
+
+    public const string Pig = "MrHyde", Cat = "Cat", Rhino = "Rhino", Penguin = "Penguin", Frog = "Frog", Squirrel = "Squirrel";
+
+    public static readonly Costume[] All =
+    {
+        // cut from the approved sketches (_claude_scratch/costumes/items.py) and placed by matching each sketch to
+        // the hero in game (calib.py); Mr. Hyde is centred exactly, as he and his sketch are symmetric
+        new Costume(Pig, "miner",
+            new Piece("Costumes/Pig_Face", 0f, -0.204f, 0.759f, 0.290f),
+            new Piece("Costumes/Pig_Swing", 0f, -0.739f, 1.001f, 0.378f, Role.Swing),
+            new Piece("Costumes/Pig_Hat", 0.003f, 0.789f, 0.383f, 0.258f, Role.Hat))
+            { hide = new[] { "Snout", "NostrilL", "NostrilR" }, lamp = true, flap = true },
+        new Costume(Cat, "racer",
+            new Piece("Costumes/Cat_Face", 0.264f, -0.457f, 0.130f, 0.113f),
+            new Piece("Costumes/Cat_Swing", 0.615f, -0.816f, 0.427f, 0.588f, Role.Swing),
+            new Piece("Costumes/Cat_Hat", 0.054f, 0.148f, 0.942f, 0.251f, Role.Hat),
+            new Piece("Costumes/Cat_Visor", 0.024f, 0.382f, 0.478f, 0.293f, Role.Visor))
+            { flap = true },
+        new Costume(Rhino, "viking",
+            new Piece("Costumes/Rhino_Face", 0.550f, -0.204f, 0.190f, 0.153f),
+            new Piece("Costumes/Rhino_Swing", -0.331f, -1.271f, 0.209f, 0.353f, Role.Swing),
+            new Piece("Costumes/Rhino_Hat", 0.297f, 0.957f, 0.399f, 0.439f, Role.Hat))
+            { glint = new Vector2(0.42f, 0.47f) },   // the horn's tip glints in the charge
+        new Costume(Penguin, "snowday",
+            new Piece("Costumes/Penguin_Face", 0.186f, 0.244f, 0.436f, 0.356f),
+            new Piece("Costumes/Penguin_Eye", -0.198f, 0.355f, 0.180f, 0.110f, Role.Eye),
+            new Piece("Costumes/Penguin_Hat", 0.329f, 0.926f, 0.618f, 0.451f, Role.Hat))
+            { hide = new[] { "Eye", "Gold Eye Ring", "Eye Catchlight" } },
+    };
+
+    const string Key = "Costume.";
+    public static string WornKey(string hero) => Key + hero;   // the PlayerPrefs key Wear writes (the save slots copy it)
+    static bool? testAll;
+    static bool TestAll
+    {
+        get
+        {
+            if (testAll == null) testAll = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-artcostume") >= 0;
+            return testAll.Value;
+        }
+    }
+
+    // The costume this hero wears ("" for none)
+    public static string Worn(string hero)
+    {
+        string first = "";
+        foreach (Costume c in All) if (c.hero == hero) { first = c.id; break; }
+        return PlayerPrefs.GetString(Key + hero, TestAll ? first : "");
+    }
+
+    // The shop's call: put this costume on the hero ("" takes it off); shows from the next scene
+    public static void Wear(string hero, string id)
+    {
+        PlayerPrefs.SetString(Key + hero, id ?? "");
+        PlayerPrefs.Save();
+    }
+
+    public static IEnumerable<Costume> For(string hero)
+    {
+        foreach (Costume c in All) if (c.hero == hero) yield return c;
+    }
+
+    public static string HeroOf(PlayerCharacter p)
+    {
+        if (p is MrHydeController) return Pig;
+        if (p is CatController) return Cat;
+        if (p is RhinoController) return Rhino;
+        if (p is PenguinController) return Penguin;
+        if (p is FrogController) return Frog;
+        if (p is SquirrelController) return Squirrel;
+        return null;
+    }
+
+    // Lay the worn costume on this hero, once. Call before anything lists the hero's parts (PaperPuppet.Scan)
+    public static void Dress(PlayerCharacter p)
+    {
+        if (p == null) return;
+        string hero = HeroOf(p);
+        if (hero == null) return;
+        DressAs(p.transform, hero, Worn(hero));
+    }
+
+    // Lay one costume on a hero's drawing (a playing hero, or a portrait copy whose scripts are gone).
+    // The drawing must be awake (active), since only visible parts count towards its outline
+    public static void DressAs(Transform root, string hero, string id)
+    {
+        if (root == null || hero == null || string.IsNullOrEmpty(id)) return;
+        Costume costume = null;
+        foreach (Costume c in All) if (c.hero == hero && c.id == id) { costume = c; break; }
+        if (costume == null) return;
+
+        Transform drawing = DrawingOf(root, hero);
+        if (drawing.Find("Costume") != null) return;
+        if (!Box(drawing, root, out Rect box, out int layer, out int top, out int bottom)) return;
+
+        // Hidden by colour, never by enabled / forceRenderingOff (frost and hook scripts read those). Done before
+        // PaperPuppet lists the parts, so its eye outputs keep the see-through colour as their truth
+        var hidden = new System.Collections.Generic.List<SpriteRenderer>();
+        foreach (SpriteRenderer r in root.GetComponentsInChildren<SpriteRenderer>(true))
+            if (System.Array.IndexOf(costume.hide, r.name) >= 0) { hidden.Add(r); Color c = r.color; c.a = 0f; r.color = c; }
+
+        var holder = new GameObject("Costume").transform;
+        holder.SetParent(drawing, false);
+        Transform hat = null, swing = null, lamp = null, lampGlow = null;
+        var eyeMarks = new System.Collections.Generic.List<SpriteRenderer>();
+        Transform visor = null; Vector3 visorDrop = Vector3.zero;
+        float hatHeight = 0f;
+        int n = 0;
+        foreach (Piece piece in costume.pieces)
+        {
+            Sprite art = ArtLibrary.Get(piece.art);
+            if (art == null) continue;
+            float w = piece.width * box.width, h = piece.height * box.height;
+            Vector3 centre = new Vector3(box.center.x + piece.at.x * box.width * 0.5f, box.center.y + piece.at.y * box.height * 0.5f, 0f);
+            // a moving piece hangs from a pivot: a hat from its brim, a swing from its top
+            Transform pivot = holder;
+            Vector3 local = centre;
+            if (piece.role == Role.Hat || piece.role == Role.Swing)
+            {
+                float edge = piece.role == Role.Hat ? -h * 0.5f : h * 0.5f;
+                pivot = new GameObject(piece.role == Role.Hat ? "Costume Hat" : "Costume Swing").transform;
+                pivot.SetParent(holder, false);
+                pivot.localPosition = centre + new Vector3(0f, edge, 0f);
+                local = new Vector3(0f, -edge, 0f);
+                if (piece.role == Role.Hat) { hat = pivot; hatHeight = h; } else swing = pivot;
+            }
+            if (piece.role == Role.Visor && hat != null)
+            {
+                // the goggles sit on the hat (they hop with it); in the skill they slide down over the eyes
+                pivot = hat;
+                local = centre - hat.localPosition;
+                Vector3 eyes = Vector3.zero; int found = 0;
+                foreach (SpriteRenderer e in root.GetComponentsInChildren<SpriteRenderer>(true))
+                    if (e.name == "EyeL" || e.name == "EyeR") { eyes += drawing.InverseTransformPoint(e.bounds.center); found++; }
+                if (found > 0) visorDrop = eyes / found - hat.localPosition - local;
+            }
+            var go = new GameObject("Costume " + n);
+            go.transform.SetParent(pivot, false);
+            go.transform.localPosition = local;
+            go.transform.localScale = new Vector3(w / Mathf.Max(0.0001f, art.bounds.size.x), h / Mathf.Max(0.0001f, art.bounds.size.y), 1f);
+            var r = go.AddComponent<SpriteRenderer>();
+            r.sprite = art;
+            r.sortingLayerID = layer;
+            r.sortingOrder = top + 1 + n;
+            n++;
+            if (piece.role == Role.Eye) eyeMarks.Add(r);
+            if (piece.role == Role.Visor) visor = go.transform;
+            bool glints = !float.IsNaN(costume.glint.x);
+            if (piece.role == Role.Hat && (costume.lamp || glints) && ArtLibrary.Get("Fx/Sparkle") != null)
+            {
+                // the lamp: a warm glow behind a paper sparkle, at the helmet's lamp, hidden until the skill lights it.
+                // A glint: the sparkle alone, smaller, at its spot on the hat
+                Vector3 at = glints ? local + new Vector3(costume.glint.x * w, costume.glint.y * h, 0f) : local + new Vector3(0f, -h * 0.05f, 0f);
+                Sprite pool = glints ? null : ArtLibrary.Get("Fx/LampPool");
+                if (pool != null)
+                {
+                    var halo = new GameObject("Costume Lamp Glow");
+                    halo.transform.SetParent(pivot, false);
+                    halo.transform.localPosition = at;
+                    float hs = w * 2.8f / Mathf.Max(0.0001f, pool.bounds.size.x);
+                    halo.transform.localScale = new Vector3(hs, hs, 1f);
+                    var hr = halo.AddComponent<SpriteRenderer>();
+                    hr.sprite = pool; hr.sortingLayerID = layer; hr.sortingOrder = top + 1 + n++;
+                    hr.color = new Color(1f, 0.85f, 0.3f, 0f);
+                    lampGlow = halo.transform;
+                }
+                Sprite star = ArtLibrary.Get("Fx/Sparkle");
+                var glow = new GameObject("Costume Lamp");
+                glow.transform.SetParent(pivot, false);
+                glow.transform.localPosition = at;
+                float gs = w * (glints ? 0.75f : 1.9f) / Mathf.Max(0.0001f, star.bounds.size.x);
+                glow.transform.localScale = new Vector3(gs, gs, 1f);
+                var g = glow.AddComponent<SpriteRenderer>();
+                g.sprite = star; g.sortingLayerID = layer; g.sortingOrder = top + 1 + n++;
+                g.color = new Color(1f, 1f, 0.82f, 0f);
+                lamp = glow.transform;
+            }
+        }
+        // only a playing hero performs (a shop card's copy stands still)
+        PlayerCharacter player = root.GetComponent<PlayerCharacter>();
+        if (player != null && (hat != null || swing != null || eyeMarks.Count > 0))
+        {
+            var motion = holder.gameObject.AddComponent<PaperCostumeMotion>();
+            motion.hat = hat; motion.swing = swing; motion.lamp = lamp; motion.lampGlow = lampGlow; motion.flap = costume.flap; motion.hatHeight = hatHeight; motion.hero = hero;
+            if (eyeMarks.Count > 0) { motion.eyeMarks = eyeMarks.ToArray(); motion.ownEyes = hidden.ToArray(); }
+            if (visor != null) { motion.visor = visor; motion.visorDrop = visorDrop; }
+            motion.Init(player, drawing, box.width);
+        }
+    }
+
+    // The part of the hero the costume hangs on: what turns or spins with it, and for the squirrel its head (not the tail)
+    static Transform DrawingOf(Transform root, string hero)
+    {
+        Transform t = hero == Squirrel ? root.Find("Head") : null;
+        if (t == null) t = root.Find("Cat Roll Visuals");   // the cat's spinning pivot: the costume rolls with her
+        if (t == null) t = root.Find("Artwork");
+        if (t == null) t = root.Find("Frog Visuals");
+        return t != null ? t : root;
+    }
+
+    // The hero's drawing box in the drawing's own space (tail, tongue, legs and eyes' shine left out),
+    // and the sorting to sit over (or under) it
+    static bool Box(Transform drawing, Transform root, out Rect box, out int layer, out int top, out int bottom)
+    {
+        bool any = false;
+        Vector2 min = Vector2.zero, max = Vector2.zero;
+        layer = 0; top = int.MinValue; bottom = int.MaxValue;
+        foreach (SpriteRenderer r in root.GetComponentsInChildren<SpriteRenderer>(true))
+        {
+            if (r.sprite == null || !r.enabled || r.color.a < 0.05f || !r.gameObject.activeInHierarchy || Skip(r.transform, root)) continue;
+            bool inDrawing = r.transform == drawing || r.transform.IsChildOf(drawing);
+            if (r.sortingOrder > top) { top = r.sortingOrder; layer = r.sortingLayerID; }
+            bottom = Mathf.Min(bottom, r.sortingOrder);
+            if (!inDrawing || r.maskInteraction != SpriteMaskInteraction.None) continue;
+            // the sprite's tight shape (its mesh follows the drawn pixels), not its padded rectangle
+            Vector2[] shape = r.sprite.vertices;
+            for (int i = 0; i < shape.Length; i++)
+            {
+                Vector3 corner = new Vector3(r.flipX ? -shape[i].x : shape[i].x, r.flipY ? -shape[i].y : shape[i].y, 0f);
+                Vector2 at = drawing.InverseTransformPoint(r.transform.TransformPoint(corner));
+                if (!any) { min = max = at; any = true; }
+                else { min = Vector2.Min(min, at); max = Vector2.Max(max, at); }
+            }
+        }
+        box = new Rect(min, max - min);
+        return any && box.width > 0f && box.height > 0f;
+    }
+
+    static bool Skip(Transform t, Transform root)
+    {
+        for (; t != null && t != root; t = t.parent)
+        {
+            string n = t.name;
+            if (n.Contains("Tail") || n.Contains("Tongue") || n == "Catchlight" || n.Contains("Shield") || n.Contains("Bubble"))
+                return true;
+        }
+        return false;
+    }
+}

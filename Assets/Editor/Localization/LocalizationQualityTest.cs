@@ -118,7 +118,7 @@ public static class LocalizationQualityTest
 
     static void CheckReferences()
     {
-        var use = new Regex("Loc\\.(?:T|F|Resolve)\\(\\s*\"([^\"]+)\"");
+        var use = new Regex("Loc\\.(?:T|F|Resolve)\\(\\s*\"([^\"]+)\"\\s*(?:,|\\))");
         foreach (string file in Directory.GetFiles("Assets/Scripts", "*.cs", SearchOption.AllDirectories))
         {
             string code = Regex.Replace(File.ReadAllText(file), @"//[^\r\n]*", "");
@@ -134,8 +134,8 @@ public static class LocalizationQualityTest
             string text = Loc.T("menu.controls");
             if (!Loc.TableOf(lang.Folder, "menu").TryGetValue("menu.controls", out string expected)) continue;
             if (text != expected) errors.Add("Stale text after switch to " + lang.Folder);
-            var controls = (string[,])typeof(MainMenu).GetProperty("Controls", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
-            if (controls[0, 0] != Loc.T("menu.move")) errors.Add("Stale main-menu controls: " + lang.Folder);
+            var soundNames = (string[])typeof(SoundPanel).GetProperty("Names", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
+            if (soundNames[0] != Loc.T("menu.music")) errors.Add("Stale settings labels: " + lang.Folder);
             var conversations = (Dictionary<int, string[]>)typeof(CampDialogue).GetProperty("Conversations", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
             if (conversations[1][0] != Loc.T("camp.i_found_the_blanket_you_left_by")) errors.Add("Stale camp dialogue: " + lang.Folder);
             var world = Resources.Load<WorldMap>("WorldMap");

@@ -109,5 +109,6 @@
   "camp.walk_up_to_a_friend_to_talk": "친구에게 다가가서 친구처럼 이야기하거나 놀아보세요.   해치는 지도로 다시 연결됩니다.",
   "camp.fancy_an_adventure_down_the_mine_together": "함께 광산 아래로 모험을 떠나고 싶으신가요?",
   "camp.fancy_an_adventure_i_ll_join_you": "모험을 원하시나요? ${0}에 함께 할게요.",
-  "camp.still_getting_ready_you_can_chat_but": "아직 준비 중입니다. 채팅은 가능하지만 아직 참여할 수는 없습니다."
+  "camp.still_getting_ready_you_can_chat_but": "아직 준비 중입니다. 채팅은 가능하지만 아직 참여할 수는 없습니다.",
+  "camp.press_enter_back_to_the_map": "[Enter] 지도로 돌아가기"
 }

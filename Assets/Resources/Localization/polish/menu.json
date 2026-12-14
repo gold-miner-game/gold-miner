@@ -64,5 +64,18 @@
   "menu.language_current": "Język: {0}",
   "menu.select_language": "Wybierz język",
   "menu.language_hint": "Zmiana działa od razu i dotyczy wszystkich zapisów.",
-  "menu.automatic_language": "Automatycznie (Steam / system)"
+  "menu.automatic_language": "Automatycznie (Steam / system)",
+  "menu.go_through_a_door": "Wejdź do poziomu lub pokoju, stojąc przy wejściu",
+  "menu.costume_shop": "Sklep z kostiumami",
+  "menu.settings": "Ustawienia",
+  "menu.next_tab": "następna karta",
+  "menu.controls_moving": "Ruch",
+  "menu.controls_round": "W trakcie rundy",
+  "menu.controls_skills": "Umiejętność postaci",
+  "menu.controls_places": "Pokoje i sklepy",
+  "menu.controls_story": "Fabuła i menu",
+  "menu.or_arrow_keys": "lub strzałki",
+  "menu.hold_for_held_skills": "przytrzymaj przy umiejętnościach ciągłych",
+  "menu.shop_lists": "Sklep muzyczny, Sklep z kostiumami",
+  "menu.pause_menu_keys": "Dźwięk, Rozpocznij rundę od nowa, Wyjdź"
 }

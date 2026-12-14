@@ -33,7 +33,10 @@ public static class KeyCaps
         if (Event.current.type != EventType.Repaint || !Has(label)) return;
         var text = new GUIStyle(style) { alignment = TextAnchor.MiddleLeft, wordWrap = false };
         text.padding = new RectOffset(0, 0, 0, 0);
-        text.normal.background = null;
+        // the label is bare lettering: none of the button's backgrounds (hover, pressed, focused) may show
+        // behind it, or the words sit on dim grey boxes
+        foreach (GUIStyleState st in new[] { text.normal, text.hover, text.active, text.focused, text.onNormal, text.onHover, text.onActive, text.onFocused })
+            st.background = null;
         bool hot = rect.Contains(Event.current.mousePosition);
         if (hot && style.hover.textColor.a > 0f) text.normal.textColor = style.hover.textColor;
         Cap(text.fontSize > 0 ? text.fontSize : 18, text.font);
@@ -81,7 +84,7 @@ public static class KeyCaps
         if (cap != null && cap.fontSize == size && cap.font == (PaperType.Body != null ? PaperType.Body : font)) return;
         cap = new GUIStyle(GUI.skin.box) { fontSize = size, alignment = TextAnchor.MiddleCenter, padding = new RectOffset(9, 9, 2, 2) };
         ArtLibrary.PaperBox(cap);
-        cap.border = new RectOffset(10, 10, 10, 10);
+        cap.border = new RectOffset(14, 14, 14, 14);   // the paper card's cut corner fits inside
         cap.font = PaperType.Body != null ? PaperType.Body : font;
         cap.normal.textColor = Ink;
     }

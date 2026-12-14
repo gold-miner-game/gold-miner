@@ -64,5 +64,18 @@
   "menu.language_current": "语言：{0}",
   "menu.select_language": "选择语言",
   "menu.language_hint": "更改立即生效，语言设置适用于所有存档。",
-  "menu.automatic_language": "自动（跟随 Steam / 系统）"
+  "menu.automatic_language": "自动（跟随 Steam / 系统）",
+  "menu.go_through_a_door": "站在入口处进入关卡或房间",
+  "menu.costume_shop": "换装商店",
+  "menu.settings": "设置",
+  "menu.next_tab": "切换标签",
+  "menu.controls_moving": "移动",
+  "menu.controls_round": "对局中",
+  "menu.controls_skills": "角色技能",
+  "menu.controls_places": "房间与商店",
+  "menu.controls_story": "剧情与菜单",
+  "menu.or_arrow_keys": "或方向键",
+  "menu.hold_for_held_skills": "持续型技能需按住",
+  "menu.shop_lists": "音乐商店, 换装商店",
+  "menu.pause_menu_keys": "声音, 重新开始本局, 退出"
 }

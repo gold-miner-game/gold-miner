@@ -109,5 +109,6 @@
   "camp.walk_up_to_a_friend_to_talk": "友達のところに歩いて行き、友達になって話したり遊んだりします。   ハッチはマップに戻ります。",
   "camp.fancy_an_adventure_down_the_mine_together": "一緒に鉱山の冒険をしてみませんか？",
   "camp.fancy_an_adventure_i_ll_join_you": "冒険してみませんか？ ${0} で参加します。",
-  "camp.still_getting_ready_you_can_chat_but": "まだ準備中です。チャットはできますが、まだ参加できません。"
+  "camp.still_getting_ready_you_can_chat_but": "まだ準備中です。チャットはできますが、まだ参加できません。",
+  "camp.press_enter_back_to_the_map": "[Enter] マップに戻る"
 }

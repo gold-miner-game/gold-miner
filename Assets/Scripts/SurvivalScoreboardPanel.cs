@@ -25,6 +25,10 @@ public class SurvivalScoreboardPanel : MonoBehaviour
         panel.row = row;
         SurvivalScoreboard.Refresh(panel);
         panel.Block();
+        // sound: the board pops out; a new personal best rings the unlock chime on top
+        Sfx.Ui("ui_pause");
+        SurvivalScoreboard.Entry best = row != null ? SurvivalScoreboard.BestOf(row.name) : null;
+        if (best != null && best.id == row.id) Sfx.Play("unlock");
     }
 
     // A clear full-screen uGUI image above the HUD: the end card's buttons below can't be clicked through
@@ -203,24 +207,5 @@ public class SurvivalScoreboardPanel : MonoBehaviour
         text = new GUIStyle(GUI.skin.label) { fontSize = 15 };
         if (PaperType.Body != null) text.font = PaperType.Body;
         text.normal.textColor = ArtLibrary.Cream;
-    }
-}
-
-// Keeps the scoreboard's web requests alive across scene loads (a run sent just before Retry / leaving)
-public class SurvivalScoreboardRunner : MonoBehaviour
-{
-    static SurvivalScoreboardRunner instance;
-    public static SurvivalScoreboardRunner Instance
-    {
-        get
-        {
-            if (instance == null)
-            {
-                var go = new GameObject("Survival Scoreboard Runner");
-                DontDestroyOnLoad(go);
-                instance = go.AddComponent<SurvivalScoreboardRunner>();
-            }
-            return instance;
-        }
     }
 }

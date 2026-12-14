@@ -109,5 +109,6 @@
   "camp.walk_up_to_a_friend_to_talk": "走近好友即可交谈或切换为该角色。地上的舱门通往地图。",
   "camp.fancy_an_adventure_down_the_mine_together": "想一起去矿井探险吗？",
   "camp.fancy_an_adventure_i_ll_join_you": "想要冒险吗？我会加入你，费用为 {0} 美元。",
-  "camp.still_getting_ready_you_can_chat_but": "还在准备中。您可以聊天，但他们还不能加入。"
+  "camp.still_getting_ready_you_can_chat_but": "还在准备中。您可以聊天，但他们还不能加入。",
+  "camp.press_enter_back_to_the_map": "[Enter] 返回地图"
 }

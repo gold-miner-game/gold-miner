@@ -41,5 +41,10 @@
   "map.asset_music_store": "Музична крамниця",
   "map.node_battle_maze": "Рівень 8",
   "map.clear_to_unlock": "Пройдіть {0}, щоб відкрити {1}",
-  "map.visit_to_unlock": "Відвідайте {0}, щоб відкрити {1}"
+  "map.visit_to_unlock": "Відвідайте {0}, щоб відкрити {1}",
+  "map.press_enter_to_enter": "[Enter] Увійти: {0}",
+  "map.node_costume_store": "Крамниця костюмів",
+  "map.node_battle_maze_d": "Рівень 9",
+  "map.node_battle_maze_e": "Рівень 10",
+  "map.node_battle_maze_f": "Рівень 11"
 }

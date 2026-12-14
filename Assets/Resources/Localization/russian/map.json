@@ -41,5 +41,10 @@
   "map.asset_music_store": "Музыкальный магазин",
   "map.node_battle_maze": "Уровень 8",
   "map.clear_to_unlock": "Пройдите {0}, чтобы открыть {1}",
-  "map.visit_to_unlock": "Посетите {0}, чтобы открыть {1}"
+  "map.visit_to_unlock": "Посетите {0}, чтобы открыть {1}",
+  "map.press_enter_to_enter": "[Enter] Войти: {0}",
+  "map.node_costume_store": "Магазин костюмов",
+  "map.node_battle_maze_d": "Уровень 9",
+  "map.node_battle_maze_e": "Уровень 10",
+  "map.node_battle_maze_f": "Уровень 11"
 }

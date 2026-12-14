@@ -64,5 +64,18 @@
   "menu.language_current": "Lingua: {0}",
   "menu.select_language": "Seleziona lingua",
   "menu.language_hint": "La modifica è immediata e vale per tutti i salvataggi.",
-  "menu.automatic_language": "Automatico (Steam / sistema)"
+  "menu.automatic_language": "Automatico (Steam / sistema)",
+  "menu.go_through_a_door": "Entra in un livello o stanza dall’ingresso",
+  "menu.costume_shop": "Negozio di costumi",
+  "menu.settings": "Impostazioni",
+  "menu.next_tab": "scheda successiva",
+  "menu.controls_moving": "Muoviti",
+  "menu.controls_round": "Durante un round",
+  "menu.controls_skills": "Abilità del personaggio",
+  "menu.controls_places": "Stanze e negozi",
+  "menu.controls_story": "Storia e menu",
+  "menu.or_arrow_keys": "o le frecce",
+  "menu.hold_for_held_skills": "tieni premuto per abilità continue",
+  "menu.shop_lists": "Negozio di musica, Negozio di costumi",
+  "menu.pause_menu_keys": "Audio, Ricomincia il giro, Esci"
 }

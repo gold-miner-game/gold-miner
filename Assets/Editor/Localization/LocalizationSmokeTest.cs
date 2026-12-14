@@ -28,7 +28,7 @@ public static class LocalizationSmokeTest
 
     static void CheckKeys(List<string> errors)
     {
-        var use = new Regex("Loc\\.(?:T|F|Resolve)\\(\\s*\"([^\"]+)\"");
+        var use = new Regex("Loc\\.(?:T|F|Resolve)\\(\\s*\"([^\"]+)\"\\s*(?:,|\\))");
         foreach (string file in Directory.GetFiles("Assets", "*.cs", SearchOption.AllDirectories))
         {
             if (file.Replace('\\', '/').Contains("/Localization/")) continue;

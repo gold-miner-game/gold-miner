@@ -41,5 +41,10 @@
   "map.asset_music_store": "Musikladen",
   "map.node_battle_maze": "Stufe 8",
   "map.clear_to_unlock": "Schließe {0} ab, um {1} freizuschalten",
-  "map.visit_to_unlock": "Besuche {0}, um {1} freizuschalten"
+  "map.visit_to_unlock": "Besuche {0}, um {1} freizuschalten",
+  "map.press_enter_to_enter": "[Enter] {0} betreten",
+  "map.node_costume_store": "Kostümladen",
+  "map.node_battle_maze_d": "Stufe 9",
+  "map.node_battle_maze_e": "Stufe 10",
+  "map.node_battle_maze_f": "Stufe 11"
 }

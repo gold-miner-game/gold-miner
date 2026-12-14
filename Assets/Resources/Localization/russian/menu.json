@@ -64,5 +64,18 @@
   "menu.language_current": "Язык: {0}",
   "menu.select_language": "Выберите язык",
   "menu.language_hint": "Изменения сразу применяются ко всем сохранениям.",
-  "menu.automatic_language": "Автоматически (Steam / система)"
+  "menu.automatic_language": "Автоматически (Steam / система)",
+  "menu.go_through_a_door": "Войти в уровень или комнату, стоя у входа",
+  "menu.costume_shop": "Магазин костюмов",
+  "menu.settings": "Настройки",
+  "menu.next_tab": "следующая вкладка",
+  "menu.controls_moving": "Движение",
+  "menu.controls_round": "Во время раунда",
+  "menu.controls_skills": "Умение персонажа",
+  "menu.controls_places": "Комнаты и магазины",
+  "menu.controls_story": "История и меню",
+  "menu.or_arrow_keys": "или стрелки",
+  "menu.hold_for_held_skills": "удерживайте для длительных умений",
+  "menu.shop_lists": "Музыкальный магазин, Магазин костюмов",
+  "menu.pause_menu_keys": "Звук, Перезапустить раунд, Выход"
 }

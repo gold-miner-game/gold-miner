@@ -64,5 +64,18 @@
   "menu.language_current": "Idioma: {0}",
   "menu.select_language": "Seleccionar idioma",
   "menu.language_hint": "El cambio se aplica al instante a todas las partidas guardadas.",
-  "menu.automatic_language": "Automático (Steam / sistema)"
+  "menu.automatic_language": "Automático (Steam / sistema)",
+  "menu.go_through_a_door": "Entrar en un nivel o sala desde su entrada",
+  "menu.costume_shop": "Tienda de trajes",
+  "menu.settings": "Ajustes",
+  "menu.next_tab": "siguiente pestaña",
+  "menu.controls_moving": "Moverse",
+  "menu.controls_round": "Durante la ronda",
+  "menu.controls_skills": "Habilidad del personaje",
+  "menu.controls_places": "Salas y tiendas",
+  "menu.controls_story": "Historia y menús",
+  "menu.or_arrow_keys": "o las flechas",
+  "menu.hold_for_held_skills": "mantén para habilidades continuas",
+  "menu.shop_lists": "Tienda de música, Tienda de trajes",
+  "menu.pause_menu_keys": "Sonido, Reiniciar la ronda, Salir"
 }

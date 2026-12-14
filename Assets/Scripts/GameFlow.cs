@@ -19,7 +19,7 @@ public class GameFlow : MonoBehaviour
     [Tooltip("Seconds the win result stays on screen before returning to the map.")]
     public float returnDelay = 2.5f;
 
-    enum Flow { None, Menu, Map, Hub, Game, RolePick, Store, Survival }
+    enum Flow { None, Menu, Map, Hub, Game, RolePick, Store, Survival, Room }
 
     static GameFlow instance;
     public static GameFlow Instance
@@ -38,7 +38,7 @@ public class GameFlow : MonoBehaviour
     public WorldMap Map { get; private set; }
     public MapNode CurrentNode { get; private set; }
     // True while the world-map hub (a walkable level, MapHub) is open
-    public bool InHub => flow == Flow.Hub || MapHub.Active != null || CampHub.Active != null;   // or its scene was played directly; the camp is a hub too (no clock, the wallet on the bar)
+    public bool InHub => flow == Flow.Hub || MapHub.Active != null || CampHub.Active != null || CostumeRoom.Active != null;   // or its scene was played directly; the camp is a hub too (no clock, the wallet on the bar)
     // True while the first-time tutorialLevels run is playing (not a map Battle node).
     public bool InTutorialRun => tutorialStep >= 0;
     // True while a world map Battle node is being played (read without creating a GameFlow)
@@ -213,6 +213,17 @@ public class GameFlow : MonoBehaviour
                     break;
                 }
                 SceneManager.LoadScene(RolePickScene);   // the old Select scene ("WHO ARE U")
+                break;
+
+            case NodeType.CostumeStore:
+                // The costume shop's room: walk in as your hero (CostumeRoom), like the camp
+                ApplyChosenCharacter();
+                LevelLoader.ScriptedTutorial = true;
+                LevelLoader.Requested = CostumeRoom.RoomLevel;
+                LevelLoader.WaitToAdvance = true;
+                LevelLoader.AdvanceNow = false;
+                flow = Flow.Room;
+                SceneManager.LoadScene(LevelLayout.SceneFor(CostumeRoom.RoomLevel));
                 break;
 
             case NodeType.Store:

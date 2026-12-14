@@ -109,5 +109,6 @@
   "camp.walk_up_to_a_friend_to_talk": "Підійдіть до друга, щоб поговорити або грати за нього. Люк веде назад на мапу.",
   "camp.fancy_an_adventure_down_the_mine_together": "Як щодо спільної пригоди в шахті?",
   "camp.fancy_an_adventure_i_ll_join_you": "Хочеш пригод? Приєднаюся за ${0}.",
-  "camp.still_getting_ready_you_can_chat_but": "Ще готується. Поговорити можна, але приєднатися поки не вдасться."
+  "camp.still_getting_ready_you_can_chat_but": "Ще готується. Поговорити можна, але приєднатися поки не вдасться.",
+  "camp.press_enter_back_to_the_map": "[Enter] На мапу"
 }

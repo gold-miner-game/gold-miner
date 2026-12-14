@@ -109,5 +109,6 @@
   "camp.walk_up_to_a_friend_to_talk": "Подойдите к другу, чтобы поговорить или поиграть за него.   Люк ведет обратно к карте.",
   "camp.fancy_an_adventure_down_the_mine_together": "Хотите вместе отправиться в приключение по шахте?",
   "camp.fancy_an_adventure_i_ll_join_you": "Хотите приключений? Я присоединюсь к вам за {0} долларов.",
-  "camp.still_getting_ready_you_can_chat_but": "Все еще готовимся. Вы можете общаться, но они пока не могут присоединиться."
+  "camp.still_getting_ready_you_can_chat_but": "Все еще готовимся. Вы можете общаться, но они пока не могут присоединиться.",
+  "camp.press_enter_back_to_the_map": "[Enter] На карту"
 }

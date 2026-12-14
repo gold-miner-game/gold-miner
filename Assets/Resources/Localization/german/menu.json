@@ -64,5 +64,18 @@
   "menu.language_current": "Sprache: {0}",
   "menu.select_language": "Sprache wählen",
   "menu.language_hint": "Gilt sofort und wird für alle Spielstände gespeichert.",
-  "menu.automatic_language": "Automatisch (Steam / System)"
+  "menu.automatic_language": "Automatisch (Steam / System)",
+  "menu.go_through_a_door": "Am Eingang ein Level oder einen Raum betreten",
+  "menu.costume_shop": "Kostümladen",
+  "menu.settings": "Einstellungen",
+  "menu.next_tab": "nächster Tab",
+  "menu.controls_moving": "Bewegen",
+  "menu.controls_round": "In einer Runde",
+  "menu.controls_skills": "Charakterfähigkeit",
+  "menu.controls_places": "Räume und Läden",
+  "menu.controls_story": "Geschichte und Menüs",
+  "menu.or_arrow_keys": "oder Pfeiltasten",
+  "menu.hold_for_held_skills": "bei Dauerfähigkeiten halten",
+  "menu.shop_lists": "Musikladen, Kostümladen",
+  "menu.pause_menu_keys": "Ton, Die Runde neu starten, Beenden"
 }

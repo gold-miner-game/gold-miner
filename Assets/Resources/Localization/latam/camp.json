@@ -109,5 +109,6 @@
   "camp.walk_up_to_a_friend_to_talk": "Acércate a un amigo para hablar o jugar con él.   La trampilla conduce de regreso al mapa.",
   "camp.fancy_an_adventure_down_the_mine_together": "¿Te apetece una aventura juntos por la mina?",
   "camp.fancy_an_adventure_i_ll_join_you": "¿Te apetece una aventura? Me uniré a ti por ${0}.",
-  "camp.still_getting_ready_you_can_chat_but": "Todavía preparándome. Puedes chatear, pero ellos no pueden unirse todavía."
+  "camp.still_getting_ready_you_can_chat_but": "Todavía preparándome. Puedes chatear, pero ellos no pueden unirse todavía.",
+  "camp.press_enter_back_to_the_map": "[Enter] Volver al mapa"
 }

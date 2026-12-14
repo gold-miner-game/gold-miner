@@ -109,5 +109,6 @@
   "camp.walk_up_to_a_friend_to_talk": "Vá até um amigo para conversar ou brincar como ele.   A escotilha leva de volta ao mapa.",
   "camp.fancy_an_adventure_down_the_mine_together": "Querem uma aventura juntos na mina?",
   "camp.fancy_an_adventure_i_ll_join_you": "Quer uma aventura? Eu acompanho você por ${0}.",
-  "camp.still_getting_ready_you_can_chat_but": "Ainda me preparando. Você pode conversar, mas eles ainda não podem entrar."
+  "camp.still_getting_ready_you_can_chat_but": "Ainda me preparando. Você pode conversar, mas eles ainda não podem entrar.",
+  "camp.press_enter_back_to_the_map": "[Enter] Voltar ao mapa"
 }

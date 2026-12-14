@@ -16,7 +16,7 @@ public static class LevelSceneBaker
     const string LevelDir = "Assets/Resources/Levels/";
     const string SceneDir = "Assets/Scenes/Levels/";
     const string GamePath = "Assets/Scenes/Game.unity";
-    static readonly string[] Levels = { "level_ring", "level_hold", "level_carts", "level_maze" };
+    static readonly string[] Levels = { "level_ring", "level_hold", "level_carts", "level_maze", "level_maze_d", "level_maze_e", "level_maze_f" };
 
     public static void BakeAll()
     {
@@ -219,7 +219,7 @@ public static class LevelSceneBaker
             foreach (Transform m in markers)
                 Check(m.gameObject.activeSelf && m.childCount == 0 && m.GetComponents<Component>().Length == 1
                       && (m.name.StartsWith(LevelLoader.RoundName + " ") || m.name.StartsWith(LevelLoader.SquareName + " ")
-                          || m.name.StartsWith(LevelLoader.GoldRoundName + " ")), "enemy marker '" + m.name + "' differs", errors);
+                          || m.name.StartsWith(LevelLoader.GoldRoundName + " ") || m.name.StartsWith(LevelLoader.LauncherName + " ")), "enemy marker '" + m.name + "' differs", errors);
         }
         Check((actual.enemies.Count == 0 && markers == null) || actual.Param("roam", 0f) > 0.5f,
               "enemies need roam mode to spawn", errors);
@@ -233,6 +233,7 @@ public static class LevelSceneBaker
             case "hook": return LevelLoader.RoundName;
             case "chaser": return LevelLoader.SquareName;
             case "gold_hook": return LevelLoader.GoldRoundName;
+            case "launcher": return LevelLoader.LauncherName;
             default: throw new InvalidOperationException("no scene marker for enemy kind '" + kind + "'");
         }
     }

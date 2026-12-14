@@ -23,7 +23,7 @@ public class MainMenu : MonoBehaviour
     const float ButtonHeight = 54f;
     const float ButtonGap = 14f;
 
-    enum Page { Main, NewName, Continue, Replace, Settings, Language }
+    enum Page { Main, NewName, Continue, Replace, Language }
     const string NameField = "PlayerName";
     string typedName = "";
     bool nameFocused;
@@ -67,7 +67,7 @@ public class MainMenu : MonoBehaviour
         }
         Keyboard keyboard = DeveloperConsole.CapturesInput ? null : Keyboard.current;
         if (keyboard == null || SoundPanel.IsOpen) return;   // keys belong to the Sound card while it is open
-        if (keyboard.escapeKey.wasPressedThisFrame && page != Page.Main) { page = page == Page.Language ? Page.Settings : Page.Main; deleting = false; }
+        if (keyboard.escapeKey.wasPressedThisFrame && page != Page.Main) { if (page == Page.Language) ShowSettings(); else page = Page.Main; deleting = false; }
         else if ((keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame) && page == Page.Main) MainChoice();
     }
 
@@ -147,7 +147,7 @@ public class MainMenu : MonoBehaviour
             }
             GUI.Label(new Rect(0, 120, w, 90), Loc.T("menu.oinky_oinky"), titleStyle);
         }
-        if (page != Page.Settings && page != Page.Language)
+        if (page != Page.Language)
             GUI.Label(new Rect(0, logo != null ? 228f : 205f, w, 30), Loc.T("menu.eat_the_gold_dodge_the_hook"), taglineStyle);
 
         if (SoundPanel.IsOpen) return;   // the Sound card is on top: no menu button under it
@@ -157,7 +157,6 @@ public class MainMenu : MonoBehaviour
             case Page.NewName: DrawNewName(w); break;
             case Page.Continue: DrawSlots(w, false); break;
             case Page.Replace: DrawSlots(w, true); break;
-            case Page.Settings: DrawSettings(w, h); break;
             case Page.Language: DrawLanguages(w, h); break;
         }
 
@@ -171,7 +170,7 @@ public class MainMenu : MonoBehaviour
                 int s = Mathf.FloorToInt(best);
                 foot += Loc.F("menu.best_survival", (s / 60), (s % 60).ToString("00"));
             }
-            if (foot != "") GUI.Label(new Rect(0, h - 40, w, 24), foot, footStyle);
+            if (foot != "") GUI.Label(new Rect(0, h - 108, w, 24), foot, footStyle);   // art: on the clear paper strip, above the gold rocks
         }
     }
 
@@ -191,7 +190,8 @@ public class MainMenu : MonoBehaviour
             if (DrawButton(new Rect(x, y, ButtonWidth, ButtonHeight), Loc.T("menu.new_game_n"), false, null, KeyCode.N)) BeginNewGame();
             y += ButtonHeight + ButtonGap;
         }
-        if (DrawButton(new Rect(x, y, ButtonWidth, ButtonHeight), Loc.T("menu.settings_s"), false, null, KeyCode.S)) page = Page.Settings;
+        if (DrawButton(new Rect(x, y, ButtonWidth, ButtonHeight), Loc.T("menu.settings_s"), false, null, KeyCode.S))
+            ShowSettings();   // the shared Settings card keeps its Sound and Controls tabs
         y += ButtonHeight + ButtonGap;
         if (CanQuit && DrawButton(new Rect(x, y, ButtonWidth, ButtonHeight), Loc.T("menu.quit_q"), false, null, KeyCode.Q)) Application.Quit();
     }
@@ -297,54 +297,10 @@ public class MainMenu : MonoBehaviour
             deleting = !deleting;
     }
 
-    // Settings: every key the game uses, and the Sound card
-    static string[,] Controls { get { if (ControlsLocalizedRevision != Loc.Revision) { ControlsLocalizedRevision = Loc.Revision; ControlsLocalized = null; } if (ControlsLocalized == null) ControlsLocalized = new string[,] {
-        { Loc.T("menu.move"), Loc.T("menu.w_a_s_d_or_arrow_keys") },
-        { Loc.T("menu.character_skill"), Loc.T("menu.k_hold_for_held_skills") },
-        { Loc.T("menu.cut_nearby_ropes"), Loc.T("menu.j") },
-        { Loc.T("menu.pause_back"), Loc.T("menu.esc") },
-        { Loc.T("menu.restart_the_round"), Loc.T("menu.r") },
-        { Loc.T("menu.back_to_map_after_a_win"), Loc.T("menu.enter") },
-        { Loc.T("menu.talk_play_as_a_friend_camp"), Loc.T("menu.e_enter") },
-        { Loc.T("menu.next_line_skip_a_film"), Loc.T("menu.any_key") },
-        { Loc.T("menu.story_choices"), Loc.T("menu.1_2_left_right_a_d") },
-        { Loc.T("menu.store_buy_leave"), Loc.T("menu.1_5_esc_or_e") },
-        { Loc.T("menu.music_store"), Loc.T("menu.up_down_or_w_s_enter_or") },
-        { Loc.T("menu.pause_menu"), Loc.T("menu.s_sound_r_restart_q_quit") },
-        { Loc.T("menu.sound_card"), Loc.T("menu.up_down_pick_left_right_volume_m") },
-        { Loc.T("menu.developer_console"), Loc.T("menu.needs_a_login") },
-    }; return ControlsLocalized; } }
-
-    static string[,] ControlsLocalized;
-    static int ControlsLocalizedRevision = -1;
-
-    void DrawSettings(float w, float h)
+    void ShowSettings()
     {
-        if (DrawButton(new Rect((w - 760f) * 0.5f, 228f, 760f, 30f),
-            Loc.F("menu.language_current", GameLanguages.Find(Loc.Language).NativeName), false)) page = Page.Language;
-        int n = Controls.GetLength(0);
-        float rowH = 26f;
-        Rect panel = new Rect((w - 760f) * 0.5f, 262f, 760f, Mathf.Min(h - 280f, 74f + n * rowH + ButtonHeight + 30f));
-        // art: the rows fit the panel (the panel stops below the logo, so a long list tightens its rows
-        // instead of running under the buttons)
-        rowH = Mathf.Clamp((panel.height - 74f - ButtonHeight - 30f) / Mathf.Max(1, n), 15f, 26f);
-        int rowFont = Mathf.Clamp(Mathf.RoundToInt(rowH * 0.62f), 11, 16);
-        DrawPanel(panel);
-        var left = new GUIStyle(bodyStyle) { alignment = TextAnchor.MiddleLeft, fontSize = rowFont, wordWrap = false };
-        var right = new GUIStyle(left) { fontStyle = FontStyle.Bold };
-        right.normal.textColor = Gold;
-        GUI.Label(new Rect(panel.x, panel.y + 14f, panel.width, 30f), Loc.T("menu.controls"), bodyStyle);
-        float y = panel.y + 48f;
-        for (int i = 0; i < n; i++)
-        {
-            GUI.Label(new Rect(panel.x + 40f, y, 330f, rowH), Controls[i, 0], left);
-            GUI.Label(new Rect(panel.x + 380f, y, panel.width - 420f, rowH), Controls[i, 1], right);
-            y += rowH;
-        }
-        float bw = (panel.width - 90f) * 0.5f;
-        float by = panel.yMax - ButtonHeight - 16f;
-        if (DrawButton(new Rect(panel.x + 30f, by, bw, ButtonHeight), Loc.T("menu.back_esc"), false)) page = Page.Main;
-        if (DrawButton(new Rect(panel.x + 60f + bw, by, bw, ButtonHeight), Loc.T("menu.sound_s"), false, null, KeyCode.S)) SoundPanel.Show();
+        page = Page.Main;
+        SoundPanel.Show(null, null, SoundPanel.Tab.Controls, () => page = Page.Language);
     }
 
     void DrawLanguages(float w, float h)
@@ -372,13 +328,12 @@ public class MainMenu : MonoBehaviour
             if (GUI.Button(cell, item.NativeName, style) && (!Loc.HasManualLanguage || item.Folder != Loc.Language))
             {
                 Loc.SetLanguage(item.Folder);
-                ControlsLocalized = null;
                 UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
                 GUIUtility.ExitGUI();
             }
         }
         GUI.Label(new Rect(panel.x + 24f, panel.yMax - 82f, panel.width - 48f, 32f), Loc.T("menu.language_hint"), footStyle);
-        if (DrawButton(new Rect(panel.center.x - 150f, panel.yMax - 48f, 300f, 36f), Loc.T("menu.back_esc"), false)) page = Page.Settings;
+        if (DrawButton(new Rect(panel.center.x - 150f, panel.yMax - 48f, 300f, 36f), Loc.T("menu.back_esc"), false)) ShowSettings();
     }
 
     void Play()

@@ -41,5 +41,10 @@
   "map.asset_music_store": "音乐商店",
   "map.node_battle_maze": "8级",
   "map.clear_to_unlock": "通关 {0} 后解锁 {1}",
-  "map.visit_to_unlock": "前往 {0} 后解锁 {1}"
+  "map.visit_to_unlock": "前往 {0} 后解锁 {1}",
+  "map.press_enter_to_enter": "[Enter] 进入 {0}",
+  "map.node_costume_store": "换装商店",
+  "map.node_battle_maze_d": "9级",
+  "map.node_battle_maze_e": "10级",
+  "map.node_battle_maze_f": "11级"
 }

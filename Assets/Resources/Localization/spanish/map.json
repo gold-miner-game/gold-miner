@@ -41,5 +41,10 @@
   "map.asset_music_store": "Tienda de música",
   "map.node_battle_maze": "Nivel 8",
   "map.clear_to_unlock": "Supera {0} para desbloquear {1}",
-  "map.visit_to_unlock": "Visita {0} para desbloquear {1}"
+  "map.visit_to_unlock": "Visita {0} para desbloquear {1}",
+  "map.press_enter_to_enter": "[Enter] Entrar en {0}",
+  "map.node_costume_store": "Tienda de trajes",
+  "map.node_battle_maze_d": "Nivel 9",
+  "map.node_battle_maze_e": "Nivel 10",
+  "map.node_battle_maze_f": "Nivel 11"
 }

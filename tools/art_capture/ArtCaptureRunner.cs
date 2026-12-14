@@ -24,6 +24,7 @@ using UnityEngine.SceneManagement;
 public class ArtCaptureRunner : MonoBehaviour
 {
     string outDir;
+    static string shotDir;   // the same folder, for static triggers (costumecards)
     string[] scenes;
     float wait = 3f;
     int frames;
@@ -53,12 +54,19 @@ public class ArtCaptureRunner : MonoBehaviour
             else if (args[i] == "-arttriggerwait" && hasValue) float.TryParse(args[i + 1], NumberStyles.Float, CultureInfo.InvariantCulture, out triggerSeconds);
             else if (args[i] == "-artvideo" && hasValue) int.TryParse(args[i + 1], out videoFps);
             else if (args[i] == "-arttext") dumpText = true;
+            // "-arthero N": play as champion N (0 Mr. Hyde, 1 JK. Rolling, 4 Elsa, 5 Hulk), unlocked in this capture save only
+            else if (args[i] == "-arthero" && hasValue && int.TryParse(args[i + 1], out int hero))
+            {
+                if (hero > 1) ProgressStore.MarkCompleted("character_" + hero);
+                ChampionSpawner.Chosen = hero;
+            }
         }
         if (string.IsNullOrEmpty(dir)) return;
         var go = new GameObject("Art Capture");
         DontDestroyOnLoad(go);
         var runner = go.AddComponent<ArtCaptureRunner>();
         runner.outDir = dir;
+        shotDir = dir;
         runner.scenes = (list ?? "Menu").Split(',');
         runner.wait = seconds;
         runner.frames = count;
@@ -94,9 +102,19 @@ public class ArtCaptureRunner : MonoBehaviour
                 LevelLoader.AdvanceNow = false;
                 SceneManager.LoadScene("Game");
             }
-            else if (!Application.CanStreamedLevelBeLoaded(scene) && Resources.Load<TextAsset>("Levels/" + scene) is TextAsset file)
+            else if (scene == "costumeroom")
             {
-                // a level with no scene of its own (level_hold, level_carts): opened like GameFlow opens a map node
+                // the costume shop's room (CostumeRoom), opened like GameFlow's Costume Shop node
+                LevelLoader.Requested = CostumeRoom.RoomLevel;
+                LevelLoader.WaitToAdvance = true;
+                LevelLoader.AdvanceNow = false;
+                SceneManager.LoadScene(LevelLayout.SceneFor(CostumeRoom.RoomLevel));
+            }
+            else if (Resources.Load<TextAsset>("Levels/" + scene) is TextAsset file)
+            {
+                // a level: opened exactly like GameFlow opens its map node (its file handed to the loader, then its
+                // scene). Opening the scene alone made the loader fall back to the whole level list, where a level
+                // sorted before the tutorials played as a tutorial (Level 8 "Maze": "LV 1/17", other enemies)
                 LevelLoader.Requested = file;
                 SceneManager.LoadScene(LevelLayout.SceneFor(file));
             }
@@ -106,6 +124,14 @@ public class ArtCaptureRunner : MonoBehaviour
                 SceneManager.LoadScene(scene);
             }
             yield return Hold(wait);
+            bool overview = action == "overview";
+            if (overview)
+            {
+                // "NAME:overview": also one shot of the whole level (every rock in frame), for levels bigger than a
+                // screen; with -artframes the frames are whole-level shots too
+                yield return Overview(scene + "-overview");
+                action = null;
+            }
             if (action != null)
             {
                 Trigger(action);
@@ -120,7 +146,7 @@ public class ArtCaptureRunner : MonoBehaviour
                 MethodInfo start = typeof(MainMenu).GetMethod("StartGame", BindingFlags.Instance | BindingFlags.NonPublic);
                 if (menu != null && start != null) start.Invoke(menu, null);
             }
-            string loaded = parts[0] == "camp" ? "Game" : parts[0];   // the camp is a level in the Game scene
+            string loaded = parts[0] == "camp" ? "Game" : parts[0] == "costumeroom" ? LevelLayout.SceneFor(CostumeRoom.RoomLevel) : parts[0];   // the camp and the costume room are levels in a game scene
             // "NAME:walk": hold the real right-arrow key (Input System) while saving frames at 30 a second, to
             // see whether moving pieces step on the stop-motion beat or glide.
             bool walk = action == "walk";
@@ -131,7 +157,7 @@ public class ArtCaptureRunner : MonoBehaviour
             for (int f = 0; f < frames; f++)
             {
                 float next = Time.realtimeSinceStartup + (walk ? 1f / 30f : 1f / StopMotion.Pose);
-                yield return Shot(scene + "_" + f.ToString("000"));
+                yield return overview ? Overview(scene + "-overview_" + f.ToString("000")) : Shot(scene + "_" + f.ToString("000"));
                 if (videoFps <= 0) while (Time.realtimeSinceStartup < next) yield return null;
                 if (SceneManager.GetActiveScene().name != loaded && !(peel && scene == "Menu")) break;
             }
@@ -415,8 +441,33 @@ public class ArtCaptureRunner : MonoBehaviour
                     near.WakeUp();
                 }
                 break;
+            case "hit":   // the player takes a real hit (GameManager.PlayerHit): the lost-life look, a costume's hat hop
+                if (GameManager.Instance != null) GameManager.Instance.PlayerHit();
+                break;
+            case "costumecards":   // the costume shop's card pictures: each hero in each costume (HeroPortraits), saved beside the shots
+                int[] champs = { 0, 1, 5, 4 };
+                foreach (int champ in champs)
+                    foreach (PaperCostume.Costume c in PaperCostume.All)
+                    {
+                        var rt = HeroPortraits.Get(champ, c.id) as RenderTexture;
+                        if (rt == null) continue;
+                        var was = RenderTexture.active; RenderTexture.active = rt;
+                        var tex = new Texture2D(rt.width, rt.height, TextureFormat.RGBA32, false);
+                        tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); tex.Apply();
+                        RenderTexture.active = was;
+                        File.WriteAllBytes(Path.Combine(shotDir, "card_" + champ + "_" + c.id + ".png"), tex.EncodeToPNG());
+                    }
+                break;
+            case "skill":   // press and hold the skill key (K) for a second: the hero's skill, to see its look (costumes too)
+                var skillKey = new GameObject("Capture skill").AddComponent<CaptureKey>();
+                skillKey.key = UnityEngine.InputSystem.Key.K;
+                skillKey.hold = 1.0f;
+                break;
             case "time": Debug.Log("ART_CAPTURE_TIME " + StoreView.GrantConsoleItem("Time Machine")); break;   // the console's good Time Machine
             case "shield": Debug.Log("ART_CAPTURE_SHIELD " + StoreView.GrantConsoleItem("Shield")); break;   // the console's good Shield
+            case "controls":   // the Settings card on its Controls tab (what the menu's Settings opens)
+                SoundPanel.Show(null, null, SoundPanel.Tab.Controls);
+                break;
             case "confirm":    // menu pages: the old new-game confirm (if this menu still has it),
             case "newname":    // the New Game name entry,
             case "settings":   // the Settings key list
@@ -438,6 +489,37 @@ public class ArtCaptureRunner : MonoBehaviour
         File.WriteAllBytes(Path.Combine(outDir, name + ".png"), shot.EncodeToPNG());
         Destroy(shot);
         if (dumpText) File.WriteAllText(Path.Combine(outDir, name + ".txt"), TextDump());
+        Debug.Log("ART_CAPTURE_SAVED " + name);
+    }
+
+    // The main camera, moved and widened for one render so every rock is in frame, into a 2400-wide PNG
+    IEnumerator Overview(string name)
+    {
+        yield return new WaitForEndOfFrame();
+        Camera cam = Camera.main;
+        Rock[] rocks = FindObjectsByType<Rock>(FindObjectsSortMode.None);
+        if (cam == null || rocks.Length == 0) { Debug.Log("ART_CAPTURE_NOOVERVIEW " + name); yield break; }
+        var bounds = new Bounds(rocks[0].transform.position, Vector3.zero);
+        foreach (Rock r in rocks) bounds.Encapsulate(r.transform.position);
+        bounds.Expand(2f);
+        Vector3 pos = cam.transform.position;
+        float size = cam.orthographicSize;
+        int w = 2400, h = Mathf.RoundToInt(w / cam.aspect);
+        var rt = new RenderTexture(w, h, 24);
+        cam.transform.position = new Vector3(bounds.center.x, bounds.center.y, pos.z);
+        cam.orthographicSize = Mathf.Max(bounds.extents.y, bounds.extents.x / cam.aspect);
+        cam.targetTexture = rt;
+        cam.Render();
+        RenderTexture.active = rt;
+        var shot = new Texture2D(w, h, TextureFormat.RGB24, false);
+        shot.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+        RenderTexture.active = null;
+        cam.targetTexture = null;
+        cam.transform.position = pos;
+        cam.orthographicSize = size;
+        File.WriteAllBytes(Path.Combine(outDir, name + ".png"), shot.EncodeToPNG());
+        Destroy(shot);
+        Destroy(rt);
         Debug.Log("ART_CAPTURE_SAVED " + name);
     }
 
@@ -529,6 +611,7 @@ public class CaptureKey : MonoBehaviour
 {
     public UnityEngine.InputSystem.Key key = UnityEngine.InputSystem.Key.E;
     public float delay;   // a second press waits for the first one's pop-out
+    public float hold = 0.1f;   // seconds the key stays down (held skills: Elsa's breath)
     float start;
     int stage;
     void Start() { start = Time.unscaledTime; }
@@ -538,7 +621,7 @@ public class CaptureKey : MonoBehaviour
         if (kb == null) kb = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
         float t = Time.unscaledTime - start;
         if (stage == 0 && t > 0.4f + delay) { UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState(key)); stage = 1; }
-        else if (stage == 1 && t > 0.5f + delay) { UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState()); Destroy(gameObject); }
+        else if (stage == 1 && t > 0.4f + delay + hold) { UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState()); Destroy(gameObject); }
     }
 }
 

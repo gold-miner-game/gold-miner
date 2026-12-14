@@ -64,7 +64,7 @@ for(const p of files(path.resolve(__dirname,'../../Assets/Resources/Levels')).fi
 const scripts=files(path.resolve(__dirname,'../../Assets/Scripts')).filter(p=>p.endsWith('.cs'));
 for(const p of scripts) {
   const code=read(p).replace(/\/\/[^\n]*/g,'');
-  for(const m of code.matchAll(/Loc\.(?:T|F|Resolve)\(\s*"([^"]+)"/g))if(!known.has(m[1]))errors.push(`${path.basename(p)}: unknown key ${m[1]}`);
+  for(const m of code.matchAll(/Loc\.(?:T|F|Resolve)\(\s*"([^"]+)"\s*(?:,|\))/g))if(!known.has(m[1]))errors.push(`${path.basename(p)}: unknown key ${m[1]}`);
 }
 const out=path.resolve(__dirname,'../../artifacts/localization');fs.mkdirSync(out,{recursive:true});
 fs.writeFileSync(path.join(out,'text-quality-report.json'),JSON.stringify({summary,errors,warnings},null,2)+'\n');

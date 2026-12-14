@@ -64,5 +64,18 @@
   "menu.language_current": "언어: {0}",
   "menu.select_language": "언어 선택",
   "menu.language_hint": "변경 사항은 즉시 적용되며 모든 저장 슬롯에 유지됩니다.",
-  "menu.automatic_language": "자동 (Steam / 시스템 설정 따름)"
+  "menu.automatic_language": "자동 (Steam / 시스템 설정 따름)",
+  "menu.go_through_a_door": "입구에 서서 스테이지나 방에 입장",
+  "menu.costume_shop": "의상 상점",
+  "menu.settings": "설정",
+  "menu.next_tab": "탭 전환",
+  "menu.controls_moving": "이동",
+  "menu.controls_round": "라운드 중",
+  "menu.controls_skills": "캐릭터 스킬",
+  "menu.controls_places": "방과 상점",
+  "menu.controls_story": "이야기와 메뉴",
+  "menu.or_arrow_keys": "또는 방향키",
+  "menu.hold_for_held_skills": "지속형 스킬은 길게 누르기",
+  "menu.shop_lists": "음악 상점, 의상 상점",
+  "menu.pause_menu_keys": "사운드, 라운드 다시 시작, 종료"
 }

@@ -29,7 +29,7 @@ public class RedRound : RedEnemy
     void FixedUpdate()
     {
         if (ai == null) return;
-        if (Pushed()) return;
+        if (Pushed()) { ai.holdFire = true; return; }   // knocked back or stunned: no shot
         if (!Ready(out float distance)) { ai.holdFire = true; return; }
 
         bool canShoot = Hunting && EnemyPack.CanTarget && distance <= shootRange && (throughWalls || ClearLine(body.position));

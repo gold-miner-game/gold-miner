@@ -417,18 +417,41 @@ public class MapHub : MonoBehaviour
         hintUntil = Time.time + hintTime;
     }
 
+    // The door hint of the portal the player stands on (RoomEntry.Prompt). Set every frame while it
+    // applies, so it goes away by itself when the player steps off
+    public void ShowPrompt(string text)
+    {
+        prompt = text ?? "";
+        promptFrame = Time.frameCount;
+    }
+
+    string prompt = "";
+    int promptFrame = -1;
+
     void OnGUI()
     {
         if (FilmScreen.Playing) return;   // OnGUI draws over every canvas, the film included
         ScreenFrame.BeginGUI();
-        if (hint == "" || Time.time > hintUntil) return;
+        bool showHint = hint != "" && Time.time <= hintUntil;
+        bool showPrompt = prompt != "" && promptFrame >= Time.frameCount - 1 && !MusicStorePanel.IsOpen;
+        if (!showHint && !showPrompt) return;
         if (hintStyle == null)
         {
             hintStyle = new GUIStyle(GUI.skin.box) { fontSize = 22, alignment = TextAnchor.MiddleCenter };
             hintStyle.normal.textColor = Color.white;
         }
         float arenaWidth = ScreenFrame.GuiWidth * (1f - HUDLayout.SidebarWidth);
-        Vector2 size = hintStyle.CalcSize(new GUIContent(hint)) + new Vector2(32f, 14f);
-        GUI.Box(new Rect((arenaWidth - size.x) * 0.5f, ScreenFrame.GuiHeight - size.y - 24f, size.x, size.y), hint, hintStyle);
+        float bottom = ScreenFrame.GuiHeight - 24f;
+        // The door hint sits at the bottom; a passing hint (a reveal, a lock) goes just above it
+        if (showPrompt) bottom = DrawBox(prompt, arenaWidth, bottom) - 10f;
+        if (showHint) DrawBox(hint, arenaWidth, bottom);
+    }
+
+    // A centred hint box whose bottom edge is at `bottom`; returns its top edge
+    float DrawBox(string text, float arenaWidth, float bottom)
+    {
+        Vector2 size = hintStyle.CalcSize(new GUIContent(text)) + new Vector2(32f, 14f);
+        GUI.Box(new Rect((arenaWidth - size.x) * 0.5f, bottom - size.y, size.x, size.y), text, hintStyle);
+        return bottom - size.y;
     }
 }

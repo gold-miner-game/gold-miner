@@ -41,5 +41,10 @@
   "map.asset_music_store": "Müzik dükkânı",
   "map.node_battle_maze": "Bölüm 8",
   "map.clear_to_unlock": "{1} kilidini açmak için {0} bölümünü tamamla",
-  "map.visit_to_unlock": "{1} kilidini açmak için {0} konumunu ziyaret et"
+  "map.visit_to_unlock": "{1} kilidini açmak için {0} konumunu ziyaret et",
+  "map.press_enter_to_enter": "[Enter] {0} konumuna gir",
+  "map.node_costume_store": "Kostüm dükkânı",
+  "map.node_battle_maze_d": "Bölüm 9",
+  "map.node_battle_maze_e": "Bölüm 10",
+  "map.node_battle_maze_f": "Bölüm 11"
 }

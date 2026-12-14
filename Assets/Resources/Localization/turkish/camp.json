@@ -109,5 +109,6 @@
   "camp.walk_up_to_a_friend_to_talk": "Konuşmak veya onunla oynamak için bir arkadaşına yaklaş. Kapak haritaya açılır.",
   "camp.fancy_an_adventure_down_the_mine_together": "Birlikte madende maceraya ne dersin?",
   "camp.fancy_an_adventure_i_ll_join_you": "Maceraya ne dersin? ${0} karşılığında sana katılırım.",
-  "camp.still_getting_ready_you_can_chat_but": "Hâlâ hazırlanıyor. Konuşabilirsin ama henüz katılamaz."
+  "camp.still_getting_ready_you_can_chat_but": "Hâlâ hazırlanıyor. Konuşabilirsin ama henüz katılamaz.",
+  "camp.press_enter_back_to_the_map": "[Enter] Haritaya dön"
 }

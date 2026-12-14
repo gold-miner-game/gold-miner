@@ -64,5 +64,18 @@
   "menu.language_current": "Мова: {0}",
   "menu.select_language": "Виберіть мову",
   "menu.language_hint": "Зміни одразу застосовуються до всіх збережень.",
-  "menu.automatic_language": "Автоматично (Steam / система)"
+  "menu.automatic_language": "Автоматично (Steam / система)",
+  "menu.go_through_a_door": "Увійти в рівень чи кімнату, стоячи біля входу",
+  "menu.costume_shop": "Крамниця костюмів",
+  "menu.settings": "Налаштування",
+  "menu.next_tab": "наступна вкладка",
+  "menu.controls_moving": "Рух",
+  "menu.controls_round": "Під час раунду",
+  "menu.controls_skills": "Уміння персонажа",
+  "menu.controls_places": "Кімнати й крамниці",
+  "menu.controls_story": "Історія й меню",
+  "menu.or_arrow_keys": "або стрілки",
+  "menu.hold_for_held_skills": "утримуйте для тривалих умінь",
+  "menu.shop_lists": "Музична крамниця, Крамниця костюмів",
+  "menu.pause_menu_keys": "Звук, Почати раунд знову, Вийти"
 }

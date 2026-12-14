@@ -16,10 +16,11 @@ public static class HeroPortraits
     const int Layer = 31;   // an unused layer: the portrait camera sees only the copy
     static readonly Vector3 Away = new Vector3(-5000f, -5000f, 0f);
     static readonly Dictionary<int, Texture> made = new Dictionary<int, Texture>();
+    static readonly Dictionary<(int, string), Texture> dressed = new Dictionary<(int, string), Texture>();
     static Material unlit;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() { made.Clear(); unlit = null; }
+    static void ResetStatics() { made.Clear(); dressed.Clear(); unlit = null; }
 
     // An already made portrait, or null: safe to call while drawing GUI (making one is not)
     public static Texture Peek(int champion) => made.TryGetValue(champion, out Texture t) ? t : null;
@@ -38,8 +39,48 @@ public static class HeroPortraits
         return t;
     }
 
-    static Texture Render(GameObject prefab)
+    // The hero wearing one of its costumes (PaperCostume ids), for the costume shop's cards: the same
+    // picture as Get, with the costume on. Null if there is no such hero here. Call from Update, not OnGUI
+    public static Texture Get(int champion, string costume)
     {
+        if (string.IsNullOrEmpty(costume)) return Get(champion);
+        if (dressed.TryGetValue((champion, costume), out Texture t) && t != null) return t;
+        ChampionSpawner spawner = Object.FindFirstObjectByType<ChampionSpawner>();
+        if (spawner == null || spawner.champions == null || champion < 0 || champion >= spawner.champions.Length) return null;
+        GameObject prefab = spawner.champions[champion];
+        if (prefab == null) return null;
+        t = Render(prefab, costume);
+        if (t != null) dressed[(champion, costume)] = t;
+        return t;
+    }
+
+    // The plain hero as big as a costume's picture (the costume shop's pedestal); "" is its key in `dressed`
+    public static Texture GetBig(int champion)
+    {
+        if (dressed.TryGetValue((champion, ""), out Texture t) && t != null) return t;
+        ChampionSpawner spawner = Object.FindFirstObjectByType<ChampionSpawner>();
+        if (spawner == null || spawner.champions == null || champion < 0 || champion >= spawner.champions.Length) return null;
+        GameObject prefab = spawner.champions[champion];
+        if (prefab == null) return null;
+        t = Render(prefab, "");
+        if (t != null) dressed[(champion, "")] = t;
+        return t;
+    }
+
+    public static Texture PeekBig(int champion) => dressed.TryGetValue((champion, ""), out Texture t) ? t : null;
+
+    public static Texture Peek(int champion, string costume) =>
+        string.IsNullOrEmpty(costume) ? Peek(champion) : dressed.TryGetValue((champion, costume), out Texture t) ? t : null;
+
+    static bool InCostume(Transform t)
+    {
+        for (; t != null; t = t.parent) if (t.name == "Costume") return true;
+        return false;
+    }
+
+    static Texture Render(GameObject prefab, string costume = null)
+    {
+        string hero = !string.IsNullOrEmpty(costume) ? PaperCostume.HeroOf(prefab.GetComponent<PlayerCharacter>()) : null;
         var holder = new GameObject("Portrait holder");
         holder.SetActive(false);
         GameObject copy = Object.Instantiate(prefab, holder.transform);
@@ -70,20 +111,30 @@ public static class HeroPortraits
         }
         holder.SetActive(true);
         if (!any) { Object.DestroyImmediate(holder); return null; }
+        if (hero != null)
+        {
+            PaperCostume.DressAs(copy.transform, hero, costume);
+            foreach (Transform tr in copy.GetComponentsInChildren<Transform>(true)) tr.gameObject.layer = Layer;
+            if (unlit != null) foreach (SpriteRenderer sr in copy.GetComponentsInChildren<SpriteRenderer>(true)) sr.sharedMaterial = unlit;
+        }
         // bounds again now it is awake (the squirrel's tail settles into its resting pose)
         any = false;
         foreach (SpriteRenderer sr in copy.GetComponentsInChildren<SpriteRenderer>())
         {
             if (!sr.enabled || sr.sprite == null) continue;
+            // the costume shop's pictures are framed on the hero alone, so plain and dressed match in size
+            if (costume != null && InCostume(sr.transform)) continue;
             if (!any) { b = sr.bounds; any = true; } else b.Encapsulate(sr.bounds);
         }
 
-        var rt = new RenderTexture(Size, Size, 16, RenderTextureFormat.ARGB32) { name = "Hero portrait " + prefab.name };
+        int size = costume != null ? Size * 2 : Size;   // a costume is shown big (the costume shop)
+        float room = costume != null ? 1.5f : 1.08f;    // ... with room around for a hat, a scarf or a braid
+        var rt = new RenderTexture(size, size, 16, RenderTextureFormat.ARGB32) { name = "Hero portrait " + prefab.name };
         var camObject = new GameObject("Portrait camera");
         var cam = camObject.AddComponent<Camera>();
         cam.enabled = false;
         cam.orthographic = true;
-        cam.orthographicSize = Mathf.Max(b.extents.x, b.extents.y) * 1.08f;
+        cam.orthographicSize = Mathf.Max(b.extents.x, b.extents.y) * room;
         cam.transform.position = new Vector3(b.center.x, b.center.y, b.center.z - 10f);
         cam.cullingMask = 1 << Layer;
         cam.clearFlags = CameraClearFlags.SolidColor;

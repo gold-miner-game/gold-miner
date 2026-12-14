@@ -273,6 +273,7 @@ public class PaperPuppet : MonoBehaviour
         foreach (PlayerCharacter p in FindObjectsByType<PlayerCharacter>(FindObjectsSortMode.None))
         {
             if (!known.Add(p.GetInstanceID())) continue;
+            PaperCostume.Dress(p);   // before listing its parts, so the costume rocks with the face
             var a = new Actor { player = p, poseAt = Time.time, lastAt = p.transform.position, nextBlink = Time.time + ArtLibrary.Range(1f, 3f), nextFlick = Time.time + ArtLibrary.Range(4f, 8f) };
             foreach (Transform t in p.GetComponentsInChildren<Transform>(true))
             {

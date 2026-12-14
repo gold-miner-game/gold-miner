@@ -178,6 +178,7 @@ public static class ProgressStore
         TutorialStep.ResetSeen();
         CrossLevelStatus.ClearSavedWallet();
         MusicLibrary.ResetSave();
+        CostumeShop.ResetSave();
         MazeHubState.Clear();
     }
 }

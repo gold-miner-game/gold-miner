@@ -41,5 +41,10 @@
   "map.asset_music_store": "音楽ショップ",
   "map.node_battle_maze": "レベル8",
   "map.clear_to_unlock": "{0} をクリアすると {1} が解放",
-  "map.visit_to_unlock": "{0} を訪れると {1} が解放"
+  "map.visit_to_unlock": "{0} を訪れると {1} が解放",
+  "map.press_enter_to_enter": "[Enter] {0} に入る",
+  "map.node_costume_store": "衣装ショップ",
+  "map.node_battle_maze_d": "レベル9",
+  "map.node_battle_maze_e": "レベル10",
+  "map.node_battle_maze_f": "レベル11"
 }

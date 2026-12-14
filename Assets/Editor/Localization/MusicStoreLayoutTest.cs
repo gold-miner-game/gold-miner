@@ -54,6 +54,9 @@ public static class MusicStoreLayoutTest
                     split.Invoke(null, args);
                     string title = (string)args[1], subtitle = (string)args[2];
                     Check(title.Length > 0 && subtitle.Length > 0, "Missing title/style: " + lang.Folder + "/" + entry.Key);
+                    // Main's cabinet view uses the same fitter on its selected-record detail strip.
+                    CheckLabel(panel, fit, titleStyle, title, new Rect(0f, 0f, 400f, 32f), lang.Folder, 14);
+                    CheckLabel(panel, fit, subStyle, subtitle + "   ·   " + table["music.playing"], new Rect(0f, 0f, 400f, 24f), lang.Folder, 12);
                     // Same content width as the real 760-wide panel after icon, stamp, price and button.
                     foreach (float width in new[] { 244f, 224f })
                     {

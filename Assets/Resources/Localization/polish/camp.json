@@ -109,5 +109,6 @@
   "camp.walk_up_to_a_friend_to_talk": "Podejdź do przyjaciela, aby porozmawiać lub nim zagrać. Właz prowadzi na mapę.",
   "camp.fancy_an_adventure_down_the_mine_together": "Masz ochotę na wspólną przygodę w kopalni?",
   "camp.fancy_an_adventure_i_ll_join_you": "Masz ochotę na przygodę? Dołączę za ${0}.",
-  "camp.still_getting_ready_you_can_chat_but": "Jeszcze się szykuje. Możesz porozmawiać, ale jeszcze nie dołączy."
+  "camp.still_getting_ready_you_can_chat_but": "Jeszcze się szykuje. Możesz porozmawiać, ale jeszcze nie dołączy.",
+  "camp.press_enter_back_to_the_map": "[Enter] Wróć na mapę"
 }

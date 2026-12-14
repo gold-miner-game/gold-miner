@@ -64,5 +64,18 @@
   "menu.language_current": "Dil: {0}",
   "menu.select_language": "Dil seçin",
   "menu.language_hint": "Değişiklik hemen uygulanır ve tüm kayıtlar için saklanır.",
-  "menu.automatic_language": "Otomatik (Steam / sistem)"
+  "menu.automatic_language": "Otomatik (Steam / sistem)",
+  "menu.go_through_a_door": "Girişte durup bölüme veya odaya gir",
+  "menu.costume_shop": "Kostüm dükkânı",
+  "menu.settings": "Ayarlar",
+  "menu.next_tab": "sonraki sekme",
+  "menu.controls_moving": "Hareket",
+  "menu.controls_round": "Tur sırasında",
+  "menu.controls_skills": "Karakter yeteneği",
+  "menu.controls_places": "Odalar ve dükkânlar",
+  "menu.controls_story": "Hikâye ve menüler",
+  "menu.or_arrow_keys": "veya yön tuşları",
+  "menu.hold_for_held_skills": "sürekli yetenekler için basılı tut",
+  "menu.shop_lists": "Müzik dükkânı, Kostüm dükkânı",
+  "menu.pause_menu_keys": "Ses, Turu yeniden başlat, Çıkış"
 }

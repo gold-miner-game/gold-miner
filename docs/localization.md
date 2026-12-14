@@ -17,7 +17,9 @@ Assets/Resources/Localization/
 ## Playing in another language
 
 Open **Settings > Language** on the title screen. Languages are listed using their native names.
-Selecting one applies it and reloads the title screen. The selection is saved in `gm.language`,
+The shared Settings card keeps its Sound and Controls tabs, with a Language button at the bottom
+when opened from the title screen. Long translated controls can be scrolled within the card.
+Selecting a language applies it and reloads the title screen. The selection is saved in `gm.language`,
 outside the save-slot snapshots, and remains selected on the next launch.
 
 Selection priority in automatic mode is **saved player choice > Steam game language > operating
@@ -106,7 +108,7 @@ supplied case. Names (including Elsa, Hulk, Mr. Hyde and JK. Rolling) and Oinky 
 
 ## Validation and release review
 
-Each language currently contains 621 keys in 23 tables, and six story scripts. Run:
+Each language currently contains 668 keys in 24 tables, and six story scripts. Run:
 
 ```
 node tools/localization/check.cjs
