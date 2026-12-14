@@ -1,0 +1,12 @@
+{
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Skill/SkillLabel": "YETENEK",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Skill/SkillBar/State": "HAZIR",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Digest/DigestLabel": "SİNDİRİM",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Digest/DigestBar/State": "YİYEBİLİR",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Life/LifeLabel": "CAN",
+  "scenes/Game.HUD (Beta)/TopBar/Money/PlayerSide/YouLabel": "SEN",
+  "scenes/Game.HUD (Beta)/TopBar/Money/MinerSide/MinerLabel": "MADENCİ",
+  "scenes/Game.HUD (Beta)/TopBar/LevelPause/Level": "BÖLÜM 1",
+  "scenes/Game.HUD (Beta)/EndPanel/Result": "KAZANDIN",
+  "scenes/Game.HUD (Beta)/EndPanel/Detail": "Süre doldu!\nYeniden başlatmak için R'ye bas"
+}

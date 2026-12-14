@@ -1,0 +1,10 @@
+{
+  "scenes/level_01a_dodge.Tutorial/Step 1/Callout/Label": "Madenci sana nişan alıyor\nKaçın",
+  "scenes/level_01a_dodge.Tutorial/Step 4/Callout/Label": "Dikkat et\nCanın azaldı",
+  "scenes/level_01a_dodge.Tutorial/LifeSaver/TutorialDialogue.lines[0].text": "Demek... bütün altınımı yedin.",
+  "scenes/level_01a_dodge.Tutorial/LifeSaver/TutorialDialogue.lines[1].text": "Yerde öylece duruyordu!",
+  "scenes/level_01a_dodge.Tutorial/LifeSaver/TutorialDialogue.lines[2].text": "Bakalım madencilerime karşı ne yapacaksın. Muhahaha!",
+  "scenes/level_01a_dodge.Tutorial/RunningAway/TutorialDialogue.lines[0].text": "Demek... bütün altınımı yedin.",
+  "scenes/level_01a_dodge.Tutorial/RunningAway/TutorialDialogue.lines[1].text": "Yerde öylece duruyordu!",
+  "scenes/level_01a_dodge.Tutorial/RunningAway/TutorialDialogue.lines[2].text": "Bakalım madencilerime karşı ne yapacaksın. Muhahaha!"
+}

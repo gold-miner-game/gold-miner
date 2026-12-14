@@ -13,6 +13,7 @@ public static class PaperShop
 
     static Texture floor, felt;
     static GUIStyle bar, leave, wallet, title, price, priceShadow;
+    static int styleRevision = -1;
     static readonly Color Cream = new Color(0.97f, 0.9f, 0.74f), Gold = new Color(1f, 0.84f, 0.42f);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -20,6 +21,7 @@ public static class PaperShop
 
     static void Styles()
     {
+        styleRevision = Loc.Revision;
         Sprite f = ArtLibrary.Get("MineFloor"); floor = f != null ? f.texture : null;
         bar = new GUIStyle(GUI.skin.box); ArtLibrary.FeltBox(bar);
         leave = new GUIStyle(GUI.skin.button) { fontSize = 22 };
@@ -30,6 +32,7 @@ public static class PaperShop
         title.normal.textColor = Gold;
         price = new GUIStyle(GUI.skin.label) { fontSize = 24, alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
         price.normal.textColor = Gold;
+        if (PaperType.Body != null) leave.font = wallet.font = price.font = PaperType.Body;
         priceShadow = new GUIStyle(price);
         priceShadow.normal.textColor = new Color(0.12f, 0.06f, 0.02f, 0.9f);
     }
@@ -38,7 +41,7 @@ public static class PaperShop
     public static Rect Frame(string shopName, string walletLabel, Texture cabinet, out bool leaveClicked,
                              float centreX = 0.5f, float height = 0.62f)
     {
-        if (bar == null) Styles();
+        if (bar == null || styleRevision != Loc.Revision) Styles();
         float W = ScreenFrame.GuiWidth, H = ScreenFrame.GuiHeight;
         // the dark mine floor, tiled like the store's background
         if (floor != null)
@@ -82,7 +85,7 @@ public static class PaperShop
     // A good's price under it on the shelf's front, gold with a dark shadow like the store's
     public static void Price(Rect good, string text, float below, int fontSize = 24)
     {
-        if (bar == null) Styles();
+        if (bar == null || styleRevision != Loc.Revision) Styles();
         price.fontSize = priceShadow.fontSize = fontSize;
         var r = new Rect(good.center.x - 90f, good.yMax + below, 180f, 34f);
         GUI.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), text, priceShadow);

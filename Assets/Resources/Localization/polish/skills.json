@@ -1,0 +1,19 @@
+{
+  "skills.roll": "przewrót",
+  "skills.tongue": "język",
+  "skills.block": "blok",
+  "skills.k": "[K] {0}   ",
+  "skills.j_cut_ropes": "[J] przetnij liny",
+  "skills.digesting": "Trawienie…",
+  "skills.charge": "szarża",
+  "skills.jk_rolling_roll_unlocked": "JK. ROLLING: ODBLOKOWANO PRZEWRÓT",
+  "skills.mr_hyde_block_unlocked": "MR. HYDE: ODBLOKOWANO BLOK",
+  "skills.press_k": "Naciśnij  <color=#FFD84D>K</color>",
+  "skills.blocked": "Zablokowano!",
+  "skills.k_block_jk_rolling_also_unlocked_k": "K: BLOK     JK. Rolling odblokowuje także K: PRZEWRÓT",
+  "skills.roll_through_danger": "Przetocz się przez zagrożenie!",
+  "skills.k_roll_mr_hyde_also_unlocked_k": "K: PRZEWRÓT     Mr. Hyde odblokowuje także K: BLOK",
+  "skills.hold_for_firm_tail": "przytrzymaj, aby usztywnić ogon",
+  "skills.skill": "UMIEJĘTNOŚĆ",
+  "skills.cold_breath_name": "Lodowy oddech"
+}

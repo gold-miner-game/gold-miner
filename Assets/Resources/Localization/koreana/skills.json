@@ -1,0 +1,19 @@
+{
+  "skills.roll": "구르기",
+  "skills.tongue": "혀",
+  "skills.block": "막기",
+  "skills.k": "[K] {0}   ",
+  "skills.j_cut_ropes": "[J] 밧줄 자르기",
+  "skills.digesting": "소화 중…",
+  "skills.charge": "돌진",
+  "skills.jk_rolling_roll_unlocked": "JK. ROLLING: 구르기 해제",
+  "skills.mr_hyde_block_unlocked": "MR. HYDE: 막기 해제",
+  "skills.press_k": "<color=#FFD84D>K</color> 누르기",
+  "skills.blocked": "막기 성공!",
+  "skills.k_block_jk_rolling_also_unlocked_k": "K: 막기     JK. Rolling의 K: 구르기도 해제됨",
+  "skills.roll_through_danger": "굴러서 위험을 돌파하세요!",
+  "skills.k_roll_mr_hyde_also_unlocked_k": "K: 구르기     Mr. Hyde의 K: 막기도 해제됨",
+  "skills.hold_for_firm_tail": "길게 눌러 꼬리 강화",
+  "skills.skill": "스킬",
+  "skills.cold_breath_name": "얼음 숨결"
+}

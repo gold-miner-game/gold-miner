@@ -204,12 +204,13 @@ public class SoundDirector : MonoBehaviour
         public Song(string file, string title, string style) { this.file = file; this.title = title; this.style = style; }
     }
 
-    public static Song SurvivalSong { get { if (SurvivalSongLocalized == null) SurvivalSongLocalized = new Song("hook_line_and_oinky", Loc.T("music.hook_line_and_oinky"), Loc.T("music.surf_rockabilly")); return SurvivalSongLocalized; } }
+    public static Song SurvivalSong { get { if (SurvivalSongLocalizedRevision != Loc.Revision) { SurvivalSongLocalizedRevision = Loc.Revision; SurvivalSongLocalized = null; } if (SurvivalSongLocalized == null) SurvivalSongLocalized = new Song("hook_line_and_oinky", Loc.T("music.hook_line_and_oinky"), Loc.T("music.surf_rockabilly")); return SurvivalSongLocalized; } }
 
     static Song SurvivalSongLocalized;
+    static int SurvivalSongLocalizedRevision = -1;
 
     // Every song (10), in radio order (alternating calm and lively). Every song has its own name.
-    public static Song[] AllSongs { get { if (AllSongsLocalized == null) AllSongsLocalized = new Song[] {
+    public static Song[] AllSongs { get { if (AllSongsLocalizedRevision != Loc.Revision) { AllSongsLocalizedRevision = Loc.Revision; AllSongsLocalized = null; } if (AllSongsLocalized == null) AllSongsLocalized = new Song[] {
         new Song("under_the_dirt_map", Loc.T("music.under_the_dirt_map"), Loc.T("music.saloon_jazz")),
         new Song("hog_wild_swing", Loc.T("music.hog_wild_swing"), Loc.T("music.hot_jazz")),
         new Song("tumbleweed_tunnels", Loc.T("music.tumbleweed_tunnels"), Loc.T("music.desert_western")),
@@ -223,6 +224,7 @@ public class SoundDirector : MonoBehaviour
     }; return AllSongsLocalized; } }
 
     static Song[] AllSongsLocalized;
+    static int AllSongsLocalizedRevision = -1;
 
     // On the radio: free (not sold, or price 0) or bought
     public static bool OnRadio(Song song)
@@ -263,7 +265,7 @@ public class SoundDirector : MonoBehaviour
 
     // --- controls for the UI (the music store already drives the pick through MusicLibrary) --------
     public static event System.Action<Song> SongChanged;   // a new song started (title for a now-playing tag)
-    public static Song NowPlaying => instance != null ? instance.songNow : null;
+    public static Song NowPlaying => instance != null && instance.songNow != null ? FindSong(instance.songNow.file) : null;
     public static int RadioIndex => instance != null && instance.radioIndex >= 0
         ? System.Array.IndexOf(Radio, AllSongs[instance.radioIndex]) : -1;
     // True while the radio plays: next / back work. False during a store pick or survival's song (UI greys the buttons)

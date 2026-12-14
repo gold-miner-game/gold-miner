@@ -137,7 +137,7 @@ public class LevelData
         var level = new LevelData();
         if (root.TryGetValue("params", out object ps)) level.AddParameters(ps);
         if (root.TryGetValue("skills", out object skills)) level.AddParameters(skills);
-        if (root.TryGetValue("guide", out object guide) && guide is string text) level.guide = text;
+        if (root.TryGetValue("guide", out object guide) && guide is string text) level.guide = Loc.Resolve(text);
         if (root.TryGetValue("pigSpeed", out object pigSpeed) && pigSpeed is double spd)
             level.parameters["pig_speed"] = spd;
         if (root.TryGetValue("tileSize", out object tileSize) && tileSize is double ts && !level.Has("tile_size"))
@@ -304,7 +304,7 @@ public class LevelData
     static Stage ReadStage(Dictionary<string, object> s)
     {
         var stage = new Stage();
-        if (s.TryGetValue("guide", out object guide) && guide is string text) stage.guide = text;
+        if (s.TryGetValue("guide", out object guide) && guide is string text) stage.guide = Loc.Resolve(text);
         if (s.TryGetValue("goal", out object goal) && goal is string g) stage.goal = g;
         if (s.TryGetValue("count", out object count) && count is double c) stage.count = (int)c;
         if (s.TryGetValue("pig_speed", out object speed) && speed is double v) stage.pigSpeed = (float)v;

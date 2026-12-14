@@ -1,0 +1,16 @@
+{
+  "scenes/world_map.Level/Hub/Portals/Portal_store_1/Label": "Boutique",
+  "scenes/world_map.Level/Hub/Portals/Portal_role_pick/Label": "Choisir un personnage",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_02/Label": "Niveau 2",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_03/Label": "Tutoriel",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_06/Label": "Niveau 1",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[0].text": "Vous avez réellement réussi le tutoriel ?",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[1].text": "Je parie que vous ne pourrez pas battre les niveaux à venir !",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[2].text": "Choisissez un personnage après avoir terminé le didacticiel.",
+  "scenes/world_map.Tutorial/Point_Attack/Callout/Label": "Premier niveau \nMode d'attaque",
+  "scenes/world_map.Tutorial/Point_Survive/Callout/Label": "Premier niveau \nMode de survie",
+  "scenes/world_map.Tutorial/Point_Competing/Callout/Label": "Boutique",
+  "scenes/world_map.Tutorial/Point_picking/Callout/Label": "Choisissez un personnage\naprès le tutoriel.",
+  "scenes/world_map.Tutorial/Point_picking/Callout/Label#2": "Choisir un personnage",
+  "scenes/world_map.Tutorial/Point_EvilMiner/Callout/Label": "Mineur maléfique : \n VOUS chasse"
+}

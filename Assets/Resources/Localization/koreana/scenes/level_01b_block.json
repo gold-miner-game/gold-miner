@@ -1,0 +1,9 @@
+{
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[0].text": "그래서... 내 금을 전부 먹었겠다.",
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[1].text": "그냥 바닥에 있던 건데!",
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[2].text": "그럼 내 광부들도 상대할 수 있는지 보자. 으하하!",
+  "scenes/level_01b_block.Tutorial/Blocking/Callout/Label": "갈고리가 다가오면\nK를 눌러 막으세요",
+  "scenes/level_01b_block.Tutorial/CountDown/Callout/Label": "스킬을 다시 쓰려면\n재사용 대기 시간이 필요합니다",
+  "scenes/level_01b_block.Tutorial/Attack/Callout/Label": "가까이 가서 왼쪽 클릭으로\n공격하세요",
+  "scenes/level_01b_block.Tutorial/Attack_tut/Callout/Label": "마우스 왼쪽 버튼으로 공격"
+}

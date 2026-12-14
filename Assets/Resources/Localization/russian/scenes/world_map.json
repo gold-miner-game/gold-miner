@@ -1,0 +1,16 @@
+{
+  "scenes/world_map.Level/Hub/Portals/Portal_store_1/Label": "Магазин",
+  "scenes/world_map.Level/Hub/Portals/Portal_role_pick/Label": "Выбор персонажа",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_02/Label": "Уровень 2",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_03/Label": "Обучение",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_06/Label": "Уровень 1",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[0].text": "Вы действительно прошли обучение?",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[1].text": "Могу поспорить, что предстоящие уровни вам не пройти!",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[2].text": "Выберите персонажа после завершения обучения.",
+  "scenes/world_map.Tutorial/Point_Attack/Callout/Label": "Первый уровень \nРежим атаки",
+  "scenes/world_map.Tutorial/Point_Survive/Callout/Label": "Первый уровень \nРежим выживания",
+  "scenes/world_map.Tutorial/Point_Competing/Callout/Label": "Магазин",
+  "scenes/world_map.Tutorial/Point_picking/Callout/Label": "Выберите персонажа\n после обучения.",
+  "scenes/world_map.Tutorial/Point_picking/Callout/Label#2": "Выбор персонажа",
+  "scenes/world_map.Tutorial/Point_EvilMiner/Callout/Label": "Злой шахтер:\nохотится на ВАС"
+}

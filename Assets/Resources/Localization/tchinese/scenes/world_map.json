@@ -1,0 +1,16 @@
+{
+  "scenes/world_map.Level/Hub/Portals/Portal_store_1/Label": "道具商店",
+  "scenes/world_map.Level/Hub/Portals/Portal_role_pick/Label": "選擇角色",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_02/Label": "2級",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_03/Label": "新手教學",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_06/Label": "1 級",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[0].text": "你真的透過了教程嗎？",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[1].text": "我打賭你無法透過前面的關卡！",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[2].text": "完成教程後選擇一個角色。",
+  "scenes/world_map.Tutorial/Point_Attack/Callout/Label": "第一關\n攻擊模式",
+  "scenes/world_map.Tutorial/Point_Survive/Callout/Label": "第一關\n生存模式",
+  "scenes/world_map.Tutorial/Point_Competing/Callout/Label": "道具商店",
+  "scenes/world_map.Tutorial/Point_picking/Callout/Label": "在教程之後選擇一個角色\n。",
+  "scenes/world_map.Tutorial/Point_picking/Callout/Label#2": "選擇角色",
+  "scenes/world_map.Tutorial/Point_EvilMiner/Callout/Label": "邪惡礦工：\n以你為目標"
+}

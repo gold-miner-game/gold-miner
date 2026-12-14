@@ -1,0 +1,16 @@
+{
+  "scenes/Map.MapCanvas/Title": "КАРТА МИРА",
+  "scenes/Map.MapCanvas/Nodes/Node_role_pick/Label": "Выбор персонажа",
+  "scenes/Map.MapCanvas/Nodes/Node_store_1/Label": "Магазин",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_01/Label": "Уровень 1",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_02/Label": "Уровень 2",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_03/Label": "Уровень 3",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_04/Label": "Уровень 4",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_05/Label": "Уровень 5",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_06/Label": "Уровень 6",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_07/Label": "Уровень 7",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_08/Label": "Уровень 8",
+  "scenes/Map.MapCanvas/Nodes/Node_survival/Label": "Режим выживания",
+  "scenes/Map.MapCanvas/MenuButton/Label": "Меню",
+  "scenes/Map.MapCanvas/ResetButton/Label": "Сброс прогресса"
+}

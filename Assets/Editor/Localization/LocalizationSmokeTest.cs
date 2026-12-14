@@ -28,7 +28,7 @@ public static class LocalizationSmokeTest
 
     static void CheckKeys(List<string> errors)
     {
-        var use = new Regex("Loc\\.(?:T|F|Resolve)\\(\\s*\"([^\"]+)\"");
+        var use = new Regex("Loc\\.(?:T|F|Resolve)\\(\\s*\"([^\"]+)\"\\s*(?:,|\\))");
         foreach (string file in Directory.GetFiles("Assets", "*.cs", SearchOption.AllDirectories))
         {
             if (file.Replace('\\', '/').Contains("/Localization/")) continue;
@@ -41,6 +41,11 @@ public static class LocalizationSmokeTest
     {
         string settings = Root + "/language.json";
         string saved = File.ReadAllText(settings);
+        bool hadPreference = PlayerPrefs.HasKey(Loc.PreferenceKey);
+        string preference = PlayerPrefs.GetString(Loc.PreferenceKey, "");
+        PlayerPrefs.DeleteKey(Loc.PreferenceKey);
+        ResetLoc();
+        string originalLanguage = Loc.Language;
         string folder = Root + "/" + TestFolder;
         try
         {
@@ -65,8 +70,12 @@ public static class LocalizationSmokeTest
             AssetDatabase.DeleteAsset(folder);
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             ResetLoc();
+            Expect(errors, Loc.Language == originalLanguage && Loc.T("hud.time_s_up") != "SMOKE MONEY", "back on configured language afterwards");
+            if (hadPreference) PlayerPrefs.SetString(Loc.PreferenceKey, preference);
+            else PlayerPrefs.DeleteKey(Loc.PreferenceKey);
+            PlayerPrefs.Save();
+            ResetLoc();
         }
-        Expect(errors, Loc.Language == Loc.English && Loc.T("hud.time_s_up") != "SMOKE MONEY", "back on eng afterwards");
     }
 
     static void ResetLoc() =>

@@ -1,0 +1,16 @@
+{
+  "scenes/world_map.Level/Hub/Portals/Portal_store_1/Label": "Laden",
+  "scenes/world_map.Level/Hub/Portals/Portal_role_pick/Label": "Charakter auswählen",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_02/Label": "Stufe 2",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_03/Label": "Tutorial",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_06/Label": "Stufe 1",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[0].text": "Du hast das Tutorial tatsächlich bestanden?",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[1].text": "Ich wette, du schaffst es nicht, die kommenden Level zu meistern!",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[2].text": "Wählen Sie nach Abschluss des Tutorials einen Charakter aus.",
+  "scenes/world_map.Tutorial/Point_Attack/Callout/Label": "Angriffsmodus der ersten Ebene",
+  "scenes/world_map.Tutorial/Point_Survive/Callout/Label": "Erste Ebene \nÜberlebensmodus",
+  "scenes/world_map.Tutorial/Point_Competing/Callout/Label": "Laden",
+  "scenes/world_map.Tutorial/Point_picking/Callout/Label": "Wählen Sie nach dem Tutorial ein Zeichen\n aus.",
+  "scenes/world_map.Tutorial/Point_picking/Callout/Label#2": "Charakter auswählen",
+  "scenes/world_map.Tutorial/Point_EvilMiner/Callout/Label": "Böser Bergmann:\njagt DICH"
+}

@@ -1,0 +1,12 @@
+{
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Skill/SkillLabel": "УМЕНИЕ",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Skill/SkillBar/State": "ГОТОВО",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Digest/DigestLabel": "ПИЩЕВАРЕНИЕ",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Digest/DigestBar/State": "МОЖНО ЕСТЬ",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Life/LifeLabel": "ЖИЗНИ",
+  "scenes/Game.HUD (Beta)/TopBar/Money/PlayerSide/YouLabel": "ВЫ",
+  "scenes/Game.HUD (Beta)/TopBar/Money/MinerSide/MinerLabel": "ШАХТЁР",
+  "scenes/Game.HUD (Beta)/TopBar/LevelPause/Level": "УРОВЕНЬ 1",
+  "scenes/Game.HUD (Beta)/EndPanel/Result": "ВЫ ВЫИГРАЛИ",
+  "scenes/Game.HUD (Beta)/EndPanel/Detail": "Время вышло!\nНажмите R, чтобы перезапустить"
+}

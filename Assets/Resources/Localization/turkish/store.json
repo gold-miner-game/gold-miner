@@ -1,0 +1,23 @@
+{
+  "store.leave_esc": "Ayrıl [Esc]",
+  "store.shuffling": "Karıştırılıyor...",
+  "store.swift": "Çeviklik",
+  "store.double_speed_next_level": "Sonraki bölümde iki kat hız.",
+  "store.ration": "Erzak",
+  "store.no_digestion_next_level": "Sonraki bölümde sindirim bekleme süresi yok.",
+  "store.shield": "Kalkan",
+  "store.no_life_lost_for_5s": "5 saniye boyunca can kaybetmezsin.",
+  "store.life": "Can",
+  "store.1_max_health_next_level_orange": "Sonraki bölümde +1 azami can (turuncu).",
+  "store.time_machine": "Zaman makinesi",
+  "store.stand_still_slow_time_next_round": "Sonraki turda hareketsiz durarak zamanı yavaşlat.",
+  "store.added_to_spare_stock": "Yedek stoğa eklendi.",
+  "store.ready_for_your_next_level": "Sonraki bölüm için hazır.",
+  "store.active_in_this_level": "Bu bölümde etkin.",
+  "store.granted": "{0} verildi. {1}",
+  "store.usage_good_e_g_good_time_machine": "Kullanım: good <item_name> (ör. good Time Machine). Eşyalar: {0}",
+  "store.not_enough_money": "Yeterli altın yok!",
+  "store.x": "{0} x{1}",
+  "store.formatted_text": "<b>{0}</b>\n{1}",
+  "store.x_2": "x{0}"
+}

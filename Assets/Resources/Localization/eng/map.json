@@ -44,5 +44,7 @@
   "map.node_battle_maze": "Level 8",
   "map.node_battle_maze_d": "Level 9",
   "map.node_battle_maze_e": "Level 10",
-  "map.node_battle_maze_f": "Level 11"
+  "map.node_battle_maze_f": "Level 11",
+  "map.clear_to_unlock": "Clear {0} to unlock {1}",
+  "map.visit_to_unlock": "Visit {0} to unlock {1}"
 }

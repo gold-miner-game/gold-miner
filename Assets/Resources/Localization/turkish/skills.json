@@ -1,0 +1,19 @@
+{
+  "skills.roll": "yuvarlanma",
+  "skills.tongue": "dil",
+  "skills.block": "blok",
+  "skills.k": "[K] {0}   ",
+  "skills.j_cut_ropes": "[J] ipleri kes",
+  "skills.digesting": "Sindiriliyor…",
+  "skills.charge": "hücum",
+  "skills.jk_rolling_roll_unlocked": "JK. ROLLING: YUVARLANMA AÇILDI",
+  "skills.mr_hyde_block_unlocked": "MR. HYDE: BLOK AÇILDI",
+  "skills.press_k": "<color=#FFD84D>K</color> tuşuna bas",
+  "skills.blocked": "Bloklandı!",
+  "skills.k_block_jk_rolling_also_unlocked_k": "K: BLOK     JK. Rolling için K: YUVARLANMA da açıldı",
+  "skills.roll_through_danger": "Tehlikeyi yuvarlanarak aş!",
+  "skills.k_roll_mr_hyde_also_unlocked_k": "K: YUVARLANMA     Mr. Hyde için K: BLOK da açıldı",
+  "skills.hold_for_firm_tail": "kuyruğu sertleştirmek için basılı tut",
+  "skills.skill": "YETENEK",
+  "skills.cold_breath_name": "Buz nefesi"
+}

@@ -1,0 +1,12 @@
+{
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Skill/SkillLabel": "УМІННЯ",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Skill/SkillBar/State": "ГОТОВО",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Digest/DigestLabel": "ТРАВЛЕННЯ",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Digest/DigestBar/State": "МОЖНА ЇСТИ",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Life/LifeLabel": "ЖИТТЯ",
+  "scenes/Game.HUD (Beta)/TopBar/Money/PlayerSide/YouLabel": "ВИ",
+  "scenes/Game.HUD (Beta)/TopBar/Money/MinerSide/MinerLabel": "ШАХТАР",
+  "scenes/Game.HUD (Beta)/TopBar/LevelPause/Level": "РІВЕНЬ 1",
+  "scenes/Game.HUD (Beta)/EndPanel/Result": "ПЕРЕМОГА",
+  "scenes/Game.HUD (Beta)/EndPanel/Detail": "Час вичерпано!\nНатисніть R, щоб почати знову"
+}

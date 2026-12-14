@@ -1,0 +1,16 @@
+{
+  "scenes/Map.MapCanvas/Title": "MAPA MUNDIAL",
+  "scenes/Map.MapCanvas/Nodes/Node_role_pick/Label": "Escolher personagem",
+  "scenes/Map.MapCanvas/Nodes/Node_store_1/Label": "Loja",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_01/Label": "Nível 1",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_02/Label": "Nível 2",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_03/Label": "Nível 3",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_04/Label": "Nível 4",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_05/Label": "Nível 5",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_06/Label": "Nível 6",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_07/Label": "Nível 7",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_08/Label": "Nível 8",
+  "scenes/Map.MapCanvas/Nodes/Node_survival/Label": "Modo Sobreviver",
+  "scenes/Map.MapCanvas/MenuButton/Label": "Cardápio",
+  "scenes/Map.MapCanvas/ResetButton/Label": "Redefinir progresso"
+}

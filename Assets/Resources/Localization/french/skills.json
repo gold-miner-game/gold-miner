@@ -1,0 +1,19 @@
+{
+  "skills.roll": "roulade",
+  "skills.tongue": "langue",
+  "skills.block": "parade",
+  "skills.k": "[K] {0}   ",
+  "skills.j_cut_ropes": "[J] couper les cordes",
+  "skills.digesting": "Digestion…",
+  "skills.charge": "charge",
+  "skills.jk_rolling_roll_unlocked": "JK. ROLLING : ROULADE DÉBLOQUÉE",
+  "skills.mr_hyde_block_unlocked": "MR. HYDE : PARADE DÉBLOQUÉE",
+  "skills.press_k": "Appuyez sur <color=#FFD84D>K</color>",
+  "skills.blocked": "Paré !",
+  "skills.k_block_jk_rolling_also_unlocked_k": "K : PARADE     JK. Rolling débloque aussi K : ROULADE",
+  "skills.roll_through_danger": "Roulez à travers le danger !",
+  "skills.k_roll_mr_hyde_also_unlocked_k": "K : ROULADE     Mr. Hyde débloque aussi K : PARADE",
+  "skills.hold_for_firm_tail": "maintenir pour durcir la queue",
+  "skills.skill": "COMPÉTENCE",
+  "skills.cold_breath_name": "Souffle glacé"
+}

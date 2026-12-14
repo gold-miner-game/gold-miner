@@ -1,0 +1,9 @@
+{
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[0].text": "それで...あなたは私のゴールドをすべて食べました。",
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[1].text": "それはただそこに転がっていました！",
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[2].text": "それでは、あなたが私の鉱山労働者に対してどのように対処するかを見てみましょう。ムワハハ！",
+  "scenes/level_01b_block.Tutorial/Blocking/Callout/Label": "フックが近づいたら、\n K を押してブロックします",
+  "scenes/level_01b_block.Tutorial/CountDown/Callout/Label": "スキルをクールダウンするには\n時間が必要です",
+  "scenes/level_01b_block.Tutorial/Attack/Callout/Label": "近づいて左クリック\nを攻撃",
+  "scenes/level_01b_block.Tutorial/Attack_tut/Callout/Label": "マウスを左に攻撃します"
+}

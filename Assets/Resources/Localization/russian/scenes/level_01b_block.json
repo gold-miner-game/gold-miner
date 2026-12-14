@@ -1,0 +1,9 @@
+{
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[0].text": "Итак... ты съел всё МОЕ золото.",
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[1].text": "Он просто лежал там!",
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[2].text": "Тогда давайте посмотрим, как вы справитесь с моими шахтерами. Мвахаха!",
+  "scenes/level_01b_block.Tutorial/Blocking/Callout/Label": "Когда крюк приблизится,\nнажмите K, чтобы заблокировать",
+  "scenes/level_01b_block.Tutorial/CountDown/Callout/Label": "Вашему навыку нужно время\n, чтобы остыть",
+  "scenes/level_01b_block.Tutorial/Attack/Callout/Label": "Подойдите и нажмите ЛКМ\nдля атаки",
+  "scenes/level_01b_block.Tutorial/Attack_tut/Callout/Label": "Левая мышь для атаки"
+}

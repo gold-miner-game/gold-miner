@@ -1,0 +1,16 @@
+{
+  "scenes/Map.MapCanvas/Title": "ワールドマップ",
+  "scenes/Map.MapCanvas/Nodes/Node_role_pick/Label": "キャラクターを選ぶ",
+  "scenes/Map.MapCanvas/Nodes/Node_store_1/Label": "アイテムショップ",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_01/Label": "レベル1",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_02/Label": "レベル2",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_03/Label": "レベル3",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_04/Label": "レベル4",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_05/Label": "レベル5",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_06/Label": "レベル6",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_07/Label": "レベル7",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_08/Label": "レベル8",
+  "scenes/Map.MapCanvas/Nodes/Node_survival/Label": "サバイブモード",
+  "scenes/Map.MapCanvas/MenuButton/Label": "メニュー",
+  "scenes/Map.MapCanvas/ResetButton/Label": "進行状況をリセットする"
+}

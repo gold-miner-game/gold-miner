@@ -19,6 +19,8 @@ public class PaperType : MonoBehaviour
     public static Font Display { get; private set; }
     static TMP_FontAsset bodyTmp, displayTmp;
     static PaperType instance;
+    static readonly HashSet<TMP_FontAsset> ownedTmp = new HashSet<TMP_FontAsset>();
+    static readonly HashSet<Font> ownedLegacy = new HashSet<Font>();
     readonly HashSet<int> done = new HashSet<int>();
     float nextScan;
 
@@ -29,19 +31,34 @@ public class PaperType : MonoBehaviour
     static void Install()
     {
         if (instance != null) return;
-        Body = Resources.Load<Font>("Art/Fonts/Fredoka-SemiBold");
-        Display = Resources.Load<Font>("Art/Fonts/LuckiestGuy-Regular");
+        RefreshFonts();
         if (Body == null || Display == null) return;
         var go = new GameObject("Paper Type");
         DontDestroyOnLoad(go);
         instance = go.AddComponent<PaperType>();
+        Loc.LanguageChanged += RefreshFonts;
         SceneManager.sceneLoaded += (s, m) => { if (instance != null) instance.nextScan = 0f; };
+    }
+
+    static void RefreshFonts()
+    {
+        Body = LocalizationFonts.UsesLocalizedFace ? LocalizationFonts.ForLanguage(Loc.Language)
+            : Resources.Load<Font>("Art/Fonts/Fredoka-SemiBold");
+        Display = LocalizationFonts.UsesLocalizedFace ? Body : Resources.Load<Font>("Art/Fonts/LuckiestGuy-Regular");
+        if (Body != null) ownedLegacy.Add(Body);
+        if (Display != null) ownedLegacy.Add(Display);
+        bodyTmp = displayTmp = null;
+        titleMaterial = null;
+        titles.Clear();
+        if (instance != null) { instance.done.Clear(); instance.pending.Clear(); instance.nextScan = 0f; }
     }
 
     static TMP_FontAsset Tmp(Font font, TMP_FontAsset fallback)
     {
         TMP_FontAsset asset = TMP_FontAsset.CreateFontAsset(font, 90, 9, UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA, 1024, 1024);
         asset.name = font.name + " SDF (runtime)";
+        asset.isMultiAtlasTexturesEnabled = true;
+        ownedTmp.Add(asset);
         if (fallback != null) asset.fallbackFontAssetTable = new List<TMP_FontAsset> { fallback };
         return asset;
     }
@@ -60,8 +77,8 @@ public class PaperType : MonoBehaviour
         return letters;
     }
 
-    static bool StockTmp(TMP_FontAsset font) => font == null || font.name.StartsWith("LiberationSans");
-    static bool StockLegacy(Font font) => font == null || font.name == "LegacyRuntime" || font.name == "Arial";
+    static bool StockTmp(TMP_FontAsset font) => font == null || ownedTmp.Contains(font) || font.name.StartsWith("LiberationSans");
+    static bool StockLegacy(Font font) => font == null || ownedLegacy.Contains(font) || font.name == "LegacyRuntime" || font.name == "Arial";
 
     void EnsureTmp()
     {
@@ -69,14 +86,22 @@ public class PaperType : MonoBehaviour
         TMP_FontAsset stock = TMP_Settings.defaultFontAsset;
         bodyTmp = Tmp(Body, stock);
         displayTmp = Tmp(Display, stock);
+        TMP_FontAsset localized = Tmp(LocalizationFonts.ForLanguage(Loc.Language), stock);
+        var symbols = LocalizationFonts.Symbols;
+        if (symbols != null) localized.fallbackFontAssetTable.Insert(0, Tmp(symbols, stock));
+        if (GameLanguages.Find(Loc.Language).Font == "NotoSans-Regular")
+            localized.fallbackFontAssetTable.Add(Tmp(LocalizationFonts.ForLanguage("schinese"), stock));
+        bodyTmp.fallbackFontAssetTable.Insert(0, localized);
+        displayTmp.fallbackFontAssetTable.Insert(0, localized);
         // A text that renders for the first time (a result panel switching on) is queued and restyled
         // in the next LateUpdate, at most one frame later, instead of waiting for the half-second scan.
         // (Not restyled inside the event: that fires during the canvas rebuild, where marking a graphic
         // dirty is an error.)
+        TMPro_EventManager.TEXT_CHANGED_EVENT.Remove(OnTextChanged);
         TMPro_EventManager.TEXT_CHANGED_EVENT.Add(OnTextChanged);
     }
 
-    void OnDestroy() { TMPro_EventManager.TEXT_CHANGED_EVENT.Remove(OnTextChanged); }
+    void OnDestroy() { TMPro_EventManager.TEXT_CHANGED_EVENT.Remove(OnTextChanged); Loc.LanguageChanged -= RefreshFonts; }
 
     readonly List<TMP_Text> pending = new List<TMP_Text>();
 
@@ -96,6 +121,13 @@ public class PaperType : MonoBehaviour
         bool popupTitle = copied && PopupTitle(text);
         bool title = text.fontSize >= TitleSize || Heading(text.text, text.fontSize) || popupTitle;
         text.font = title ? displayTmp : bodyTmp;
+        if (Loc.Language != Loc.English && !text.enableAutoSizing && text is TextMeshProUGUI && text.rectTransform.rect.width > 0f)
+        {
+            // Allow translation expansion inside existing HUD/button rectangles.
+            text.fontSizeMax = text.fontSize;
+            text.fontSizeMin = Mathf.Min(text.fontSizeMax, Mathf.Max(10f, text.fontSize * 0.65f));
+            text.enableAutoSizing = true;
+        }
         if (!title) return;
         Gild(text);
         if (copied)
@@ -216,7 +248,9 @@ public class PaperType : MonoBehaviour
             ShaderUtilities.UpdateShaderRatios(titleMaterial);
         }
         text.fontSharedMaterial = titleMaterial;
-        text.fontStyle |= FontStyles.UpperCase;   // the display face is a capitals face; its lowercase looks broken
+        // Native scripts keep their supplied case; forced invariant casing breaks Turkish i/ı.
+        if (!LocalizationFonts.UsesLocalizedFace) text.fontStyle |= FontStyles.UpperCase;
+        else text.fontStyle &= ~FontStyles.UpperCase;
         titles.Add(new Title { text = text, scale = text.rectTransform.localScale, shown = false, words = null });
         Color c = text.color;
         if (c.r > 0.9f && c.g > 0.9f && c.b > 0.9f) text.color = new Color(GoldLeaf.r, GoldLeaf.g, GoldLeaf.b, c.a);

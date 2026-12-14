@@ -1,0 +1,9 @@
+{
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[0].text": "Więc... zjadasz całe MOJE złoto.",
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[1].text": "Po prostu tam leżało!",
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[2].text": "Zobaczymy, jak poradzisz sobie z moimi górnikami. Mwahaha!",
+  "scenes/level_01b_block.Tutorial/Blocking/Callout/Label": "Gdy zbliży się hak,\nnaciśnij K, aby zablokować",
+  "scenes/level_01b_block.Tutorial/CountDown/Callout/Label": "Umiejętność potrzebuje czasu,\naby się odnowić",
+  "scenes/level_01b_block.Tutorial/Attack/Callout/Label": "Podejdź i kliknij LPM,\naby zaatakować",
+  "scenes/level_01b_block.Tutorial/Attack_tut/Callout/Label": "Lewy przycisk myszy: atak"
+}

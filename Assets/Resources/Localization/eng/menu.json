@@ -72,5 +72,10 @@
   "menu.or_arrow_keys": "or arrow keys",
   "menu.hold_for_held_skills": "hold for held skills",
   "menu.shop_lists": "Music store, costume shop",
-  "menu.pause_menu_keys": "sound, restart, quit"
+  "menu.pause_menu_keys": "sound, restart, quit",
+  "menu.language": "Language",
+  "menu.language_current": "Language: {0}",
+  "menu.select_language": "Select language",
+  "menu.language_hint": "Changes apply immediately. Your choice is saved for all save slots.",
+  "menu.automatic_language": "Automatic (Steam / system)"
 }

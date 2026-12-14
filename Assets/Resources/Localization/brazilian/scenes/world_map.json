@@ -1,0 +1,16 @@
+{
+  "scenes/world_map.Level/Hub/Portals/Portal_store_1/Label": "Loja",
+  "scenes/world_map.Level/Hub/Portals/Portal_role_pick/Label": "Escolher personagem",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_02/Label": "Nível 2",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_03/Label": "Tutorial",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_06/Label": "Nível 1",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[0].text": "Você realmente passou no tutorial?",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[1].text": "Aposto que você não consegue vencer os níveis à frente!",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[2].text": "Escolha um personagem após terminar o tutorial.",
+  "scenes/world_map.Tutorial/Point_Attack/Callout/Label": "Primeiro nível \nModo de ataque",
+  "scenes/world_map.Tutorial/Point_Survive/Callout/Label": "Primeiro nível \nModo de sobrevivência",
+  "scenes/world_map.Tutorial/Point_Competing/Callout/Label": "Loja",
+  "scenes/world_map.Tutorial/Point_picking/Callout/Label": "Escolha um personagem\napós o tutorial.",
+  "scenes/world_map.Tutorial/Point_picking/Callout/Label#2": "Escolher personagem",
+  "scenes/world_map.Tutorial/Point_EvilMiner/Callout/Label": "Mineiro malvado:\ncaça VOCÊ"
+}

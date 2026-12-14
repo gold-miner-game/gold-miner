@@ -1,0 +1,9 @@
+{
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[0].text": "Alors... tu as mangé tout MON or.",
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[1].text": "Il gisait juste là !",
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[2].text": "Alors voyons comment vous faites contre mes mineurs. Mwahaha!",
+  "scenes/level_01b_block.Tutorial/Blocking/Callout/Label": "Lorsque le crochet s'approche, \nappuyez sur K pour bloquer",
+  "scenes/level_01b_block.Tutorial/CountDown/Callout/Label": "Votre compétence a besoin de temps\npour se refroidir",
+  "scenes/level_01b_block.Tutorial/Attack/Callout/Label": "Rapprochez-vous et faites un clic gauche\npour attaquer",
+  "scenes/level_01b_block.Tutorial/Attack_tut/Callout/Label": "Gaucher la souris pour attaquer"
+}

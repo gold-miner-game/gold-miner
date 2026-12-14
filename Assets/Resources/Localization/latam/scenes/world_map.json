@@ -1,0 +1,16 @@
+{
+  "scenes/world_map.Level/Hub/Portals/Portal_store_1/Label": "Tienda",
+  "scenes/world_map.Level/Hub/Portals/Portal_role_pick/Label": "Elegir personaje",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_02/Label": "Nivel 2",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_03/Label": "Tutorial",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_06/Label": "Nivel 1",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[0].text": "¿Realmente pasaste el tutorial?",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[1].text": "¡Apuesto a que no podrás superar los niveles que tienes por delante!",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[2].text": "Elige un personaje después de terminar el tutorial.",
+  "scenes/world_map.Tutorial/Point_Attack/Callout/Label": "Primer nivel \nModo de ataque",
+  "scenes/world_map.Tutorial/Point_Survive/Callout/Label": "Primer nivel \nModo de supervivencia",
+  "scenes/world_map.Tutorial/Point_Competing/Callout/Label": "Tienda",
+  "scenes/world_map.Tutorial/Point_picking/Callout/Label": "Elija un personaje\ndespués del tutorial.",
+  "scenes/world_map.Tutorial/Point_picking/Callout/Label#2": "Elegir personaje",
+  "scenes/world_map.Tutorial/Point_EvilMiner/Callout/Label": "Minero malvado:\nTE caza"
+}

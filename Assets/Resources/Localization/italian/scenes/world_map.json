@@ -1,0 +1,16 @@
+{
+  "scenes/world_map.Level/Hub/Portals/Portal_store_1/Label": "Negozio",
+  "scenes/world_map.Level/Hub/Portals/Portal_role_pick/Label": "Scegli il carattere",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_02/Label": "Livello 2",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_03/Label": "Tutorial",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_06/Label": "Livello 1",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[0].text": "Hai davvero superato il tutorial?",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[1].text": "Scommetto che non supererai i prossimi livelli!",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[2].text": "Scegli un personaggio dopo aver completato il tutorial.",
+  "scenes/world_map.Tutorial/Point_Attack/Callout/Label": "Primo livello\nModalità attacco",
+  "scenes/world_map.Tutorial/Point_Survive/Callout/Label": "Primo livello\nModalità sopravvivenza",
+  "scenes/world_map.Tutorial/Point_Competing/Callout/Label": "Negozio",
+  "scenes/world_map.Tutorial/Point_picking/Callout/Label": "Scegli un personaggio\ndopo il tutorial.",
+  "scenes/world_map.Tutorial/Point_picking/Callout/Label#2": "Scegli il carattere",
+  "scenes/world_map.Tutorial/Point_EvilMiner/Callout/Label": "Minatore malvagio:\ndà la caccia a TE"
+}

@@ -22,14 +22,18 @@ public class SoundPanel : MonoBehaviour
     Tab tab;
 
     System.Action onClose;
+    System.Action onLanguage;
     System.Func<bool> closeWhen;
     readonly bool[] dragging = new bool[3];
     int keyRow;           // keyboard: the volume row Up / Down picks, Left / Right changes
+    Vector2 controlsScroll;
+    float controlsHeight;
     float openedAt;       // keys wait a moment, so the key that opened the card doesn't act on it
     static readonly SoundDirector.Volume[] Channels = { SoundDirector.Volume.Music, SoundDirector.Volume.Sfx, SoundDirector.Volume.Ui };
-    static string[] Names { get { if (NamesLocalized == null) NamesLocalized = new string[] { Loc.T("menu.music"), Loc.T("menu.sound_effects"), Loc.T("menu.menu_sounds") }; return NamesLocalized; } }
+    static string[] Names { get { if (NamesLocalizedRevision != Loc.Revision) { NamesLocalizedRevision = Loc.Revision; NamesLocalized = null; } if (NamesLocalized == null) NamesLocalized = new string[] { Loc.T("menu.music"), Loc.T("menu.sound_effects"), Loc.T("menu.menu_sounds") }; return NamesLocalized; } }
 
     static string[] NamesLocalized;
+    static int NamesLocalizedRevision = -1;
     static readonly string[] Icons = { "Music/Icon_Note", "Music/Icon_Bell", "Music/Icon_Hand" };
 
     GUIStyle card, paper, title, label, small, percent, ink, inkSmall, thumb, emptyStyle;
@@ -43,13 +47,15 @@ public class SoundPanel : MonoBehaviour
     static void ResetStatics() { instance = null; }
 
     // closeWhen: close by itself when this turns true (the pause popup closed under it)
-    public static void Show(System.Action onClose = null, System.Func<bool> closeWhen = null, Tab start = Tab.Sound)
+    public static void Show(System.Action onClose = null, System.Func<bool> closeWhen = null, Tab start = Tab.Sound,
+                            System.Action onLanguage = null)
     {
-        if (instance != null) { instance.tab = start; return; }
+        if (instance != null) { instance.tab = start; instance.onLanguage = onLanguage; return; }
         var go = new GameObject("Sound Panel");
         DontDestroyOnLoad(go);
         instance = go.AddComponent<SoundPanel>();
         instance.onClose = onClose;
+        instance.onLanguage = onLanguage;
         instance.closeWhen = closeWhen;
         instance.openedAt = Time.unscaledTime;
         instance.tab = start;
@@ -130,7 +136,16 @@ public class SoundPanel : MonoBehaviour
 
         GUI.Label(new Rect(box.x, box.y + 18f, box.width, 46f), Loc.T("menu.settings"), title);
         Tabs(new Rect(box.x + 40f, box.y + 72f, box.width - 80f, 46f));
-        if (KeyCaps.Button(new Rect(box.center.x - 90f, box.yMax - 66f, 180f, 46f), Loc.T("menu.done_enter"))) { Sfx.Ui("ui_click"); Close(); }
+        bool hasLanguage = onLanguage != null;
+        if (hasLanguage && KeyCaps.Button(new Rect(box.center.x - 242f, box.yMax - 66f, 230f, 46f), Loc.T("menu.language")))
+        {
+            var choose = onLanguage;
+            Sfx.Ui("ui_click");
+            Close();
+            choose();
+            return;
+        }
+        if (KeyCaps.Button(new Rect(box.center.x + (hasLanguage ? 12f : -90f), box.yMax - 66f, hasLanguage ? 230f : 180f, 46f), Loc.T("menu.done_enter"))) { Sfx.Ui("ui_click"); Close(); return; }
         if (tab == Tab.Controls) { ControlsTab(new Rect(box.x + 40f, box.y + 132f, box.width - 80f, box.height - 210f)); return; }
 
         // the Sound tab: the same column as the old Sound card, in the middle
@@ -198,13 +213,23 @@ public class SoundPanel : MonoBehaviour
     struct Row { public string name, keys, note; public Row(string n, string k, string note = null) { name = n; keys = k; this.note = note; } }
     void ControlsTab(Rect r)
     {
+        // Translated action names can need more lines than English. Keep the shared card's
+        // buttons visible while allowing all control groups to be read.
+        var content = new Rect(0f, 0f, r.width - 18f, Mathf.Max(r.height, controlsHeight));
+        controlsScroll = GUI.BeginScrollView(r, controlsScroll, content);
+        ControlsContent(content);
+        GUI.EndScrollView();
+    }
+
+    void ControlsContent(Rect r)
+    {
         float colW = (r.width - 30f) * 0.5f;
         float yl = Group(r.x, r.y, colW, Loc.T("menu.controls_moving"), new[] {
             new Row(Loc.T("menu.move"), "[W] [A] [S] [D]", Loc.T("menu.or_arrow_keys")) });
         yl = Group(r.x, yl, colW, Loc.T("menu.controls_skills"), new[] {
             new Row(Loc.T("menu.character_skill"), "[K]", Loc.T("menu.hold_for_held_skills")),
             new Row(Loc.T("menu.cut_nearby_ropes"), "[J]") });
-        Group(r.x, yl, colW, Loc.T("menu.controls_round"), new[] {
+        yl = Group(r.x, yl, colW, Loc.T("menu.controls_round"), new[] {
             new Row(Loc.T("menu.pause_back"), "[Esc]"),
             new Row(Loc.T("menu.restart_the_round"), "[R]"),
             new Row(Loc.T("menu.back_to_map_after_a_win"), "[Enter]") });
@@ -214,10 +239,11 @@ public class SoundPanel : MonoBehaviour
             new Row(Loc.T("menu.talk_play_as_a_friend_camp"), "[E] [Enter]"),
             new Row(Loc.T("menu.store_buy_leave"), "[1]-[5] [Esc]"),
             new Row(Loc.T("menu.shop_lists"), "[W] [S] [Enter] [Esc]") });
-        Group(xr, yr, colW, Loc.T("menu.controls_story"), new[] {
+        yr = Group(xr, yr, colW, Loc.T("menu.controls_story"), new[] {
             new Row(Loc.T("menu.next_line_skip_a_film"), null, Loc.T("menu.any_key")),
             new Row(Loc.T("menu.story_choices"), "[1] [2]"),
             new Row(Loc.T("menu.pause_menu"), "[S] [R] [Q]", Loc.T("menu.pause_menu_keys")) });
+        controlsHeight = Mathf.Max(yl, yr) + 8f;
     }
 
     float Group(float x, float y, float w, string heading, Row[] rows)
@@ -232,9 +258,18 @@ public class SoundPanel : MonoBehaviour
             GUI.Label(new Rect(x + 8f, y, nameW, nameH), row.name, rowName);
             var keys = new Rect(keyX, y - 2f, keyW, 34f);
             if (row.keys != null) KeyCaps.Draw(keys, row.keys, rowKeys);
-            else GUI.Label(keys, row.note, rowKeyWord);
-            float h = nameH;
-            if (row.note != null && row.keys != null) { GUI.Label(new Rect(keyX, y + 30f, keyW, 20f), row.note, rowNote); h = Mathf.Max(h, 50f); }
+            else
+            {
+                keys.height = Mathf.Max(keys.height, rowKeyWord.CalcHeight(new GUIContent(row.note), keyW));
+                GUI.Label(keys, row.note, rowKeyWord);
+            }
+            float h = Mathf.Max(nameH, keys.height - 2f);
+            if (row.note != null && row.keys != null)
+            {
+                float noteHeight = Mathf.Max(22f, rowNote.CalcHeight(new GUIContent(row.note), keyW));
+                GUI.Label(new Rect(keyX, y + 30f, keyW, noteHeight), row.note, rowNote);
+                h = Mathf.Max(h, 30f + noteHeight);
+            }
             y += h + 6f;
         }
         return y + 10f;

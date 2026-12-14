@@ -1,0 +1,12 @@
+{
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Skill/SkillLabel": "スキル",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Skill/SkillBar/State": "使用可能",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Digest/DigestLabel": "消化",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Digest/DigestBar/State": "食べられる",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Life/LifeLabel": "ライフ",
+  "scenes/Game.HUD (Beta)/TopBar/Money/PlayerSide/YouLabel": "あなた",
+  "scenes/Game.HUD (Beta)/TopBar/Money/MinerSide/MinerLabel": "鉱夫",
+  "scenes/Game.HUD (Beta)/TopBar/LevelPause/Level": "レベル1",
+  "scenes/Game.HUD (Beta)/EndPanel/Result": "あなたの勝ち",
+  "scenes/Game.HUD (Beta)/EndPanel/Detail": "時間切れです!\n再起動するにはRを押してください"
+}

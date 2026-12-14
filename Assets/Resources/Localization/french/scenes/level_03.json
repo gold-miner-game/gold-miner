@@ -1,0 +1,6 @@
+{
+  "scenes/level_03.Tutorial/MoneyTargetIntro/UIOverlay/UICallout/Label": "Atteignez le drapeau rouge sur la barre d’or pour réussir.",
+  "scenes/level_03.Tutorial/Eat/Callout/Label": "Mangez l’or",
+  "scenes/level_03.Tutorial/EatDiamond/Callout/Label": "Mangez le diamant",
+  "scenes/level_03.Tutorial/Digest/UIOverlay/UICallout/Label": "Digérer prend du temps."
+}

@@ -58,8 +58,20 @@ public class WorldMap : ScriptableObject
     [SerializeField, FormerlySerializedAs("nodes")]
     private List<MapNode> savedNodes = new List<MapNode>();
     [System.NonSerialized] List<MapNode> cachedNodes;
+    [System.NonSerialized] int nodesRevision = -1;
 
-    public List<MapNode> nodes => cachedNodes ?? (cachedNodes = ReadNodes());
+    public List<MapNode> nodes
+    {
+        get
+        {
+            if (cachedNodes == null || nodesRevision != Loc.Revision)
+            {
+                nodesRevision = Loc.Revision;
+                cachedNodes = ReadNodes();
+            }
+            return cachedNodes;
+        }
+    }
 
     List<MapNode> ReadNodes()
     {

@@ -1,0 +1,19 @@
+{
+  "skills.roll": "rodar",
+  "skills.tongue": "lengua",
+  "skills.block": "bloquear",
+  "skills.k": "[K] {0}   ",
+  "skills.j_cut_ropes": "[J] cortar cuerdas",
+  "skills.digesting": "Digiriendo…",
+  "skills.charge": "embestida",
+  "skills.jk_rolling_roll_unlocked": "JK. ROLLING: RODAR DESBLOQUEADO",
+  "skills.mr_hyde_block_unlocked": "MR. HYDE: BLOQUEO DESBLOQUEADO",
+  "skills.press_k": "Presione <color=#FFD84D>K</color>",
+  "skills.blocked": "¡Bloqueado!",
+  "skills.k_block_jk_rolling_also_unlocked_k": "K: BLOQUEO     JK. Rolling también desbloquea K: RODAR",
+  "skills.roll_through_danger": "¡Rueda para superar el peligro!",
+  "skills.k_roll_mr_hyde_also_unlocked_k": "K: RODAR     Mr. Hyde también desbloquea K: BLOQUEO",
+  "skills.hold_for_firm_tail": "mantén para endurecer la cola",
+  "skills.skill": "HABILIDAD",
+  "skills.cold_breath_name": "Aliento helado"
+}
