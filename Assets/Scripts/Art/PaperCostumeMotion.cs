@@ -8,7 +8,7 @@ using UnityEngine;
 //   hit    the hat jumps off the head and lands back with a squash
 //   skill  Hulk's charge: the braid streams straight back. Elsa's breath: the bobble hat jolts back with
 //          the recoil. Mr. Hyde's skill: the helmet lamp lights up. JK. Rolling's roll turns the whole
-//          drawing already; the scarf trails it.
+//          drawing (the costume rides it) and her scarf streams right out.
 public class PaperCostumeMotion : MonoBehaviour
 {
     public Transform hat, swing, lamp, lampGlow;   // pivots: the hat's at its brim, the swing's at its top
@@ -68,6 +68,7 @@ public class PaperCostumeMotion : MonoBehaviour
                 // tied cloth: its top edge stays put; the loose tip stretches out with speed and flutters each
                 // step, and springs back past rest when the hero stops
                 float target = Mathf.Clamp01(Mathf.Abs(speed) * 0.5f);
+                if (skill && hero == PaperCostume.Cat) target = 1.6f;   // her roll: the scarf streams right out
                 swingSpeed += (target - swingAngle) * 0.55f;
                 swingSpeed *= 0.55f;
                 swingAngle += swingSpeed;

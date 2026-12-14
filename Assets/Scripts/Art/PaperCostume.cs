@@ -203,10 +203,11 @@ public static class PaperCostume
         }
     }
 
-    // The part of the hero the costume hangs on: what turns with it, and for the squirrel its head (not the tail)
+    // The part of the hero the costume hangs on: what turns or spins with it, and for the squirrel its head (not the tail)
     static Transform DrawingOf(Transform root, string hero)
     {
         Transform t = hero == Squirrel ? root.Find("Head") : null;
+        if (t == null) t = root.Find("Cat Roll Visuals");   // the cat's spinning pivot: the costume rolls with her
         if (t == null) t = root.Find("Artwork");
         if (t == null) t = root.Find("Frog Visuals");
         return t != null ? t : root;
