@@ -19,7 +19,8 @@ using UnityEngine.SceneManagement;
 //     (CharacterUnlocks.TryPurchase), then a further [Enter] plays as them. Two presses, so a stray
 //     key never spends the wallet. Walking away closes the pop-out (Esc stays the pause key)
 //   - not released (Scrat, Rero Rero): no pop-out; they're chatty, but "not ready to join yet"
-//   - the gate leads back to the map and completes the node, as picking did on the old screen
+//   - the gate leads back to the map and completes the node, as picking did on the old screen: stand
+//     at it and press Enter (RoomEntry), with a hint while there; walking past it never leaves
 // Picking keeps the old screen's rules: ChampionSpawner.Chosen, a fresh record that keeps store goods,
 // the save, analytics and the tutorial's RolePickOpen / CharacterPicked / Picked(i) events.
 public class CampHub : MonoBehaviour
@@ -68,12 +69,13 @@ public class CampHub : MonoBehaviour
     TextAsset source;
     Transform root;
     Vector2 gateAt;
-    bool gateArmed;
+    bool atGate;      // standing at the gate: its Enter hint shows (when no friend is in reach)
     Spot near;
     Spot offer;   // the hero whose pop-out (skill clip + play/hire) is open
     string said = "", note = "";
     float saidUntil, noteUntil, openedAt;
     bool leaving;
+    const float GateReach = 1.0f;   // world units from the gate's middle that count as standing at it
     SpriteRenderer fire;
     Sprite[] fireFrames;
     GUIStyle titleStyle, bodyStyle, hintStyle;
@@ -159,7 +161,6 @@ public class CampHub : MonoBehaviour
         if (mine != null) arrive = OutsideHome(mine, fireAt, player);
         arriveAt = -1;
         Place(player, arrive);
-        gateArmed = Vector2.Distance(arrive, gateAt) > 1.4f;
 
         TutorialEvents.Fire(TutorialEvents.RolePickOpen);
     }
@@ -383,8 +384,9 @@ public class CampHub : MonoBehaviour
         }
         if (best != near) { near = best; said = ""; offer = null; }
 
-        if (!gateArmed && Vector2.Distance(me, gateAt) > 1.4f) gateArmed = true;
-        if (gateArmed && Vector2.Distance(me, gateAt) < 0.7f) { StartCoroutine(Leave()); return; }
+        // The gate: Enter takes it, unless a friend is in reach (Enter is theirs then)
+        atGate = Vector2.Distance(me, gateAt) < GateReach;
+        if (atGate && near == null && RoomEntry.Pressed) { StartCoroutine(Leave()); return; }
 
         Keyboard k = Keyboard.current;
         if (k == null || DeveloperConsole.CapturesInput || TutorialDialogue.Playing || near == null) return;
@@ -523,7 +525,8 @@ public class CampHub : MonoBehaviour
         }
         else { CharacterSkillDemo.Hide(this); offer = null; }
         if (near == null && !leaving)
-            GUI.Label(new Rect(0, H - 62, W, 30), Loc.T("camp.walk_up_to_a_friend_to_talk"), hintStyle);
+            GUI.Label(new Rect(0, H - 62, W, 30),
+                Loc.T(atGate ? "camp.press_enter_back_to_the_map" : "camp.walk_up_to_a_friend_to_talk"), hintStyle);
 
         if (Time.unscaledTime < noteUntil)
         {

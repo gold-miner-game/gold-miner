@@ -12,6 +12,7 @@ public enum NodeType
     Store,      // the shop (Zhan Li); completed on leave, re-enterable
     Survival,   // level-based waves when levelAsset is set; otherwise the standalone Survival scene
     MusicStore, // buy songs and pick one (MusicLibrary); opens on the world map itself, no scene change
+    CostumeStore, // buy and wear hero costumes (CostumeShop); opens on the world map itself, like MusicStore
 }
 
 // One icon on the map.
@@ -117,6 +118,7 @@ public class WorldMap : ScriptableObject
             case "store": return NodeType.Store;
             case "survival": return NodeType.Survival;
             case "music_store": return NodeType.MusicStore;
+            case "costume_store": return NodeType.CostumeStore;
             default: return NodeType.Battle;
         }
     }

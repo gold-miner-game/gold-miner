@@ -1,8 +1,22 @@
-# Costumes (skins): art is done, the shop is open for gameplay
+# Costumes (skins)
 
-Each playable hero has one costume, sold and worn as a whole look (not single items). The art and the
-code that draws it are in place. What is left is the costume shop: where it is, when it unlocks (the idea
-is right after the sound shop), the prices, and remembering what the player bought.
+Each playable hero has one costume, sold and worn as a whole look (not single items). The art draws it;
+the costume shop sells it.
+
+## The shop (gameplay)
+
+- **Where:** a world-map node, `costume_store` in `Resources/LevelRegister.json` (type `costume_store`,
+  map cell [23, 8], a green rock until it opens). It opens after the music store (`"after": ["music_store"]`),
+  as a side branch. Go in like any room: stand on the portal and press Enter.
+- **The card:** `CostumeShopPanel`, on the map itself like the music store (the map freezes while it is open).
+  One row per costume: hero, costume, price or Owned, and Buy / Wear / Take off. Keys: Up/Down or W/S,
+  Enter or E, Esc to leave. Leaving marks the node cleared. Plain IMGUI for now; its look is the art's.
+- **Rules:** `CostumeShop`. Prices are in `Resources/Costumes/costume_shop.json` ($1,500 each for now); a
+  costume the art adds later with no row is still sold at `CostumeShop.DefaultPrice`. It is paid from the run
+  wallet. Bought costumes are kept for good (`gm.costumes.owned`), and only an owned costume can be worn.
+- **Saves:** owned costumes and what each hero wears belong to the save slot (`SaveProfiles` copies
+  `CostumeShop.SaveKeys()`); a New Game starts with none (`ProgressStore.ResetAll`).
+- **Text:** `Localization/eng/costume.json` (hero and costume names, buttons, messages) and `map.node_costume_store`.
 
 | Hero | Champion index | Hero key | Costume id | Look |
 |---|---|---|---|---|

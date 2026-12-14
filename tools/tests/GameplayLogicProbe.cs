@@ -58,7 +58,7 @@ public class GameplayLogicProbe : MonoBehaviour
         var steps = new List<(string name, Func<IEnumerator> run)>
         {
             ("Profiles", Profiles), ("MaxHealth", MaxHealth), ("CharacterHp", CharacterHp), ("HookRule", HookRule),
-            ("Elsa", Elsa), ("Survival", Survival), ("Console", Console), ("Hotkeys", Hotkeys),
+            ("Elsa", Elsa), ("Survival", Survival), ("Console", Console), ("Hotkeys", Hotkeys), ("Rooms", Rooms), ("Costumes", Costumes),
         };
         foreach (var step in steps)
         {
@@ -280,6 +280,147 @@ public class GameplayLogicProbe : MonoBehaviour
         Check("console refuses a wrong password", (string)sha.Invoke(null, new object[] { "quui553e" }) != pass);
         Check("console starts locked", !(bool)typeof(DeveloperConsole).GetField("loggedIn", Any).GetValue(null));
         yield break;
+    }
+
+    // ---- Rooms: standing on a world-map portal never goes in by itself; Enter does ----
+    IEnumerator Rooms()
+    {
+        InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+        InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+        Keyboard keyboard = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
+        Time.timeScale = 1f;
+        ProgressStore.MarkCompleted(ProgressStore.TutorialDoneId);   // straight to the map, not the first-time tutorial
+        GameFlow.Instance.OpenMap();
+        float until = Time.realtimeSinceStartup + 20f;
+        while ((MapHub.Active == null || FindFirstObjectByType<PlayerCharacter>() == null) && Time.realtimeSinceStartup < until) yield return null;
+        yield return Frames(30);
+        if (MapHub.Active == null) { Check("world map opened", false); yield break; }
+        while (TutorialDialogue.Playing || FilmScreen.Playing) { Time.timeScale = 1f; yield return null; }
+
+        // An open portal other than the music store, and the player put on it
+        HubPortal portal = null;
+        foreach (HubPortal p in FindObjectsByType<HubPortal>(FindObjectsSortMode.None))
+            if (p.Node != null && GameFlow.Instance.Map.IsUnlocked(p.Node) && p.Node.type != NodeType.MusicStore) { portal = p; break; }
+        if (portal == null) { Check("an open portal on the map", false); yield break; }
+        PlayerCharacter player = FindFirstObjectByType<PlayerCharacter>();
+        var body = player.GetComponent<Rigidbody2D>();
+        if (body != null) body.position = portal.transform.position;
+        player.transform.position = portal.transform.position;
+        Physics2D.SyncTransforms();
+        yield return new WaitForSecondsRealtime(1.5f);
+        Check("standing on a portal doesn't go in", MapHub.Active != null && GameFlow.Instance.CurrentNode == null, portal.nodeId);
+        string prompt = (string)typeof(MapHub).GetField("prompt", Any).GetValue(MapHub.Active);
+        int promptFrame = (int)typeof(MapHub).GetField("promptFrame", Any).GetValue(MapHub.Active);
+        Check("the Enter hint shows on the portal", prompt.Contains("[Enter]") && promptFrame >= Time.frameCount - 2, prompt);
+
+        // Batch mode delivers no key to the next frame by itself: press Enter and run the portal's own
+        // Update in the same frame, as the game does every frame
+        InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Enter));
+        InputSystem.Update();
+        string why = (DeveloperConsole.CapturesInput ? "console " : "") + (MusicStorePanel.IsOpen ? "music " : "")
+                   + (SoundPanel.IsOpen ? "sound " : "") + (TutorialDialogue.Playing ? "story " : "") + (FilmScreen.Playing ? "film " : "")
+                   + (SkillUnlockSummary.Playing ? "summary " : "") + (Time.timeScale <= 0f ? "paused " : "")
+                   + (keyboard.enterKey.wasPressedThisFrame ? "" : "no-key ");
+        bool pressed = RoomEntry.Pressed;
+        typeof(HubPortal).GetMethod("Update", Any).Invoke(portal, null);
+        InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+        InputSystem.Update();
+        until = Time.realtimeSinceStartup + 10f;
+        while (GameFlow.Instance.CurrentNode == null && Time.realtimeSinceStartup < until) yield return null;
+        Check("Enter is seen on the portal", pressed, why == "" ? "nothing blocks it" : "blocked by: " + why);
+        Check("Enter goes in", GameFlow.Instance.CurrentNode != null && GameFlow.Instance.CurrentNode.id == portal.nodeId,
+              GameFlow.Instance.CurrentNode != null ? GameFlow.Instance.CurrentNode.id : "still on the map");
+    }
+
+    // ---- Costume shop: buy, wear, take off; kept per save slot; its portal opens after the music store ----
+    IEnumerator Costumes()
+    {
+        float until = Time.realtimeSinceStartup + 20f;
+        while (FindFirstObjectByType<MainMenu>() == null && MapHub.Active == null && Time.realtimeSinceStartup < until) yield return null;
+        yield return Frames(5);
+        Time.timeScale = 1f;
+        PlayerPrefs.DeleteAll();   // the isolated product's prefs only: no saves, no unlock-everything
+        typeof(SaveProfiles).GetField("list", Any).SetValue(null, null);
+        Check("Costumes: a save to play", SaveProfiles.Create("Costume-A"));
+        int a = SaveProfiles.ActiveIndex;
+
+        var offers = CostumeShop.Offers();
+        Check("every costume is on sale", offers.Count == PaperCostume.All.Length && offers.Count >= 4, offers.Count + " offers");
+        Check("prices from the catalogue", offers.TrueForAll(o => o.price == 1500), offers[0].price.ToString());
+        Check("names are text, not keys", offers.TrueForAll(o => !o.costumeName.StartsWith("costume.") && !o.heroName.StartsWith("costume.")),
+              offers[0].heroName + " - " + offers[0].costumeName);
+        string hero = PaperCostume.Pig, id = "miner";
+
+        CrossLevelStatus.Active.setWallet(1000);
+        Check("too little money: refused", CostumeShop.Buy(hero, id) == CostumeShop.BuyResult.NotEnoughGold && CrossLevelStatus.Active.getWallet() == 1000);
+        Check("can't wear before buying", !CostumeShop.Wear(hero, id) && PaperCostume.Worn(hero) == "");
+        CrossLevelStatus.Active.setWallet(2000);
+        Check("buy: $1,500 paid", CostumeShop.Buy(hero, id) == CostumeShop.BuyResult.Bought && CrossLevelStatus.Active.getWallet() == 500,
+              "$" + CrossLevelStatus.Active.getWallet());
+        Check("buying again: already owned, nothing paid", CostumeShop.Buy(hero, id) == CostumeShop.BuyResult.AlreadyOwned && CrossLevelStatus.Active.getWallet() == 500);
+        Check("wear it", CostumeShop.Wear(hero, id) && PaperCostume.Worn(hero) == id);
+        CostumeShop.TakeOff(hero);
+        Check("take it off", PaperCostume.Worn(hero) == "");
+        CostumeShop.Wear(hero, id);
+
+        Check("a second save", SaveProfiles.Create("Costume-B"));
+        Check("the other save owns none", !CostumeShop.Owns(hero, id) && PaperCostume.Worn(hero) == "");
+        SaveProfiles.Pick(a);
+        yield return null;
+        Check("back to the first save: owned and worn again", CostumeShop.Owns(hero, id) && PaperCostume.Worn(hero) == id);
+
+        // The map: the node, its portal from a green rock, locked until the music store is visited
+        MapNode node = GameFlow.Instance.Map.Find("costume_store");
+        Check("the costume shop is a map node after the music store", node != null && node.type == NodeType.CostumeStore
+              && Array.IndexOf(node.prerequisites, "music_store") >= 0);
+        ProgressStore.MarkCompleted(ProgressStore.TutorialDoneId);
+        ProgressStore.ClearCompleted("music_store");
+        Check("locked before the music store", !GameFlow.Instance.Map.IsUnlocked(node));
+        ProgressStore.MarkCompleted("music_store");
+        Check("open after the music store", GameFlow.Instance.Map.IsUnlocked(node));
+
+        GameFlow.Instance.OpenMap();
+        until = Time.realtimeSinceStartup + 20f;
+        while ((MapHub.Active == null || FindFirstObjectByType<PlayerCharacter>() == null) && Time.realtimeSinceStartup < until) yield return null;
+        yield return Frames(30);
+        HubPortal portal = null;
+        foreach (HubPortal p in FindObjectsByType<HubPortal>(FindObjectsSortMode.None)) if (p.nodeId == "costume_store") portal = p;
+        Check("its portal is on the map", portal != null && portal.Node != null);
+        if (portal == null) yield break;
+        while (TutorialDialogue.Playing || FilmScreen.Playing) { Time.timeScale = 1f; yield return null; }
+        yield return new WaitForSecondsRealtime(2f);   // a just-unlocked portal turns from rock into a portal first
+
+        InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+        InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+        Keyboard keyboard = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
+        PlayerCharacter player = FindFirstObjectByType<PlayerCharacter>();
+        var body = player.GetComponent<Rigidbody2D>();
+        if (body != null) body.position = portal.transform.position;
+        player.transform.position = portal.transform.position;
+        Physics2D.SyncTransforms();
+        yield return new WaitForSecondsRealtime(1f);
+        Check("standing on it doesn't open the shop", !CostumeShopPanel.IsOpen);
+        InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Enter));
+        InputSystem.Update();
+        typeof(HubPortal).GetMethod("Update", Any).Invoke(portal, null);
+        InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+        InputSystem.Update();
+        yield return null;
+        Check("Enter opens the costume shop, on the map", CostumeShopPanel.IsOpen && MapHub.Active != null && Time.timeScale == 0f);
+        if (!CostumeShopPanel.IsOpen) yield break;
+
+        CrossLevelStatus.Active.setWallet(1600);
+        int row = CostumeShop.Offers().FindIndex(o => o.hero == PaperCostume.Cat);
+        CostumeShopPanel.Open.Act(row);
+        Check("the card's Buy pays and owns", CostumeShop.Owns(PaperCostume.Cat, "racer") && CrossLevelStatus.Active.getWallet() == 100);
+        CostumeShopPanel.Open.Act(row);
+        Check("the card's Wear puts it on", PaperCostume.Worn(PaperCostume.Cat) == "racer");
+        CostumeShopPanel.Open.Act(row);
+        Check("the card's Take off takes it off", PaperCostume.Worn(PaperCostume.Cat) == "");
+        CostumeShopPanel.Open.Leave();
+        yield return null;
+        Check("leaving closes it, clears the node, unfreezes the map",
+              !CostumeShopPanel.IsOpen && ProgressStore.IsCompleted("costume_store") && Time.timeScale > 0f);
     }
 
     // ---- 4: a key clicks its button ----
