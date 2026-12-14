@@ -5,6 +5,7 @@
     {"id": "role_pick", "type": "role_pick", "name": "map.node_role_pick", "cell": [23, 16], "after": ["tutorial"], "branch": true},
     {"id": "battle_06", "level": "level_01", "name": "map.node_battle_06", "cell": [23, 12], "after": ["tutorial"], "unlocks": ["block", "roll"]},
     {"id": "music_store", "type": "music_store", "name": "map.node_music_store", "cell": [19, 18], "branch": true, "after": ["battle_06"]},
+    {"id": "costume_store", "type": "costume_store", "name": "map.node_costume_store", "cell": [23, 8], "branch": true, "after": ["music_store"]},
     {"id": "battle_hold", "level": "level_hold", "name": "map.node_battle_hold", "cell": [22, 18]},
     {"id": "store_1", "type": "store", "name": "map.node_store_1", "cell": [12, 16]},
     {"id": "battle_02", "level": "level_02", "name": "map.node_battle_02", "cell": [16, 18]},

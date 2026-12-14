@@ -159,6 +159,7 @@ public static class SaveProfiles
     {
         var s = new Snapshot();
         foreach (string k in StringKeys) if (PlayerPrefs.HasKey(k)) s.strings.Add(new Pair { key = k, text = PlayerPrefs.GetString(k) });
+        foreach (string k in CostumeShop.SaveKeys()) if (PlayerPrefs.HasKey(k)) s.strings.Add(new Pair { key = k, text = PlayerPrefs.GetString(k) });
         foreach (string k in IntKeys) if (PlayerPrefs.HasKey(k)) s.ints.Add(new Pair { key = k, number = PlayerPrefs.GetInt(k) });
         foreach (string k in FloatKeys) if (PlayerPrefs.HasKey(k)) s.floats.Add(new Pair { key = k, number = PlayerPrefs.GetFloat(k) });
         string seen = PlayerPrefs.GetString(SeenListKey, "");

@@ -309,6 +309,7 @@ public class MainMenu : MonoBehaviour
         { Loc.T("menu.story_choices"), Loc.T("menu.1_2_left_right_a_d") },
         { Loc.T("menu.store_buy_leave"), Loc.T("menu.1_5_esc_or_e") },
         { Loc.T("menu.music_store"), Loc.T("menu.up_down_or_w_s_enter_or") },
+        { Loc.T("menu.costume_shop"), Loc.T("menu.up_down_or_w_s_enter_or") },
         { Loc.T("menu.pause_menu"), Loc.T("menu.s_sound_r_restart_q_quit") },
         { Loc.T("menu.sound_card"), Loc.T("menu.up_down_pick_left_right_volume_m") },
         { Loc.T("menu.developer_console"), Loc.T("menu.needs_a_login") },

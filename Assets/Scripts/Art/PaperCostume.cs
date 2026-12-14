@@ -45,6 +45,7 @@ public static class PaperCostume
     };
 
     const string Key = "Costume.";
+    public static string WornKey(string hero) => Key + hero;   // the PlayerPrefs key Wear writes (the save slots copy it)
     static bool? testAll;
     static bool TestAll
     {

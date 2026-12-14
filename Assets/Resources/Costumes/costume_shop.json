@@ -1,0 +1,29 @@
+{
+  "_comment": "The costume shop's prices (CostumeShop). Owner: Butian (costume shop). One row per costume in PaperCostume.All (hero key + costume id). name: the costume's text key (costume.json). A costume with no row here is still sold, at CostumeShop.DefaultPrice. See docs/costumes.md.",
+  "costumes": [
+    {
+      "hero": "MrHyde",
+      "id": "miner",
+      "price": 1500,
+      "name": "costume.name_miner"
+    },
+    {
+      "hero": "Cat",
+      "id": "racer",
+      "price": 1500,
+      "name": "costume.name_racer"
+    },
+    {
+      "hero": "Penguin",
+      "id": "snowday",
+      "price": 1500,
+      "name": "costume.name_snowday"
+    },
+    {
+      "hero": "Rhino",
+      "id": "viking",
+      "price": 1500,
+      "name": "costume.name_viking"
+    }
+  ]
+}
