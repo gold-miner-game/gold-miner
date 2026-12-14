@@ -1,9 +1,9 @@
 fileFormatVersion: 2
-guid: e55971a2ff5040148b6dd8a8f71f5ae4
+guid: 0ff78d8e61c54465bc6a2725c0f28600
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 4980179590668756322
+      213: 6331564851348400427
     second: Cat_Skin_0
   externalObjects: {}
   serializedVersion: 13
@@ -128,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: bdd01030edcc4cde9a7a1ebb3321f7bf
-      internalID: 4980179590668756322
+      spriteID: 17a71df6660f4aa397bc03a7a5bcde6b
+      internalID: 6331564851348400427
       vertices: []
       indices: 
       edges: []
@@ -138,7 +138,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 5c8c6e8ac3e44b648a52ea016c562af4
+    spriteID: 0f435bff5f964a87ac9f343d84de12f7
     internalID: 0
     vertices: []
     indices: 

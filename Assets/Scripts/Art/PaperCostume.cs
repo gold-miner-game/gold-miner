@@ -28,7 +28,7 @@ public static class PaperCostume
     public sealed class Costume
     {
         public string hero, id; public Piece[] pieces;
-        public string[] hide = new string[0];   // the hero's own parts the sketch redraws (Elsa's happy eye): made see-through
+        public string[] hide = new string[0];   // the hero's own parts the sketch redraws (Elsa's happy eye, Mr. Hyde's smaller snout): made see-through
         public Costume(string hero, string id, params Piece[] pieces) { this.hero = hero; this.id = id; this.pieces = pieces; }
     }
 
@@ -36,10 +36,11 @@ public static class PaperCostume
 
     public static readonly Costume[] All =
     {
-        new Costume(Pig, "miner", new Piece("Costumes/Pig_Skin", 0.030f, -0.034f, 1.043f, 1.086f)),
-        new Costume(Cat, "racer", new Piece("Costumes/Cat_Skin", 0.078f, -0.382f, 0.965f, 1.023f)),
-        new Costume(Rhino, "viking", new Piece("Costumes/Rhino_Skin", 0.095f, -0.114f, 0.645f, 1.510f)),
-        new Costume(Penguin, "snowday", new Piece("Costumes/Penguin_Skin", 0.195f, 0.613f, 0.685f, 0.725f))
+        new Costume(Pig, "miner", new Piece("Costumes/Pig_Skin", 0f, -0.035f, 1.001f, 1.082f))
+            { hide = new[] { "Snout", "NostrilL", "NostrilR" } },
+        new Costume(Cat, "racer", new Piece("Costumes/Cat_Skin", 0.078f, -0.400f, 0.965f, 1.004f)),
+        new Costume(Rhino, "viking", new Piece("Costumes/Rhino_Skin", 0.100f, -0.114f, 0.640f, 1.510f)),
+        new Costume(Penguin, "snowday", new Piece("Costumes/Penguin_Skin", 0.291f, 0.592f, 0.748f, 0.705f))
             { hide = new[] { "Eye", "Gold Eye Ring", "Eye Catchlight" } },
     };
 

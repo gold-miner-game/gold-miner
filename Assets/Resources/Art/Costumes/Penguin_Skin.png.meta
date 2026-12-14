@@ -1,9 +1,9 @@
 fileFormatVersion: 2
-guid: c305753e2d1a4953842d8b75850aa001
+guid: 9381757190bb4231aa14bb787c67f665
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 8498138906014420425
+      213: 7902485507711800347
     second: Penguin_Skin_0
   externalObjects: {}
   serializedVersion: 13
@@ -128,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: e7fd21ac78cc4c8ebd10de754541a88e
-      internalID: 8498138906014420425
+      spriteID: 30224485c44541c38f5e721167e1bdd7
+      internalID: 7902485507711800347
       vertices: []
       indices: 
       edges: []
@@ -138,7 +138,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 668b251951a442c49c6ace669dbd93f7
+    spriteID: d29755b3556e4a97b60399193296cbd4
     internalID: 0
     vertices: []
     indices: 
