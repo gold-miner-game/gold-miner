@@ -92,19 +92,25 @@ public static class PaperCostume
         if (p == null) return;
         string hero = HeroOf(p);
         if (hero == null) return;
-        string id = Worn(hero);
-        if (string.IsNullOrEmpty(id)) return;
+        DressAs(p.transform, hero, Worn(hero));
+    }
+
+    // Lay one costume on a hero's drawing (a playing hero, or a portrait copy whose scripts are gone).
+    // The drawing must be awake (active), since only visible parts count towards its outline
+    public static void DressAs(Transform root, string hero, string id)
+    {
+        if (root == null || hero == null || string.IsNullOrEmpty(id)) return;
         Costume costume = null;
         foreach (Costume c in All) if (c.hero == hero && c.id == id) { costume = c; break; }
         if (costume == null) return;
 
-        Transform drawing = DrawingOf(p.transform, hero);
+        Transform drawing = DrawingOf(root, hero);
         if (drawing.Find("Costume") != null) return;
-        if (!Box(drawing, p.transform, out Rect box, out int layer, out int top, out int bottom)) return;
+        if (!Box(drawing, root, out Rect box, out int layer, out int top, out int bottom)) return;
 
         // Hidden by colour, never by enabled / forceRenderingOff (frost and hook scripts read those). Done before
         // PaperPuppet lists the parts, so its eye outputs keep the see-through colour as their truth
-        foreach (SpriteRenderer r in p.GetComponentsInChildren<SpriteRenderer>(true))
+        foreach (SpriteRenderer r in root.GetComponentsInChildren<SpriteRenderer>(true))
             if (System.Array.IndexOf(costume.hide, r.name) >= 0) { Color c = r.color; c.a = 0f; r.color = c; }
 
         var holder = new GameObject("Costume").transform;

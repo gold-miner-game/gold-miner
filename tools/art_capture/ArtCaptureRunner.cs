@@ -24,6 +24,7 @@ using UnityEngine.SceneManagement;
 public class ArtCaptureRunner : MonoBehaviour
 {
     string outDir;
+    static string shotDir;   // the same folder, for static triggers (costumecards)
     string[] scenes;
     float wait = 3f;
     int frames;
@@ -65,6 +66,7 @@ public class ArtCaptureRunner : MonoBehaviour
         DontDestroyOnLoad(go);
         var runner = go.AddComponent<ArtCaptureRunner>();
         runner.outDir = dir;
+        shotDir = dir;
         runner.scenes = (list ?? "Menu").Split(',');
         runner.wait = seconds;
         runner.frames = count;
@@ -430,6 +432,20 @@ public class ArtCaptureRunner : MonoBehaviour
                     pc.transform.position = spot;
                     near.WakeUp();
                 }
+                break;
+            case "costumecards":   // the costume shop's card pictures: each hero in each costume (HeroPortraits), saved beside the shots
+                int[] champs = { 0, 1, 5, 4 };
+                foreach (int champ in champs)
+                    foreach (PaperCostume.Costume c in PaperCostume.All)
+                    {
+                        var rt = HeroPortraits.Get(champ, c.id) as RenderTexture;
+                        if (rt == null) continue;
+                        var was = RenderTexture.active; RenderTexture.active = rt;
+                        var tex = new Texture2D(rt.width, rt.height, TextureFormat.RGBA32, false);
+                        tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); tex.Apply();
+                        RenderTexture.active = was;
+                        File.WriteAllBytes(Path.Combine(shotDir, "card_" + champ + "_" + c.id + ".png"), tex.EncodeToPNG());
+                    }
                 break;
             case "skill":   // press and hold the skill key (K) for a second: the hero's skill, to see its look (costumes too)
                 var skillKey = new GameObject("Capture skill").AddComponent<CaptureKey>();
