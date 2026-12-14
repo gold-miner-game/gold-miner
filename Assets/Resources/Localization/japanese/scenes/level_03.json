@@ -1,0 +1,6 @@
+{
+  "scenes/level_03.Tutorial/MoneyTargetIntro/UIOverlay/UICallout/Label": "ゴールドのバーを赤い旗まで伸ばせばクリア。",
+  "scenes/level_03.Tutorial/Eat/Callout/Label": "ゴールドを食べよう",
+  "scenes/level_03.Tutorial/EatDiamond/Callout/Label": "ダイヤを食べよう",
+  "scenes/level_03.Tutorial/Digest/UIOverlay/UICallout/Label": "消化には時間がかかる。"
+}

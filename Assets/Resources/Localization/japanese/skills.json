@@ -1,0 +1,19 @@
+{
+  "skills.roll": "ローリング",
+  "skills.tongue": "舌",
+  "skills.block": "ガード",
+  "skills.k": "[K] {0}   ",
+  "skills.j_cut_ropes": "[J] ロープを切る",
+  "skills.digesting": "消化中…",
+  "skills.charge": "突進",
+  "skills.jk_rolling_roll_unlocked": "JK. ROLLING：ローリング解放",
+  "skills.mr_hyde_block_unlocked": "MR. HYDE：ガード解放",
+  "skills.press_k": "<color=#FFD84D>K</color> を押してください",
+  "skills.blocked": "ガード成功！",
+  "skills.k_block_jk_rolling_also_unlocked_k": "K：ガード     JK. Rolling の K：ローリングも解放",
+  "skills.roll_through_danger": "ローリングで危険を突破！",
+  "skills.k_roll_mr_hyde_also_unlocked_k": "K：ローリング     Mr. Hyde の K：ガードも解放",
+  "skills.hold_for_firm_tail": "長押しで尻尾を硬化",
+  "skills.skill": "スキル",
+  "skills.cold_breath_name": "氷の息"
+}

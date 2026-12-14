@@ -1,0 +1,12 @@
+{
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Skill/SkillLabel": "스킬",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Skill/SkillBar/State": "준비 완료",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Digest/DigestLabel": "소화",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Digest/DigestBar/State": "섭취 가능",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Life/LifeLabel": "생명",
+  "scenes/Game.HUD (Beta)/TopBar/Money/PlayerSide/YouLabel": "플레이어",
+  "scenes/Game.HUD (Beta)/TopBar/Money/MinerSide/MinerLabel": "광부",
+  "scenes/Game.HUD (Beta)/TopBar/LevelPause/Level": "스테이지 1",
+  "scenes/Game.HUD (Beta)/EndPanel/Result": "승리",
+  "scenes/Game.HUD (Beta)/EndPanel/Detail": "시간 종료!\nR을 눌러 다시 시작"
+}

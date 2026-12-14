@@ -59,5 +59,10 @@
   "menu.no_song_playing": "No song playing",
   "menu.fixed_here": "{0}  (fixed here)",
   "menu.done_enter": "Done [Enter]",
-  "menu.controls": "Controls"
+  "menu.controls": "Controls",
+  "menu.language": "Language",
+  "menu.language_current": "Language: {0}",
+  "menu.select_language": "Select language",
+  "menu.language_hint": "Changes apply immediately. Your choice is saved for all save slots.",
+  "menu.automatic_language": "Automatic (Steam / system)"
 }

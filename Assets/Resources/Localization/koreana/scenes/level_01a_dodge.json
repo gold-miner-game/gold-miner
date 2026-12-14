@@ -1,0 +1,10 @@
+{
+  "scenes/level_01a_dodge.Tutorial/Step 1/Callout/Label": "광부가 조준 중입니다\n피하세요",
+  "scenes/level_01a_dodge.Tutorial/Step 4/Callout/Label": "조심하세요\n생명이 줄었습니다",
+  "scenes/level_01a_dodge.Tutorial/LifeSaver/TutorialDialogue.lines[0].text": "그래서... 내 금을 전부 먹었겠다.",
+  "scenes/level_01a_dodge.Tutorial/LifeSaver/TutorialDialogue.lines[1].text": "그냥 바닥에 있던 건데!",
+  "scenes/level_01a_dodge.Tutorial/LifeSaver/TutorialDialogue.lines[2].text": "그럼 내 광부들도 상대할 수 있는지 보자. 으하하!",
+  "scenes/level_01a_dodge.Tutorial/RunningAway/TutorialDialogue.lines[0].text": "그래서... 내 금을 전부 먹었겠다.",
+  "scenes/level_01a_dodge.Tutorial/RunningAway/TutorialDialogue.lines[1].text": "그냥 바닥에 있던 건데!",
+  "scenes/level_01a_dodge.Tutorial/RunningAway/TutorialDialogue.lines[2].text": "그럼 내 광부들도 상대할 수 있는지 보자. 으하하!"
+}

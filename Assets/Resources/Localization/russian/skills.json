@@ -1,0 +1,19 @@
+{
+  "skills.roll": "перекат",
+  "skills.tongue": "язык",
+  "skills.block": "блок",
+  "skills.k": "[K] {0}   ",
+  "skills.j_cut_ropes": "[J] перерезать верёвки",
+  "skills.digesting": "Переваривание…",
+  "skills.charge": "рывок",
+  "skills.jk_rolling_roll_unlocked": "JK. ROLLING: ОТКРЫТ ПЕРЕКАТ",
+  "skills.mr_hyde_block_unlocked": "MR. HYDE: ОТКРЫТ БЛОК",
+  "skills.press_k": "Нажмите <color=#FFD84D>K</color>.",
+  "skills.blocked": "Заблокировано!",
+  "skills.k_block_jk_rolling_also_unlocked_k": "K: БЛОК     JK. Rolling также открывает K: ПЕРЕКАТ",
+  "skills.roll_through_danger": "Перекатитесь сквозь опасность!",
+  "skills.k_roll_mr_hyde_also_unlocked_k": "K: ПЕРЕКАТ     Mr. Hyde также открывает K: БЛОК",
+  "skills.hold_for_firm_tail": "удерживайте для твёрдого хвоста",
+  "skills.skill": "УМЕНИЕ",
+  "skills.cold_breath_name": "Ледяное дыхание"
+}

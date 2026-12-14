@@ -7,7 +7,7 @@ using System.Collections.Generic;
 public static class CampDialogue
 {
     const int RosterSize = 6;
-    static Dictionary<int, string[]> Conversations { get { if (ConversationsLocalized == null) ConversationsLocalized = new Dictionary<int, string[]>
+    static Dictionary<int, string[]> Conversations { get { if (ConversationsLocalizedRevision != Loc.Revision) { ConversationsLocalizedRevision = Loc.Revision; ConversationsLocalized = null; } if (ConversationsLocalized == null) ConversationsLocalized = new Dictionary<int, string[]>
     {
         // Hyde / Shirou Emiya: earnest help and self-neglect, with ordinary tastes and hopes of his own.
         { 0 * RosterSize + 1, new[] {
@@ -138,6 +138,7 @@ public static class CampDialogue
     }; return ConversationsLocalized; } }
 
     static Dictionary<int, string[]> ConversationsLocalized;
+    static int ConversationsLocalizedRevision = -1;
 
     public static string GetLine(int speaker, int visitor, int turn)
     {

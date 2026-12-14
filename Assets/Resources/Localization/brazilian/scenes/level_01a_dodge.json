@@ -1,0 +1,10 @@
+{
+  "scenes/level_01a_dodge.Tutorial/Step 1/Callout/Label": "Mineiro está mirando em você\nDesvie",
+  "scenes/level_01a_dodge.Tutorial/Step 4/Callout/Label": "Cuidado\nSua vida diminuiu",
+  "scenes/level_01a_dodge.Tutorial/LifeSaver/TutorialDialogue.lines[0].text": "Então... você comeu todo o MEU ouro.",
+  "scenes/level_01a_dodge.Tutorial/LifeSaver/TutorialDialogue.lines[1].text": "Estava simplesmente deitado ali!",
+  "scenes/level_01a_dodge.Tutorial/LifeSaver/TutorialDialogue.lines[2].text": "Então vamos ver como você se sai contra meus mineiros. Mwahaha!",
+  "scenes/level_01a_dodge.Tutorial/RunningAway/TutorialDialogue.lines[0].text": "Então... você comeu todo o MEU ouro.",
+  "scenes/level_01a_dodge.Tutorial/RunningAway/TutorialDialogue.lines[1].text": "Estava simplesmente deitado ali!",
+  "scenes/level_01a_dodge.Tutorial/RunningAway/TutorialDialogue.lines[2].text": "Então vamos ver como você se sai contra meus mineiros. Mwahaha!"
+}

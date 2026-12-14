@@ -1,0 +1,19 @@
+{
+  "skills.roll": "перекат",
+  "skills.tongue": "язик",
+  "skills.block": "блок",
+  "skills.k": "[K] {0}   ",
+  "skills.j_cut_ropes": "[J] перерізати мотузки",
+  "skills.digesting": "Травлення…",
+  "skills.charge": "ривок",
+  "skills.jk_rolling_roll_unlocked": "JK. ROLLING: ВІДКРИТО ПЕРЕКАТ",
+  "skills.mr_hyde_block_unlocked": "MR. HYDE: ВІДКРИТО БЛОК",
+  "skills.press_k": "Натисніть  <color=#FFD84D>K</color>",
+  "skills.blocked": "Заблоковано!",
+  "skills.k_block_jk_rolling_also_unlocked_k": "K: БЛОК     JK. Rolling також відкриває K: ПЕРЕКАТ",
+  "skills.roll_through_danger": "Перекочуйтеся крізь небезпеку!",
+  "skills.k_roll_mr_hyde_also_unlocked_k": "K: ПЕРЕКАТ     Mr. Hyde також відкриває K: БЛОК",
+  "skills.hold_for_firm_tail": "утримуйте, щоб зміцнити хвіст",
+  "skills.skill": "УМІННЯ",
+  "skills.cold_breath_name": "Крижаний подих"
+}

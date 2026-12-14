@@ -1,0 +1,16 @@
+{
+  "scenes/world_map.Level/Hub/Portals/Portal_store_1/Label": "아이템 상점",
+  "scenes/world_map.Level/Hub/Portals/Portal_role_pick/Label": "캐릭터 선택",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_02/Label": "스테이지 2",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_03/Label": "튜토리얼",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_06/Label": "스테이지 1",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[0].text": "정말 튜토리얼을 통과했어?",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[1].text": "앞으로의 스테이지는 못 깰걸!",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[2].text": "튜토리얼을 마친 후 캐릭터를 선택하세요.",
+  "scenes/world_map.Tutorial/Point_Attack/Callout/Label": "첫 스테이지\n공격 모드",
+  "scenes/world_map.Tutorial/Point_Survive/Callout/Label": "첫 스테이지\n서바이벌 모드",
+  "scenes/world_map.Tutorial/Point_Competing/Callout/Label": "아이템 상점",
+  "scenes/world_map.Tutorial/Point_picking/Callout/Label": "튜토리얼 후\n캐릭터를 선택하세요.",
+  "scenes/world_map.Tutorial/Point_picking/Callout/Label#2": "캐릭터 선택",
+  "scenes/world_map.Tutorial/Point_EvilMiner/Callout/Label": "사악한 광부:\n당신을 노립니다"
+}

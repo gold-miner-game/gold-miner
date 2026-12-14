@@ -1,0 +1,12 @@
+{
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Skill/SkillLabel": "ABILITÀ",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Skill/SkillBar/State": "PRONTO",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Digest/DigestLabel": "DIGESTIONE",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Digest/DigestBar/State": "PUOI MANGIARE",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Life/LifeLabel": "VITE",
+  "scenes/Game.HUD (Beta)/TopBar/Money/PlayerSide/YouLabel": "TU",
+  "scenes/Game.HUD (Beta)/TopBar/Money/MinerSide/MinerLabel": "MINATORE",
+  "scenes/Game.HUD (Beta)/TopBar/LevelPause/Level": "LIVELLO 1",
+  "scenes/Game.HUD (Beta)/EndPanel/Result": "TU VINCI",
+  "scenes/Game.HUD (Beta)/EndPanel/Detail": "Il tempo è scaduto!\nPremi R per riavviare"
+}

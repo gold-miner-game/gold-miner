@@ -1,0 +1,6 @@
+{
+  "scenes/level_03.Tutorial/MoneyTargetIntro/UIOverlay/UICallout/Label": "金幣進度達到紅旗標記即可過關。",
+  "scenes/level_03.Tutorial/Eat/Callout/Label": "吃掉金幣",
+  "scenes/level_03.Tutorial/EatDiamond/Callout/Label": "吃掉鑽石",
+  "scenes/level_03.Tutorial/Digest/UIOverlay/UICallout/Label": "消化需要時間。"
+}

@@ -1,0 +1,9 @@
+{
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[0].text": "Então... você comeu todo o MEU ouro.",
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[1].text": "Estava simplesmente deitado ali!",
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[2].text": "Então vamos ver como você se sai contra meus mineiros. Mwahaha!",
+  "scenes/level_01b_block.Tutorial/Blocking/Callout/Label": "Quando o gancho se aproxima,\npressione K para bloquear",
+  "scenes/level_01b_block.Tutorial/CountDown/Callout/Label": "Sua habilidade precisa de tempo\npara esfriar",
+  "scenes/level_01b_block.Tutorial/Attack/Callout/Label": "Aproxime-se e clique com o botão esquerdo\npara atacar",
+  "scenes/level_01b_block.Tutorial/Attack_tut/Callout/Label": "Esquerdo do mouse para atacar"
+}

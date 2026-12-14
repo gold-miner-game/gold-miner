@@ -1,0 +1,23 @@
+{
+  "store.leave_esc": "Sair [Esc]",
+  "store.shuffling": "Embaralhando...",
+  "store.swift": "Rapidez",
+  "store.double_speed_next_level": "Velocidade dobrada na próxima fase.",
+  "store.ration": "Ração",
+  "store.no_digestion_next_level": "Sem espera de digestão na próxima fase.",
+  "store.shield": "Escudo",
+  "store.no_life_lost_for_5s": "Não perde vidas por 5 s.",
+  "store.life": "Vida",
+  "store.1_max_health_next_level_orange": "+1 saúde máxima no próximo nível (laranja).",
+  "store.time_machine": "Máquina do tempo",
+  "store.stand_still_slow_time_next_round": "Na próxima rodada, fique parado para desacelerar o tempo.",
+  "store.added_to_spare_stock": "Adicionado à reserva.",
+  "store.ready_for_your_next_level": "Pronto para a próxima fase.",
+  "store.active_in_this_level": "Ativo nesta fase.",
+  "store.granted": "Concedido {0}. {1}",
+  "store.usage_good_e_g_good_time_machine": "Uso: good <item_name> (ex.: good Máquina do Tempo). Itens: {0}",
+  "store.not_enough_money": "Ouro insuficiente!",
+  "store.x": "{0} x{1}",
+  "store.formatted_text": "<b>{0}</b>\n{1}",
+  "store.x_2": "x{0}"
+}

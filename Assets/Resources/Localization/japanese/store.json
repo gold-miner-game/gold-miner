@@ -1,0 +1,23 @@
+{
+  "store.leave_esc": "戻る [Esc]",
+  "store.shuffling": "商品を入れ替え中…",
+  "store.swift": "俊足",
+  "store.double_speed_next_level": "次のステージで移動速度が2倍。",
+  "store.ration": "食糧",
+  "store.no_digestion_next_level": "次のステージでは消化待ちなし。",
+  "store.shield": "シールド",
+  "store.no_life_lost_for_5s": "5秒間ライフを失わない。",
+  "store.life": "ライフ",
+  "store.1_max_health_next_level_orange": "次のステージで最大ライフ +1（オレンジ）。",
+  "store.time_machine": "タイムマシン",
+  "store.stand_still_slow_time_next_round": "次のラウンドでは、立ち止まると時間が遅くなる。",
+  "store.added_to_spare_stock": "予備ストックに追加。",
+  "store.ready_for_your_next_level": "次のステージで有効。",
+  "store.active_in_this_level": "このステージで効果発動中。",
+  "store.granted": "{0} を獲得。{1}",
+  "store.usage_good_e_g_good_time_machine": "使用法: good <item_name> (例: good Time Machine)。アイテム: {0}",
+  "store.not_enough_money": "ゴールドが足りない！",
+  "store.x": "{0} x{1}",
+  "store.formatted_text": "<b>{0}</b>\n{1}",
+  "store.x_2": "x{0}"
+}

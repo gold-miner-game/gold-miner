@@ -1,0 +1,16 @@
+{
+  "scenes/Map.MapCanvas/Title": "MAPA ŚWIATA",
+  "scenes/Map.MapCanvas/Nodes/Node_role_pick/Label": "Wybierz postać",
+  "scenes/Map.MapCanvas/Nodes/Node_store_1/Label": "Sklep",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_01/Label": "Poziom 1",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_02/Label": "Poziom 2",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_03/Label": "Poziom 3",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_04/Label": "Poziom 4",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_05/Label": "Poziom 5",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_06/Label": "Poziom 6",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_07/Label": "Poziom 7",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_08/Label": "Poziom 8",
+  "scenes/Map.MapCanvas/Nodes/Node_survival/Label": "Tryb przetrwania",
+  "scenes/Map.MapCanvas/MenuButton/Label": "Menu",
+  "scenes/Map.MapCanvas/ResetButton/Label": "Wyzeruj postęp"
+}

@@ -22,6 +22,7 @@ public static class MusicLibrary
     {
         public string id;
         public string title;
+        [NonSerialized] public string titleKey;
         public int price;
     }
 
@@ -37,6 +38,7 @@ public static class MusicLibrary
     public static event Action<string> Changed;
 
     static List<Song> songs;
+    static int songsRevision = -1;
     static HashSet<string> owned;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -52,6 +54,11 @@ public static class MusicLibrary
         get
         {
             if (songs == null) Load(Resources.Load<TextAsset>(CatalogueResource));
+            if (songsRevision != Loc.Revision)
+            {
+                songsRevision = Loc.Revision;
+                foreach (Song song in songs) song.title = Loc.Resolve(song.titleKey);
+            }
             return songs;
         }
     }
@@ -62,6 +69,7 @@ public static class MusicLibrary
     public static void LoadJson(string json)
     {
         songs = new List<Song>();
+        songsRevision = Loc.Revision;
         if (string.IsNullOrEmpty(json)) return;
         Catalogue data;
         try { data = JsonUtility.FromJson<Catalogue>(json); }
@@ -71,6 +79,7 @@ public static class MusicLibrary
         foreach (Song song in data.songs)
         {
             if (song == null || string.IsNullOrEmpty(song.id) || !seen.Add(song.id)) continue;
+            song.titleKey = string.IsNullOrEmpty(song.title) ? song.id : song.title;
             if (string.IsNullOrEmpty(song.title)) song.title = song.id;
             else song.title = Loc.Resolve(song.title);
             song.price = Mathf.Max(0, song.price);

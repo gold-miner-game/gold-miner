@@ -1,0 +1,10 @@
+{
+  "scenes/level_01a_dodge.Tutorial/Step 1/Callout/Label": "マイナーがあなたを狙っています\n避けてください",
+  "scenes/level_01a_dodge.Tutorial/Step 4/Callout/Label": "気をつけて\nあなたのライフが減りました",
+  "scenes/level_01a_dodge.Tutorial/LifeSaver/TutorialDialogue.lines[0].text": "それで...あなたは私のゴールドをすべて食べました。",
+  "scenes/level_01a_dodge.Tutorial/LifeSaver/TutorialDialogue.lines[1].text": "それはただそこに転がっていました！",
+  "scenes/level_01a_dodge.Tutorial/LifeSaver/TutorialDialogue.lines[2].text": "それでは、あなたが私の鉱山労働者に対してどのように対処するかを見てみましょう。ムワハハ！",
+  "scenes/level_01a_dodge.Tutorial/RunningAway/TutorialDialogue.lines[0].text": "それで...あなたは私のゴールドをすべて食べました。",
+  "scenes/level_01a_dodge.Tutorial/RunningAway/TutorialDialogue.lines[1].text": "それはただそこに転がっていました！",
+  "scenes/level_01a_dodge.Tutorial/RunningAway/TutorialDialogue.lines[2].text": "それでは、あなたが私の鉱山労働者に対してどのように対処するかを見てみましょう。ムワハハ！"
+}

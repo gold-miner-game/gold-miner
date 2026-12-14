@@ -23,9 +23,10 @@ public class SoundPanel : MonoBehaviour
     int keyRow;           // keyboard: the volume row Up / Down picks, Left / Right changes
     float openedAt;       // keys wait a moment, so the key that opened the card doesn't act on it
     static readonly SoundDirector.Volume[] Channels = { SoundDirector.Volume.Music, SoundDirector.Volume.Sfx, SoundDirector.Volume.Ui };
-    static string[] Names { get { if (NamesLocalized == null) NamesLocalized = new string[] { Loc.T("menu.music"), Loc.T("menu.sound_effects"), Loc.T("menu.menu_sounds") }; return NamesLocalized; } }
+    static string[] Names { get { if (NamesLocalizedRevision != Loc.Revision) { NamesLocalizedRevision = Loc.Revision; NamesLocalized = null; } if (NamesLocalized == null) NamesLocalized = new string[] { Loc.T("menu.music"), Loc.T("menu.sound_effects"), Loc.T("menu.menu_sounds") }; return NamesLocalized; } }
 
     static string[] NamesLocalized;
+    static int NamesLocalizedRevision = -1;
     static readonly string[] Icons = { "Music/Icon_Note", "Music/Icon_Bell", "Music/Icon_Hand" };
 
     GUIStyle card, paper, title, label, small, percent, ink, inkSmall, thumb, emptyStyle;

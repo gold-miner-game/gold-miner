@@ -1,0 +1,10 @@
+{
+  "scenes/level_01a_dodge.Tutorial/Step 1/Callout/Label": "矿工正在瞄准你\n快躲开",
+  "scenes/level_01a_dodge.Tutorial/Step 4/Callout/Label": "小心\n你失去了一点生命",
+  "scenes/level_01a_dodge.Tutorial/LifeSaver/TutorialDialogue.lines[0].text": "所以...你吃掉了我所有的金子。",
+  "scenes/level_01a_dodge.Tutorial/LifeSaver/TutorialDialogue.lines[1].text": "它就躺在那里！",
+  "scenes/level_01a_dodge.Tutorial/LifeSaver/TutorialDialogue.lines[2].text": "那我们就看看你如何对付我的矿工。哇哈哈！",
+  "scenes/level_01a_dodge.Tutorial/RunningAway/TutorialDialogue.lines[0].text": "所以...你吃掉了我所有的金子。",
+  "scenes/level_01a_dodge.Tutorial/RunningAway/TutorialDialogue.lines[1].text": "它就躺在那里！",
+  "scenes/level_01a_dodge.Tutorial/RunningAway/TutorialDialogue.lines[2].text": "那我们就看看你如何对付我的矿工。哇哈哈！"
+}

@@ -184,7 +184,7 @@ public class HubPortal : MonoBehaviour
         {
             PlayAnalytics.LockedPortal(Node.id, 0);
             Sfx.Play("denied", transform.position);   // sound
-            hub.ShowHint(Loc.F("map.first_to_unlock", (PrerequisiteIsBattle() ? Loc.T("map.beat") : Loc.T("map.visit")) + PrerequisiteNames(), Node.displayName));
+            hub.ShowHint(Loc.F(PrerequisiteIsBattle() ? "map.clear_to_unlock" : "map.visit_to_unlock", PrerequisiteNames(), Node.displayName));
             return;
         }
         armed = false;

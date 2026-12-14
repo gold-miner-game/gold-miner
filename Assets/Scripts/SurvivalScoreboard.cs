@@ -22,9 +22,10 @@ public static class SurvivalScoreboard
     public const string LocalKey = "survival_scoreboard";
     public const int MaxRows = 20;
 
-    static string[] championNames { get { if (championNamesLocalized == null) championNamesLocalized = new string[] { Loc.T("survival.mr_hyde"), Loc.T("survival.jk_rolling"), Loc.T("survival.scrat"), Loc.T("survival.rero_rero"), Loc.T("survival.elsa"), Loc.T("survival.hulk") }; return championNamesLocalized; } }
+    static string[] championNames { get { if (championNamesLocalizedRevision != Loc.Revision) { championNamesLocalizedRevision = Loc.Revision; championNamesLocalized = null; } if (championNamesLocalized == null) championNamesLocalized = new string[] { Loc.T("survival.mr_hyde"), Loc.T("survival.jk_rolling"), Loc.T("survival.scrat"), Loc.T("survival.rero_rero"), Loc.T("survival.elsa"), Loc.T("survival.hulk") }; return championNamesLocalized; } }
 
     static string[] championNamesLocalized;
+    static int championNamesLocalizedRevision = -1;
 
     [Serializable]
     public class Entry

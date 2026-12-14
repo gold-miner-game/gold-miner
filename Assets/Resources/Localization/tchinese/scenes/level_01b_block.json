@@ -1,0 +1,9 @@
+{
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[0].text": "所以...你吃掉了我所有的金子。",
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[1].text": "它就躺在那裡！",
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[2].text": "那我們就看看你如何對付我的礦工。哇哈哈！",
+  "scenes/level_01b_block.Tutorial/Blocking/Callout/Label": "鉤爪靠近時\n按 K 格擋",
+  "scenes/level_01b_block.Tutorial/CountDown/Callout/Label": "技能需要時間冷卻",
+  "scenes/level_01b_block.Tutorial/Attack/Callout/Label": "靠近後左鍵點選攻擊",
+  "scenes/level_01b_block.Tutorial/Attack_tut/Callout/Label": "滑鼠左鍵攻擊"
+}

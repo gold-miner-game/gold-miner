@@ -1,0 +1,6 @@
+{
+  "scenes/level_03.Tutorial/MoneyTargetIntro/UIOverlay/UICallout/Label": "Raggiungi la bandiera rossa sulla barra dell’oro per passare.",
+  "scenes/level_03.Tutorial/Eat/Callout/Label": "Mangia l’oro",
+  "scenes/level_03.Tutorial/EatDiamond/Callout/Label": "Mangia il diamante",
+  "scenes/level_03.Tutorial/Digest/UIOverlay/UICallout/Label": "Digerire richiede tempo."
+}

@@ -58,6 +58,9 @@ public static class LocalizationTools
         int total = 0;
         ForEachBuildScene(scene =>
         {
+            string existingPath = SceneFolder + "/" + scene.name + ".json";
+            var existingText = File.Exists(existingPath) ? Loc.Parse(File.ReadAllText(existingPath), existingPath)
+                : new Dictionary<string, string>();
             var table = new List<KeyValuePair<string, string>>();
             var entries = new List<LocalizedStrings.Entry>();
             var used = new HashSet<string>();
@@ -73,6 +76,9 @@ public static class LocalizationTools
                     id += "/" + c.GetType().Name + "." + prop.propertyPath.Replace(".Array.data[", "[");
                 string key = "scenes/" + scene.name + "." + id;
                 for (int n = 2; !used.Add(key); n++) key = "scenes/" + scene.name + "." + id + "#" + n;
+                // JSON is authoritative after extraction. Re-extracting must not overwrite edited
+                // English copy with an old scene preview (and invalidate every translation).
+                if (existingText.TryGetValue(key, out string edited)) text = edited;
                 table.Add(new KeyValuePair<string, string>(key, text));
                 entries.Add(new LocalizedStrings.Entry { target = c, path = prop.propertyPath, key = key });
             }
@@ -104,7 +110,7 @@ public static class LocalizationTools
         Debug.Log("Localization: extracted " + total + " scene texts to " + SceneFolder);
     }
 
-    // Checks every scene entry resolves and still matches the scene's own preview words
+    // Checks live targets, keys and fields. Inspector preview words need not match edited JSON.
     [MenuItem("Tools/Localization/Check Scene Text")]
     public static void Check()
     {
@@ -120,7 +126,7 @@ public static class LocalizationTools
                 var so = new SerializedObject(e.target);
                 SerializedProperty p = so.FindProperty(e.path);
                 if (p == null) problems.Add(scene.name + ": " + e.key + " field " + e.path + " is gone");
-                else if (p.stringValue != text) problems.Add(scene.name + ": " + e.key + " differs from the scene");
+                // A scene's Inspector text is only a preview. Runtime text comes from its table.
             }
         });
         if (problems.Count == 0) Debug.Log("Localization: scene text check passed");

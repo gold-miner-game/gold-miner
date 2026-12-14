@@ -10,7 +10,8 @@ TrueTypeFontImporter:
   includeFontData: 1
   fontNames:
   - Fredoka
-  fallbackFontReferences: []
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: a52ed8fe03ac54449a0557511e7500d7, type: 3}
   customCharacters: 
   fontRenderingMode: 0
   ascentCalculationMode: 1

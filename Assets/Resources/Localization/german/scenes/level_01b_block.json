@@ -1,0 +1,9 @@
+{
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[0].text": "Also... du hast MEIN ganzes Gold gegessen.",
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[1].text": "Es lag einfach da!",
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[2].text": "Dann lasst uns sehen, wie Ihr gegen meine Bergleute abschneidet. Mwahaha!",
+  "scenes/level_01b_block.Tutorial/Blocking/Callout/Label": "Wenn sich der Haken nähert,\ndrücken Sie K, um zu blockieren",
+  "scenes/level_01b_block.Tutorial/CountDown/Callout/Label": "Dein Skill braucht Zeit\nzum Abkühlen",
+  "scenes/level_01b_block.Tutorial/Attack/Callout/Label": "Näher kommen und links klicken\nzum Angreifen",
+  "scenes/level_01b_block.Tutorial/Attack_tut/Callout/Label": "Linke Maustaste zum Angriff"
+}

@@ -34,5 +34,9 @@
   "levels.tutorial_label_level_1_touch_the_purple_star": "Level 1 — touch the purple star",
   "levels.tutorial_label_the_miner_steals_treasure": "The miner steals treasure!",
   "levels.tutorial_label_k_to_block": "K to block!",
-  "levels.tutorial_label_k_to_knock_gold_off_the_hook": "K to knock gold off the hook!"
+  "levels.tutorial_label_k_to_knock_gold_off_the_hook": "K to knock gold off the hook!",
+  "levels.more_enemies_coming": "Reinforcements incoming: {0}",
+  "levels.guide_survival": "SURVIVAL: stay alive as long as you can.\nEach wave brings more enemies. Gold respawns; collect it to improve your score. Gold is not banked when you die.",
+  "levels.guide_roam": "ROAM: the map is bigger than the screen.\nThe red hooks and red squares hunt you as a pack: they come from every side and cut off your way out.",
+  "levels.guide_ring": "The stones have you shut in. Only Hulk can smash them. Only a little gold is in here. The rest of the gold, and the miners, are outside."
 }

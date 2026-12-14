@@ -27,9 +27,10 @@ public class CampHub : MonoBehaviour
     public static CampHub Active { get; private set; }
     public const string CampLevelPath = "Hub/camp";
 
-    static string[] Names { get { if (NamesLocalized == null) NamesLocalized = new string[] { Loc.T("camp.mr_hyde"), Loc.T("camp.jk_rolling"), Loc.T("camp.scrat"), Loc.T("camp.rero_rero"), Loc.T("camp.elsa"), Loc.T("camp.hulk") }; return NamesLocalized; } }
+    static string[] Names { get { if (NamesLocalizedRevision != Loc.Revision) { NamesLocalizedRevision = Loc.Revision; NamesLocalized = null; } if (NamesLocalized == null) NamesLocalized = new string[] { Loc.T("camp.mr_hyde"), Loc.T("camp.jk_rolling"), Loc.T("camp.scrat"), Loc.T("camp.rero_rero"), Loc.T("camp.elsa"), Loc.T("camp.hulk") }; return NamesLocalized; } }
 
     static string[] NamesLocalized;
+    static int NamesLocalizedRevision = -1;
     static readonly Color[] Colors =
     {
         new Color(0.95f, 0.55f, 0.65f), new Color(0.42f, 0.36f, 0.5f), new Color(0.68f, 0.45f, 0.24f),

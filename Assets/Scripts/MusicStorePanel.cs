@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // The music store, opened on the world map when the player walks into its portal (MapHub.Enter).
@@ -86,8 +87,10 @@ public class MusicStorePanel : MonoBehaviour
     // IMGUI buttons click with Sfx.Ui("ui_click").
     // Art: Resources/Art/Music/{Record,Radio,Icon_Star} (tools/art/make_music.py), UI/FeltPanel, UI/PaperCard.
     GUIStyle cardStyle, stripStyle, styleStyle, priceStyle, stampStyle;
+    readonly Dictionary<(GUIStyle, string, float, float), GUIStyle> fittedLabels =
+        new Dictionary<(GUIStyle, string, float, float), GUIStyle>();
     Texture recordArt, radioArt, starArt, backArt, nextArt;
-    const float RowH = 58f, RowGap = 8f;
+    const float RowH = 72f, RowGap = 8f;
     static readonly Color Ink = new Color(0.24f, 0.16f, 0.1f), Umber = new Color(0.48f, 0.34f, 0.22f),
                           Gold = new Color(1f, 0.84f, 0.42f);
 
@@ -98,7 +101,10 @@ public class MusicStorePanel : MonoBehaviour
         stripStyle = new GUIStyle(GUI.skin.box);
         ArtLibrary.PaperBox(stripStyle);
         titleStyle = new GUIStyle(GUI.skin.label) { fontSize = 34, alignment = TextAnchor.MiddleCenter };
-        rowStyle = new GUIStyle(GUI.skin.label) { fontSize = 21, alignment = TextAnchor.MiddleLeft, clipping = TextClipping.Clip };
+        rowStyle = new GUIStyle(GUI.skin.label) {
+            fontSize = 21, alignment = TextAnchor.MiddleLeft, clipping = TextClipping.Clip,
+            wordWrap = false, padding = new RectOffset(), fixedWidth = 0f, fixedHeight = 0f
+        };
         styleStyle = new GUIStyle(rowStyle) { fontSize = 15 };
         priceStyle = new GUIStyle(rowStyle) { alignment = TextAnchor.MiddleRight };
         stampStyle = new GUIStyle(rowStyle) { fontSize = 15, alignment = TextAnchor.MiddleCenter };
@@ -129,8 +135,43 @@ public class MusicStorePanel : MonoBehaviour
     static void Split(string full, out string title, out string style)
     {
         title = full ?? ""; style = "";
-        int open = title.LastIndexOf(" (");
-        if (open > 0 && title.EndsWith(")")) { style = title.Substring(open + 2, title.Length - open - 3); title = title.Substring(0, open); }
+        title = title.Trim();
+        if (title.Length == 0) return;
+        char close = title[title.Length - 1];
+        if (close != ')' && close != '）') return;
+        char start = close == ')' ? '(' : '（';
+        // Walk backwards so a style containing parentheses is kept intact too.
+        int depth = 0;
+        for (int i = title.Length - 1; i >= 0; i--)
+        {
+            if (title[i] == close) depth++;
+            else if (title[i] == start && --depth == 0)
+            {
+                string name = title.Substring(0, i).TrimEnd();
+                if (name.Length == 0) return;
+                style = title.Substring(i + 1, title.Length - i - 2).Trim();
+                title = name;
+                return;
+            }
+        }
+    }
+
+    // IMGUI does not auto-size labels. Fit both dimensions with the actual font metrics;
+    // no wrapping into a second line hidden by a fixed-height rectangle.
+    GUIStyle FitLabel(GUIStyle source, string words, Rect rect)
+    {
+        var key = (source, words ?? "", rect.width, rect.height);
+        if (fittedLabels.TryGetValue(key, out GUIStyle cached)) return cached;
+        var fitted = new GUIStyle(source) { wordWrap = false };
+        var content = new GUIContent(words ?? "");
+        while (fitted.fontSize > 1)
+        {
+            Vector2 measured = fitted.CalcSize(content);
+            if (measured.x <= rect.width - 2f && measured.y <= rect.height - 2f) break;
+            fitted.fontSize--;
+        }
+        fittedLabels[key] = fitted;
+        return fitted;
     }
 
     void OnGUI()
@@ -263,18 +304,25 @@ public class MusicStorePanel : MonoBehaviour
         }
         float tx = r.x + r.height + 6f;
         float right = r.xMax - 132f;                     // the button's column
-        const float priceW = 100f, stampW = 96f;
+        const float priceW = 120f, stampW = 116f;
         float textW = right - priceW - stampW - tx - 8f;
-        GUI.Label(new Rect(tx, r.y + 6f, textW, 28f), title, rowStyle);
-        if (style != "") GUI.Label(new Rect(tx + 1f, r.y + 31f, textW, 20f), style, styleStyle);
+        Rect titleRect = new Rect(tx, r.y + 4f, textW, style != "" ? 34f : r.height - 8f);
+        GUI.Label(titleRect, title, FitLabel(rowStyle, title, titleRect));
+        if (style != "")
+        {
+            Rect styleRect = new Rect(tx + 1f, r.y + 40f, textW - 1f, 26f);
+            GUI.Label(styleRect, style, FitLabel(styleStyle, style, styleRect));
+        }
 
         // the stamps: what you hear, and what you picked
         var stamp = new Rect(right - priceW - stampW, r.y, stampW, r.height);
         if (isPick && starArt != null) GUI.DrawTexture(new Rect(stamp.center.x - 15f, r.y + 4f, 30f, 30f), starArt, ScaleMode.ScaleToFit, true);
-        if (hearing) GUI.Label(new Rect(stamp.x, isPick ? r.y + 32f : r.y, stampW, isPick ? 22f : r.height), Loc.T("music.playing"), stampStyle);
-        else if (isPick) GUI.Label(new Rect(stamp.x, r.y + 32f, stampW, 22f), Loc.T("music.picked"), stampStyle);
+        Rect stampRect = new Rect(stamp.x, isPick ? r.y + 39f : r.y, stampW, isPick ? 28f : r.height);
+        string stampText = hearing ? Loc.T("music.playing") : isPick ? Loc.T("music.picked") : null;
+        if (stampText != null) GUI.Label(stampRect, stampText, FitLabel(stampStyle, stampText, stampRect));
 
-        if (price != "") GUI.Label(new Rect(right - priceW, r.y, priceW - 10f, r.height), price, priceStyle);
+        Rect priceRect = new Rect(right - priceW, r.y, priceW - 10f, r.height);
+        if (price != "") GUI.Label(priceRect, price, FitLabel(priceStyle, price, priceRect));
         if (action != null && Button(new Rect(right + 6f, r.y + 9f, 120f, r.height - 18f), action)) onClick();
     }
 }

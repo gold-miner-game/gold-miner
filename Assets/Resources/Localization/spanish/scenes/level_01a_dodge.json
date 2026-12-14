@@ -1,0 +1,10 @@
+{
+  "scenes/level_01a_dodge.Tutorial/Step 1/Callout/Label": "El minero te está apuntando\nEsquivala",
+  "scenes/level_01a_dodge.Tutorial/Step 4/Callout/Label": "Cuidado\nTu vida disminuyó",
+  "scenes/level_01a_dodge.Tutorial/LifeSaver/TutorialDialogue.lines[0].text": "Entonces... te comiste todo MI oro.",
+  "scenes/level_01a_dodge.Tutorial/LifeSaver/TutorialDialogue.lines[1].text": "¡Estaba ahí tirado!",
+  "scenes/level_01a_dodge.Tutorial/LifeSaver/TutorialDialogue.lines[2].text": "Entonces veamos cómo te va contra mis mineros. ¡Mwahaha!",
+  "scenes/level_01a_dodge.Tutorial/RunningAway/TutorialDialogue.lines[0].text": "Entonces... te comiste todo MI oro.",
+  "scenes/level_01a_dodge.Tutorial/RunningAway/TutorialDialogue.lines[1].text": "¡Estaba ahí tirado!",
+  "scenes/level_01a_dodge.Tutorial/RunningAway/TutorialDialogue.lines[2].text": "Entonces veamos cómo te va contra mis mineros. ¡Mwahaha!"
+}

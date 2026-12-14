@@ -698,7 +698,7 @@ public class LevelLoader : MonoBehaviour
         // They know the hunt is on: straight into the pack
         foreach (RedEnemy e in RedEnemy.All) if (e != null && e.InPack && !e.Hunting) e.WakeUp();
         if (spawned > 0)
-            HUDController.Announce(Loc.F("levels.wave", wave), Loc.F("levels.more_coming", spawned, (spawned == 1 ? Loc.T("levels.enemy_is") : Loc.T("levels.enemies_are"))), 2f);
+            HUDController.Announce(Loc.F("levels.wave", wave), Loc.F("levels.more_enemies_coming", spawned), 2f);
     }
 
     // A spot the player can't see: open ground, at least "wave_spawn_min" from them, and behind a wall

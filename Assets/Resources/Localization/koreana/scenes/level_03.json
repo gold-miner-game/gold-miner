@@ -1,0 +1,6 @@
+{
+  "scenes/level_03.Tutorial/MoneyTargetIntro/UIOverlay/UICallout/Label": "골드 진행 막대의 빨간 깃발에 도달하면 통과합니다.",
+  "scenes/level_03.Tutorial/Eat/Callout/Label": "골드를 먹으세요",
+  "scenes/level_03.Tutorial/EatDiamond/Callout/Label": "다이아몬드를 먹으세요",
+  "scenes/level_03.Tutorial/Digest/UIOverlay/UICallout/Label": "소화에는 시간이 걸립니다."
+}

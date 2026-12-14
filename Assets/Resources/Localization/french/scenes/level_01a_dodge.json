@@ -1,0 +1,10 @@
+{
+  "scenes/level_01a_dodge.Tutorial/Step 1/Callout/Label": "Le mineur vous vise \nEsquivez-le",
+  "scenes/level_01a_dodge.Tutorial/Step 4/Callout/Label": "Attention\nVotre vie a diminué",
+  "scenes/level_01a_dodge.Tutorial/LifeSaver/TutorialDialogue.lines[0].text": "Alors... tu as mangé tout MON or.",
+  "scenes/level_01a_dodge.Tutorial/LifeSaver/TutorialDialogue.lines[1].text": "Il gisait juste là !",
+  "scenes/level_01a_dodge.Tutorial/LifeSaver/TutorialDialogue.lines[2].text": "Alors voyons comment vous faites contre mes mineurs. Mwahaha!",
+  "scenes/level_01a_dodge.Tutorial/RunningAway/TutorialDialogue.lines[0].text": "Alors... tu as mangé tout MON or.",
+  "scenes/level_01a_dodge.Tutorial/RunningAway/TutorialDialogue.lines[1].text": "Il gisait juste là !",
+  "scenes/level_01a_dodge.Tutorial/RunningAway/TutorialDialogue.lines[2].text": "Alors voyons comment vous faites contre mes mineurs. Mwahaha!"
+}

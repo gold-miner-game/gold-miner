@@ -1,0 +1,12 @@
+{
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Skill/SkillLabel": "FÄHIGKEIT",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Skill/SkillBar/State": "BEREIT",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Digest/DigestLabel": "VERDAUUNG",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Digest/DigestBar/State": "KANN FRESSEN",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Life/LifeLabel": "LEBEN",
+  "scenes/Game.HUD (Beta)/TopBar/Money/PlayerSide/YouLabel": "DU",
+  "scenes/Game.HUD (Beta)/TopBar/Money/MinerSide/MinerLabel": "BERGMANN",
+  "scenes/Game.HUD (Beta)/TopBar/LevelPause/Level": "STUFE 1",
+  "scenes/Game.HUD (Beta)/EndPanel/Result": "SIE GEWINNEN",
+  "scenes/Game.HUD (Beta)/EndPanel/Detail": "Zeit abgelaufen!\nR zum Neustart"
+}

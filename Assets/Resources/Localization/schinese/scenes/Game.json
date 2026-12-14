@@ -1,0 +1,12 @@
+{
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Skill/SkillLabel": "技能",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Skill/SkillBar/State": "就绪",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Digest/DigestLabel": "消化",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Digest/DigestBar/State": "可以进食",
+  "scenes/Game.HUD (Beta)/TopBar/PigStatus/Life/LifeLabel": "生命",
+  "scenes/Game.HUD (Beta)/TopBar/Money/PlayerSide/YouLabel": "你",
+  "scenes/Game.HUD (Beta)/TopBar/Money/MinerSide/MinerLabel": "矿工",
+  "scenes/Game.HUD (Beta)/TopBar/LevelPause/Level": "1 级",
+  "scenes/Game.HUD (Beta)/EndPanel/Result": "胜利",
+  "scenes/Game.HUD (Beta)/EndPanel/Detail": "时间到！\n按 R 重新开始"
+}

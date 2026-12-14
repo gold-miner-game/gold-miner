@@ -1,0 +1,6 @@
+{
+  "scenes/level_03.Tutorial/MoneyTargetIntro/UIOverlay/UICallout/Label": "Alcanza la bandera roja en la barra de oro para superar el nivel.",
+  "scenes/level_03.Tutorial/Eat/Callout/Label": "Come el oro",
+  "scenes/level_03.Tutorial/EatDiamond/Callout/Label": "Come el diamante",
+  "scenes/level_03.Tutorial/Digest/UIOverlay/UICallout/Label": "Digerir lleva tiempo."
+}

@@ -1,19 +1,19 @@
-0. Now we are save
+0. We're safe now.
 
-1. It is quite close, isn't it? 
+1. That was close, wasn't it?
 
-0. Yeah, but that stupid cat cannot run as fast as we can
+0. Yeah, but that silly cat can't run as fast as we can.
 
-1. Yeah, btw, who are you
+1. By the way, who are you?
 
-0. Ah, my name is Joshi Kousei Rolling. You can Call me J.K. Rolling
+0. My name is Joshi Kousei Rolling. You can call me JK. Rolling.
 
-1. Who is that black cat, and why you saved me? 
+1. Who is that black cat, and why did you save me?
 
-0. The black cat is the evilMeowmewo, he thought he is the master of the world
+0. That's Evil Meowmeow. He thinks he owns the world.
 
-0. And the reason for saving you is because you have a special power that can beat him down
+0. I saved you because you have a special power that can beat him.
 
-1. What is that special power? 
+1. What special power?
 
-0. You have the power to block and attack, let me show you how to do so.
+0. You can block hooks and knock treasure off them. Let me show you how!

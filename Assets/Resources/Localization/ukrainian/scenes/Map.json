@@ -1,0 +1,16 @@
+{
+  "scenes/Map.MapCanvas/Title": "МАПА СВІТУ",
+  "scenes/Map.MapCanvas/Nodes/Node_role_pick/Label": "Вибрати персонажа",
+  "scenes/Map.MapCanvas/Nodes/Node_store_1/Label": "Крамниця",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_01/Label": "Рівень 1",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_02/Label": "Рівень 2",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_03/Label": "Рівень 3",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_04/Label": "Рівень 4",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_05/Label": "Рівень 5",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_06/Label": "Рівень 6",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_07/Label": "Рівень 7",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_08/Label": "Рівень 8",
+  "scenes/Map.MapCanvas/Nodes/Node_survival/Label": "Режим виживання",
+  "scenes/Map.MapCanvas/MenuButton/Label": "Меню",
+  "scenes/Map.MapCanvas/ResetButton/Label": "Скинути прогрес"
+}

@@ -1,0 +1,16 @@
+{
+  "scenes/world_map.Level/Hub/Portals/Portal_store_1/Label": "Dükkân",
+  "scenes/world_map.Level/Hub/Portals/Portal_role_pick/Label": "Karakter seç",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_02/Label": "Bölüm 2",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_03/Label": "Öğretici",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_06/Label": "Bölüm 1",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[0].text": "Öğreticiyi gerçekten geçtin mi?",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[1].text": "Bahse girerim sonraki bölümleri geçemezsin!",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[2].text": "Öğreticiyi bitirdikten sonra karakter seç.",
+  "scenes/world_map.Tutorial/Point_Attack/Callout/Label": "İlk Bölüm\nSaldırı Modu",
+  "scenes/world_map.Tutorial/Point_Survive/Callout/Label": "İlk Bölüm\nHayatta Kalma Modu",
+  "scenes/world_map.Tutorial/Point_Competing/Callout/Label": "Dükkân",
+  "scenes/world_map.Tutorial/Point_picking/Callout/Label": "Öğreticiden sonra\nbir karakter seç.",
+  "scenes/world_map.Tutorial/Point_picking/Callout/Label#2": "Karakter seç",
+  "scenes/world_map.Tutorial/Point_EvilMiner/Callout/Label": "Kötü madenci:\nSENİ avlıyor"
+}

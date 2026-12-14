@@ -11,7 +11,7 @@ public class RolePickController : MonoBehaviour
 {
     struct Champion { public int index; public string name; public string desc; public string skill; }
 
-    static Champion[] Champions { get { if (ChampionsLocalized == null) ChampionsLocalized = new Champion[] {
+    static Champion[] Champions { get { if (ChampionsLocalizedRevision != Loc.Revision) { ChampionsLocalizedRevision = Loc.Revision; ChampionsLocalized = null; } if (ChampionsLocalized == null) ChampionsLocalized = new Champion[] {
         new Champion { index = 0, name = Loc.T("characters.mr_hyde"),    desc = Loc.T("characters.the_pig"),      skill = Loc.T("characters.what_reaches_for_him_comes_back_lighter") },
         new Champion { index = 1, name = Loc.T("characters.jk_rolling"), desc = Loc.T("characters.the_cat"),      skill = Loc.T("characters.she_is_already_through_the_moment_that") },
         new Champion { index = 4, name = Loc.T("characters.elsa"),     desc = Loc.T("characters.the_penguin"),  skill = "" },
@@ -21,6 +21,7 @@ public class RolePickController : MonoBehaviour
     }; return ChampionsLocalized; } }
 
     static Champion[] ChampionsLocalized;
+    static int ChampionsLocalizedRevision = -1;
 
     GUIStyle title;
     GUIStyle nameStyle;

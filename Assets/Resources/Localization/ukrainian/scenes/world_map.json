@@ -1,0 +1,16 @@
+{
+  "scenes/world_map.Level/Hub/Portals/Portal_store_1/Label": "Крамниця",
+  "scenes/world_map.Level/Hub/Portals/Portal_role_pick/Label": "Вибрати персонажа",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_02/Label": "Рівень 2",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_03/Label": "Навчання",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_06/Label": "Рівень 1",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[0].text": "Ти справді пройшов навчання?",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[1].text": "Б’юся об заклад, наступні рівні тобі не здолати!",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[2].text": "Виберіть персонажа після завершення навчання.",
+  "scenes/world_map.Tutorial/Point_Attack/Callout/Label": "Перший рівень\nРежим атаки",
+  "scenes/world_map.Tutorial/Point_Survive/Callout/Label": "Перший рівень\nРежим виживання",
+  "scenes/world_map.Tutorial/Point_Competing/Callout/Label": "Крамниця",
+  "scenes/world_map.Tutorial/Point_picking/Callout/Label": "Виберіть персонажа\nпісля навчання.",
+  "scenes/world_map.Tutorial/Point_picking/Callout/Label#2": "Вибрати персонажа",
+  "scenes/world_map.Tutorial/Point_EvilMiner/Callout/Label": "Лихий шахтар:\nполює на ВАС"
+}

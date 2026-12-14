@@ -1,0 +1,16 @@
+{
+  "scenes/Map.MapCanvas/Title": "世界地图",
+  "scenes/Map.MapCanvas/Nodes/Node_role_pick/Label": "选择角色",
+  "scenes/Map.MapCanvas/Nodes/Node_store_1/Label": "道具商店",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_01/Label": "1 级",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_02/Label": "2级",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_03/Label": "3级",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_04/Label": "4级",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_05/Label": "5级",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_06/Label": "6级",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_07/Label": "7级",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_08/Label": "8级",
+  "scenes/Map.MapCanvas/Nodes/Node_survival/Label": "生存模式",
+  "scenes/Map.MapCanvas/MenuButton/Label": "菜单",
+  "scenes/Map.MapCanvas/ResetButton/Label": "重置进度"
+}

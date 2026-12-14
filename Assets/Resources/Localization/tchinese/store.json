@@ -1,0 +1,23 @@
+{
+  "store.leave_esc": "離開 [Esc]",
+  "store.shuffling": "重新整理商品中…",
+  "store.swift": "迅捷",
+  "store.double_speed_next_level": "下一關移動速度翻倍。",
+  "store.ration": "口糧",
+  "store.no_digestion_next_level": "下一關無需等待消化。",
+  "store.shield": "護盾",
+  "store.no_life_lost_for_5s": "5 秒內不損失生命。",
+  "store.life": "生命",
+  "store.1_max_health_next_level_orange": "下一關最大生命值 +1（橙色）。",
+  "store.time_machine": "時間機器",
+  "store.stand_still_slow_time_next_round": "下一局站定不動時可減緩時間。",
+  "store.added_to_spare_stock": "已加入備用庫存。",
+  "store.ready_for_your_next_level": "將在下一關生效。",
+  "store.active_in_this_level": "本關已生效。",
+  "store.granted": "已獲得 {0}。{1}",
+  "store.usage_good_e_g_good_time_machine": "用法：good <item_name>（例如 good Time Machine）。道具：{0}",
+  "store.not_enough_money": "金幣不足！",
+  "store.x": "{0} x{1}",
+  "store.formatted_text": "<b>{0}</b>\n{1}",
+  "store.x_2": "x{0}"
+}

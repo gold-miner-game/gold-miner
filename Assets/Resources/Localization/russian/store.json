@@ -1,0 +1,23 @@
+{
+  "store.leave_esc": "Оставьте [Esc]",
+  "store.shuffling": "Перемешивание...",
+  "store.swift": "Прыть",
+  "store.double_speed_next_level": "Удвоенная скорость на следующем уровне.",
+  "store.ration": "Паёк",
+  "store.no_digestion_next_level": "Без ожидания пищеварения на следующем уровне.",
+  "store.shield": "Щит",
+  "store.no_life_lost_for_5s": "Защита от потери жизней на 5 с.",
+  "store.life": "Жизнь",
+  "store.1_max_health_next_level_orange": "+1 к максимуму жизней на следующем уровне (оранжевый).",
+  "store.time_machine": "Машина времени",
+  "store.stand_still_slow_time_next_round": "В следующем раунде стойте на месте, чтобы замедлить время.",
+  "store.added_to_spare_stock": "Добавлено в запас.",
+  "store.ready_for_your_next_level": "Готово к следующему уровню.",
+  "store.active_in_this_level": "Действует на этом уровне.",
+  "store.granted": "Получено: {0}. {1}",
+  "store.usage_good_e_g_good_time_machine": "Команда: good <item_name> (например, good Time Machine). Предметы: {0}",
+  "store.not_enough_money": "Недостаточно золота!",
+  "store.x": "{0} x{1}",
+  "store.formatted_text": "<b>{0}</b>\n{1}",
+  "store.x_2": "x{0}"
+}

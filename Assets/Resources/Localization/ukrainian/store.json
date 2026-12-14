@@ -1,0 +1,23 @@
+{
+  "store.leave_esc": "Вийти [Esc]",
+  "store.shuffling": "Перемішування...",
+  "store.swift": "Спритність",
+  "store.double_speed_next_level": "Подвійна швидкість на наступному рівні.",
+  "store.ration": "Пайок",
+  "store.no_digestion_next_level": "Без очікування травлення на наступному рівні.",
+  "store.shield": "Щит",
+  "store.no_life_lost_for_5s": "Захист від втрати життів на 5 с.",
+  "store.life": "Життя",
+  "store.1_max_health_next_level_orange": "+1 до максимуму життів на наступному рівні (помаранчеве).",
+  "store.time_machine": "Машина часу",
+  "store.stand_still_slow_time_next_round": "Стійте на місці, щоб уповільнювати час у наступному раунді.",
+  "store.added_to_spare_stock": "Додано до запасів.",
+  "store.ready_for_your_next_level": "Готово до наступного рівня.",
+  "store.active_in_this_level": "Діє на цьому рівні.",
+  "store.granted": "Надано {0}. {1}",
+  "store.usage_good_e_g_good_time_machine": "Використання: good <item_name> (наприклад good Time Machine). Предмети: {0}",
+  "store.not_enough_money": "Недостатньо золота!",
+  "store.x": "{0} x{1}",
+  "store.formatted_text": "<b>{0}</b>\n{1}",
+  "store.x_2": "x{0}"
+}

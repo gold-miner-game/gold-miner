@@ -1,0 +1,23 @@
+{
+  "store.leave_esc": "Verlasse [Esc]",
+  "store.shuffling": "Mischen...",
+  "store.swift": "Flink",
+  "store.double_speed_next_level": "Doppeltes Tempo im nächsten Level.",
+  "store.ration": "Proviant",
+  "store.no_digestion_next_level": "Keine Verdauungszeit im nächsten Level.",
+  "store.shield": "Schild",
+  "store.no_life_lost_for_5s": "5 Sekunden lang kein Lebensverlust.",
+  "store.life": "Leben",
+  "store.1_max_health_next_level_orange": "+1 maximale Gesundheit im nächsten Level (orange).",
+  "store.time_machine": "Zeitmaschine",
+  "store.stand_still_slow_time_next_round": "Nächste Runde: Stillstehen verlangsamt die Zeit.",
+  "store.added_to_spare_stock": "Zum Vorrat hinzugefügt.",
+  "store.ready_for_your_next_level": "Bereit für das nächste Level.",
+  "store.active_in_this_level": "In diesem Level aktiv.",
+  "store.granted": "Zugegeben {0}. {1}",
+  "store.usage_good_e_g_good_time_machine": "Verwendung: good <item_name> (z. B. good Time Machine). Artikel: {0}",
+  "store.not_enough_money": "Nicht genug Gold!",
+  "store.x": "{0} x{1}",
+  "store.formatted_text": "<b>{0}</b>\n{1}",
+  "store.x_2": "x{0}"
+}

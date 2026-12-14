@@ -1,0 +1,16 @@
+{
+  "scenes/world_map.Level/Hub/Portals/Portal_store_1/Label": "Sklep",
+  "scenes/world_map.Level/Hub/Portals/Portal_role_pick/Label": "Wybierz postać",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_02/Label": "Poziom 2",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_03/Label": "Samouczek",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_06/Label": "Poziom 1",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[0].text": "Naprawdę udało ci się przejść samouczek?",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[1].text": "Założę się, że kolejnych poziomów nie pokonasz!",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[2].text": "Wybierz postać po ukończeniu samouczka.",
+  "scenes/world_map.Tutorial/Point_Attack/Callout/Label": "Pierwszy poziom\nTryb ataku",
+  "scenes/world_map.Tutorial/Point_Survive/Callout/Label": "Pierwszy poziom\nTryb przetrwania",
+  "scenes/world_map.Tutorial/Point_Competing/Callout/Label": "Sklep",
+  "scenes/world_map.Tutorial/Point_picking/Callout/Label": "Wybierz postać\npo samouczku.",
+  "scenes/world_map.Tutorial/Point_picking/Callout/Label#2": "Wybierz postać",
+  "scenes/world_map.Tutorial/Point_EvilMiner/Callout/Label": "Zły górnik:\npoluje na CIEBIE"
+}

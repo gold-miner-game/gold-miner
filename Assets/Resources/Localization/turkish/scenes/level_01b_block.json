@@ -1,0 +1,9 @@
+{
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[0].text": "Demek... bütün altınımı yedin.",
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[1].text": "Yerde öylece duruyordu!",
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[2].text": "Bakalım madencilerime karşı ne yapacaksın. Muhahaha!",
+  "scenes/level_01b_block.Tutorial/Blocking/Callout/Label": "Kanca yaklaşınca\nblok için K'ye bas",
+  "scenes/level_01b_block.Tutorial/CountDown/Callout/Label": "Yeteneğinin yeniden kullanıma\nhazır olması zaman alır",
+  "scenes/level_01b_block.Tutorial/Attack/Callout/Label": "Yaklaş ve saldırmak için\nsol tıkla",
+  "scenes/level_01b_block.Tutorial/Attack_tut/Callout/Label": "Saldırmak için sol fare tuşu"
+}

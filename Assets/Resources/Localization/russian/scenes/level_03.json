@@ -1,0 +1,6 @@
+{
+  "scenes/level_03.Tutorial/MoneyTargetIntro/UIOverlay/UICallout/Label": "Доведите шкалу золота до красного флага, чтобы пройти уровень.",
+  "scenes/level_03.Tutorial/Eat/Callout/Label": "Съешьте золото",
+  "scenes/level_03.Tutorial/EatDiamond/Callout/Label": "Съешьте алмаз",
+  "scenes/level_03.Tutorial/Digest/UIOverlay/UICallout/Label": "Пищеварение требует времени."
+}

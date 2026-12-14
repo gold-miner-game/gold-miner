@@ -1,0 +1,14 @@
+# Compact DEN store intro (first visit only). Evil Meowmeow hosts (Enemy UI).
+#   #point_goods  shelf spotlight
+#   #storm_off    host looks crushed, flame, then slides off
+# Choice:  #choice id:Label|id:Label
+# Branch:  #if id … #endif
+0. Добро пожаловать в мою лавку.
+0. Спорим, тебе не по карману ничего на моих полках. #point_goods
+#choice buy:Всё равно купить|skip:Не покупать
+#if buy
+0. %$^#&%$&#… #storm_off
+#endif
+#if skip
+0. Ха! Я так и знал.
+#endif

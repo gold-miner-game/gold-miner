@@ -1,0 +1,19 @@
+{
+  "skills.roll": "翻滾",
+  "skills.tongue": "舌頭",
+  "skills.block": "格擋",
+  "skills.k": "[K] {0}   ",
+  "skills.j_cut_ropes": "[J] 切斷繩索",
+  "skills.digesting": "消化中…",
+  "skills.charge": "衝鋒",
+  "skills.jk_rolling_roll_unlocked": "JK. ROLLING：翻滾已解鎖",
+  "skills.mr_hyde_block_unlocked": "MR. HYDE：格擋已解鎖",
+  "skills.press_k": "按 <color=#FFD84D>K</color>",
+  "skills.blocked": "格擋成功！",
+  "skills.k_block_jk_rolling_also_unlocked_k": "K：格擋     JK. Rolling 的 K：翻滾也已解鎖",
+  "skills.roll_through_danger": "翻滾穿過危險！",
+  "skills.k_roll_mr_hyde_also_unlocked_k": "K：翻滾     Mr. Hyde 的 K：格擋也已解鎖",
+  "skills.hold_for_firm_tail": "按住以硬化尾巴",
+  "skills.skill": "技能",
+  "skills.cold_breath_name": "冰息"
+}

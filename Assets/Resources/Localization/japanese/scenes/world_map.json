@@ -1,0 +1,16 @@
+{
+  "scenes/world_map.Level/Hub/Portals/Portal_store_1/Label": "アイテムショップ",
+  "scenes/world_map.Level/Hub/Portals/Portal_role_pick/Label": "キャラクターを選ぶ",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_02/Label": "レベル2",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_03/Label": "チュートリアル",
+  "scenes/world_map.Level/Hub/Portals/Portal_battle_06/Label": "レベル1",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[0].text": "実際にチュートリアルを通過しましたか?",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[1].text": "きっとこの先のレベルには勝てないはず！",
+  "scenes/world_map.Tutorial/Story/TutorialDialogue.lines[2].text": "チュートリアル終了後、キャラクターを選択します。",
+  "scenes/world_map.Tutorial/Point_Attack/Callout/Label": "第一レベル\n攻撃モード",
+  "scenes/world_map.Tutorial/Point_Survive/Callout/Label": "第一レベル\nサバイバルモード",
+  "scenes/world_map.Tutorial/Point_Competing/Callout/Label": "アイテムショップ",
+  "scenes/world_map.Tutorial/Point_picking/Callout/Label": "チュートリアル後にキャラクター\nを選択します。",
+  "scenes/world_map.Tutorial/Point_picking/Callout/Label#2": "キャラクターを選ぶ",
+  "scenes/world_map.Tutorial/Point_EvilMiner/Callout/Label": "邪悪な鉱夫:\nあなたを狩る"
+}

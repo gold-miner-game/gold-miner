@@ -1,0 +1,6 @@
+{
+  "scenes/level_03.Tutorial/MoneyTargetIntro/UIOverlay/UICallout/Label": "Заповніть шкалу золота до червоного прапорця, щоб пройти рівень.",
+  "scenes/level_03.Tutorial/Eat/Callout/Label": "З’їжте золото",
+  "scenes/level_03.Tutorial/EatDiamond/Callout/Label": "З’їжте діамант",
+  "scenes/level_03.Tutorial/Digest/UIOverlay/UICallout/Label": "Травлення потребує часу."
+}

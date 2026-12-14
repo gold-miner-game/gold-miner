@@ -1,0 +1,16 @@
+{
+  "scenes/Map.MapCanvas/Title": "월드맵",
+  "scenes/Map.MapCanvas/Nodes/Node_role_pick/Label": "캐릭터 선택",
+  "scenes/Map.MapCanvas/Nodes/Node_store_1/Label": "아이템 상점",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_01/Label": "스테이지 1",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_02/Label": "스테이지 2",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_03/Label": "스테이지 3",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_04/Label": "스테이지 4",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_05/Label": "스테이지 5",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_06/Label": "스테이지 6",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_07/Label": "스테이지 7",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_08/Label": "스테이지 8",
+  "scenes/Map.MapCanvas/Nodes/Node_survival/Label": "서바이벌 모드",
+  "scenes/Map.MapCanvas/MenuButton/Label": "메뉴",
+  "scenes/Map.MapCanvas/ResetButton/Label": "진행 상황 초기화"
+}

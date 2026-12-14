@@ -1,0 +1,23 @@
+{
+  "store.leave_esc": "나가기 [Esc]",
+  "store.shuffling": "섞는 중...",
+  "store.swift": "신속",
+  "store.double_speed_next_level": "다음 스테이지에서 이동 속도 2배.",
+  "store.ration": "식량",
+  "store.no_digestion_next_level": "다음 스테이지에서 소화 대기 없음.",
+  "store.shield": "보호막",
+  "store.no_life_lost_for_5s": "5초 동안 생명 손실 방지.",
+  "store.life": "생명",
+  "store.1_max_health_next_level_orange": "다음 스테이지에서 최대 생명 +1 (주황색).",
+  "store.time_machine": "타임머신",
+  "store.stand_still_slow_time_next_round": "다음 라운드에서 가만히 서 있으면 시간이 느려집니다.",
+  "store.added_to_spare_stock": "예비 재고에 추가되었습니다.",
+  "store.ready_for_your_next_level": "다음 스테이지에서 사용할 준비가 되었습니다.",
+  "store.active_in_this_level": "이번 스테이지에 적용 중입니다.",
+  "store.granted": "{0} 지급됨. {1}",
+  "store.usage_good_e_g_good_time_machine": "사용법: good <item_name> (예: good Time Machine). 아이템: {0}",
+  "store.not_enough_money": "골드가 부족합니다!",
+  "store.x": "{0} x{1}",
+  "store.formatted_text": "<b>{0}</b>\n{1}",
+  "store.x_2": "x{0}"
+}

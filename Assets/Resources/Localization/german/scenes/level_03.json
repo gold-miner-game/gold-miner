@@ -1,0 +1,6 @@
+{
+  "scenes/level_03.Tutorial/MoneyTargetIntro/UIOverlay/UICallout/Label": "Erreiche die rote Flagge auf der Goldleiste, um zu bestehen.",
+  "scenes/level_03.Tutorial/Eat/Callout/Label": "Friss das Gold",
+  "scenes/level_03.Tutorial/EatDiamond/Callout/Label": "Friss den Diamanten",
+  "scenes/level_03.Tutorial/Digest/UIOverlay/UICallout/Label": "Verdauen braucht Zeit."
+}

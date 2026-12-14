@@ -1,0 +1,9 @@
+{
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[0].text": "То це ти... з’їв усе МОЄ золото.",
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[1].text": "Воно просто лежало!",
+  "scenes/level_01b_block.Tutorial/Story/TutorialDialogue.lines[2].text": "Тоді погляньмо, як ти впораєшся з моїми шахтарями. Му-ха-ха!",
+  "scenes/level_01b_block.Tutorial/Blocking/Callout/Label": "Коли гак наближається,\nнатисніть K для блоку",
+  "scenes/level_01b_block.Tutorial/CountDown/Callout/Label": "Умінню потрібен час,\nщоб відновитися",
+  "scenes/level_01b_block.Tutorial/Attack/Callout/Label": "Підійдіть ближче й натисніть\nліву кнопку миші для атаки",
+  "scenes/level_01b_block.Tutorial/Attack_tut/Callout/Label": "Ліва кнопка миші для атаки"
+}

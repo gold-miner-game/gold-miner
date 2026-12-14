@@ -1,0 +1,16 @@
+{
+  "scenes/Map.MapCanvas/Title": "CARTE DU MONDE",
+  "scenes/Map.MapCanvas/Nodes/Node_role_pick/Label": "Choisir un personnage",
+  "scenes/Map.MapCanvas/Nodes/Node_store_1/Label": "Boutique",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_01/Label": "Niveau 1",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_02/Label": "Niveau 2",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_03/Label": "Niveau 3",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_04/Label": "Niveau 4",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_05/Label": "Niveau 5",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_06/Label": "Niveau 6",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_07/Label": "Niveau 7",
+  "scenes/Map.MapCanvas/Nodes/Node_battle_08/Label": "Niveau 8",
+  "scenes/Map.MapCanvas/Nodes/Node_survival/Label": "Mode Survie",
+  "scenes/Map.MapCanvas/MenuButton/Label": "Menu",
+  "scenes/Map.MapCanvas/ResetButton/Label": "Réinitialiser la progression"
+}

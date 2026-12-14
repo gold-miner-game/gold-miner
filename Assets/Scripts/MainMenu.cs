@@ -23,7 +23,7 @@ public class MainMenu : MonoBehaviour
     const float ButtonHeight = 54f;
     const float ButtonGap = 14f;
 
-    enum Page { Main, NewName, Continue, Replace, Settings }
+    enum Page { Main, NewName, Continue, Replace, Settings, Language }
     const string NameField = "PlayerName";
     string typedName = "";
     bool nameFocused;
@@ -67,7 +67,7 @@ public class MainMenu : MonoBehaviour
         }
         Keyboard keyboard = DeveloperConsole.CapturesInput ? null : Keyboard.current;
         if (keyboard == null || SoundPanel.IsOpen) return;   // keys belong to the Sound card while it is open
-        if (keyboard.escapeKey.wasPressedThisFrame && page != Page.Main) { page = Page.Main; deleting = false; }
+        if (keyboard.escapeKey.wasPressedThisFrame && page != Page.Main) { page = page == Page.Language ? Page.Settings : Page.Main; deleting = false; }
         else if ((keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame) && page == Page.Main) MainChoice();
     }
 
@@ -147,7 +147,8 @@ public class MainMenu : MonoBehaviour
             }
             GUI.Label(new Rect(0, 120, w, 90), Loc.T("menu.oinky_oinky"), titleStyle);
         }
-        GUI.Label(new Rect(0, logo != null ? 228f : 205f, w, 30), Loc.T("menu.eat_the_gold_dodge_the_hook"), taglineStyle);
+        if (page != Page.Settings && page != Page.Language)
+            GUI.Label(new Rect(0, logo != null ? 228f : 205f, w, 30), Loc.T("menu.eat_the_gold_dodge_the_hook"), taglineStyle);
 
         if (SoundPanel.IsOpen) return;   // the Sound card is on top: no menu button under it
         switch (page)
@@ -157,6 +158,7 @@ public class MainMenu : MonoBehaviour
             case Page.Continue: DrawSlots(w, false); break;
             case Page.Replace: DrawSlots(w, true); break;
             case Page.Settings: DrawSettings(w, h); break;
+            case Page.Language: DrawLanguages(w, h); break;
         }
 
         if (page == Page.Main)
@@ -296,7 +298,7 @@ public class MainMenu : MonoBehaviour
     }
 
     // Settings: every key the game uses, and the Sound card
-    static string[,] Controls { get { if (ControlsLocalized == null) ControlsLocalized = new string[,] {
+    static string[,] Controls { get { if (ControlsLocalizedRevision != Loc.Revision) { ControlsLocalizedRevision = Loc.Revision; ControlsLocalized = null; } if (ControlsLocalized == null) ControlsLocalized = new string[,] {
         { Loc.T("menu.move"), Loc.T("menu.w_a_s_d_or_arrow_keys") },
         { Loc.T("menu.character_skill"), Loc.T("menu.k_hold_for_held_skills") },
         { Loc.T("menu.cut_nearby_ropes"), Loc.T("menu.j") },
@@ -314,9 +316,12 @@ public class MainMenu : MonoBehaviour
     }; return ControlsLocalized; } }
 
     static string[,] ControlsLocalized;
+    static int ControlsLocalizedRevision = -1;
 
     void DrawSettings(float w, float h)
     {
+        if (DrawButton(new Rect((w - 760f) * 0.5f, 228f, 760f, 30f),
+            Loc.F("menu.language_current", GameLanguages.Find(Loc.Language).NativeName), false)) page = Page.Language;
         int n = Controls.GetLength(0);
         float rowH = 26f;
         Rect panel = new Rect((w - 760f) * 0.5f, 262f, 760f, Mathf.Min(h - 280f, 74f + n * rowH + ButtonHeight + 30f));
@@ -340,6 +345,40 @@ public class MainMenu : MonoBehaviour
         float by = panel.yMax - ButtonHeight - 16f;
         if (DrawButton(new Rect(panel.x + 30f, by, bw, ButtonHeight), Loc.T("menu.back_esc"), false)) page = Page.Main;
         if (DrawButton(new Rect(panel.x + 60f + bw, by, bw, ButtonHeight), Loc.T("menu.sound_s"), false, null, KeyCode.S)) SoundPanel.Show();
+    }
+
+    void DrawLanguages(float w, float h)
+    {
+        Rect panel = new Rect((w - 900f) * 0.5f, 262f, 900f, Mathf.Min(h - 280f, 430f));
+        DrawPanel(panel);
+        GUI.Label(new Rect(panel.x + 20f, panel.y + 12f, panel.width - 40f, 30f), Loc.T("menu.select_language"), bodyStyle);
+        var automaticStyle = new GUIStyle(buttonStyle) { fontSize = 19 };
+        automaticStyle.normal.textColor = !Loc.HasManualLanguage ? Gold : Cream;
+        if (GUI.Button(new Rect(panel.x + 24f, panel.y + 44f, panel.width - 48f, 34f),
+            Loc.T("menu.automatic_language"), automaticStyle) && Loc.HasManualLanguage)
+        {
+            Loc.UseAutomaticLanguage();
+            UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+            GUIUtility.ExitGUI();
+        }
+        float cellH = Mathf.Min(44f, (panel.height - 172f) / 5f);
+        for (int i = 0; i < GameLanguages.All.Length; i++)
+        {
+            var item = GameLanguages.All[i];
+            Rect cell = new Rect(panel.x + 24f + (i % 3) * 288f, panel.y + 88f + (i / 3) * cellH, 276f, cellH - 4f);
+            var style = new GUIStyle(buttonStyle) { font = LocalizationFonts.ForLanguage(item.Folder), fontSize = 19 };
+            style.normal.textColor = Loc.HasManualLanguage && item.Folder == Loc.Language ? Gold : Cream;
+            // Native names are deliberately not translated into the currently selected language.
+            if (GUI.Button(cell, item.NativeName, style) && (!Loc.HasManualLanguage || item.Folder != Loc.Language))
+            {
+                Loc.SetLanguage(item.Folder);
+                ControlsLocalized = null;
+                UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+                GUIUtility.ExitGUI();
+            }
+        }
+        GUI.Label(new Rect(panel.x + 24f, panel.yMax - 82f, panel.width - 48f, 32f), Loc.T("menu.language_hint"), footStyle);
+        if (DrawButton(new Rect(panel.center.x - 150f, panel.yMax - 48f, 300f, 36f), Loc.T("menu.back_esc"), false)) page = Page.Settings;
     }
 
     void Play()
@@ -368,7 +407,10 @@ public class MainMenu : MonoBehaviour
         if (tint != null) buttonStyle.normal.textColor = TextBright;
         // art: the title screen stays soft: menu buttons show their words only, never key hints. The keys work
         // the same, and the Settings page's controls list is where they are shown
-        bool pressed = GUI.Button(rect, KeyCaps.Plain(label), buttonStyle)
+        string words = KeyCaps.Plain(label);
+        var fitted = new GUIStyle(buttonStyle);
+        while (fitted.fontSize > 13 && fitted.CalcSize(new GUIContent(words)).x > rect.width - 24f) fitted.fontSize--;
+        bool pressed = GUI.Button(rect, words, fitted)
                     || (hotkey != KeyCode.None && KeyHotkeys.Pressed(hotkey));
         if (pressed) Sfx.Ui("ui_click");   // sound
         return pressed;
