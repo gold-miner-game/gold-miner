@@ -52,12 +52,13 @@ few new ones in `Localization/eng/menu.json`.
 
 ## 4. The shops' art
 
-- **Music store** (`MusicStorePanel.cs`): a gramophone shop where the gramophone does the work, one record in
-  focus at a time (never the whole list at once). A crate holds the records; one sleeve stands up in it, the next
-  ones' edges behind; [A] / [D] flip. [Enter] on a record you own takes it out of its sleeve onto the gramophone:
-  it turns, notes drift from the horn, that song plays (`Pick`). A record you don't own shows its price and
-  [Enter] buys it. The first sleeve is the house record, the game's own songs (a gold coin label, the game's
-  name), and [Q] / [R] skip its tracks. No radio and no button strip. The buy / pick / save rules are untouched.
+- **Music store** (`MusicStorePanel.cs`): a record shop where selling comes first. The record cabinet shows three
+  records at a time on its shelf (a sleeve with the name, the price under it); [A] / [D] walk along them and on to
+  the next three, with page dots showing how many more there are to explore. It opens on a record for sale. The
+  chosen record lifts, with its button under the cabinet: Buy (then it plays) or Play. The gramophone stands at
+  the side and plays what you own: the record flies over, turns, notes drift from its horn. The first record is
+  the house record (the game's own songs, a gold coin label); [Q] / [R] skip its tracks. No radio, no button
+  strip. The buy / pick / save rules are untouched.
 - **Costume room** (`CostumeRoom`): the art dresses the room's spots in the same paper-craft pieces:
   `Art/Store/CabinetTailor` (the display: the costume on offer on its shelf, one at a time even when a hero
   has several),

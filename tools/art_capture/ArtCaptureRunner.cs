@@ -263,6 +263,7 @@ public class ArtCaptureRunner : MonoBehaviour
                 if (store != null && MusicLibrary.Songs.Count > 0)
                 {
                     typeof(MusicStorePanel).GetField("keyRow", Private)?.SetValue(store, 0);
+                    typeof(MusicStorePanel).GetField("opened", Private)?.SetValue(store, true);   // stay on it (not the first record for sale)
                     MusicLibrary.Song first = MusicLibrary.Songs[0];
                     if (!MusicLibrary.IsOwned(first.id)) store.Buy(first);
                     store.Pick(first.id);
