@@ -4,13 +4,16 @@ using UnityEngine.SceneManagement;
 
 // Art: dresses the costume shop's walkable room (CostumeRoom) in the item store's paper-craft look. The room's
 // spots are plain named objects (Costume Counter, Mannequin, Fitting Booth); this adds the pictures and moves
-// their labels under them, nothing else:
-//   - the counter: the tailor's cabinet (Art/Store/CabinetTailor) with the costume on offer on its shelf, the
-//     hero wearing it (HeroPortraits). One at a time, never every skin at once: with several, the room shows the
-//     one it offers now
-//   - the mannequin: a crate with your hero in the costume standing on it
-//   - the fitting box: the paper booth (Art/Store/FittingBooth); when it puts a costume on or takes it off
+// their labels under them, nothing else. Built for several skins per hero, showing few at a time:
+//   - the counter: the tailor's cabinet (Art/Store/CabinetTailor) SELLS. Its shelf holds only the skins of your
+//     hero you don't own, three at a time (the hero wearing each, HeroPortraits) with a price under each. The one
+//     in focus (the room's Offer) stands bigger and lifted; page dots under the cabinet show there are more
+//   - the rail by the fitting box (Art/Store/ClothesRail) holds the skins you own, each on a hanger; the one you
+//     wear is on you, so its hanger is empty. More than the rail's four hangers: dots, as on the cabinet
+//   - the mannequin: a crate with your hero in the skin in focus standing on it
+//   - the fitting box: the paper booth (Art/Store/FittingBooth); when it puts a skin on or takes it off
 //     (CostumeRoom.Changed) it rattles on the stop-motion beat with a puff of smoke and sparkles
+// The shelf and rail restock themselves when what you own, wear or have in focus changes.
 // The props sit under the player (a top-down room: you walk in front of them). Art only: no colliders.
 public class PaperCostumeRoom : MonoBehaviour
 {
@@ -22,6 +25,15 @@ public class PaperCostumeRoom : MonoBehaviour
     float changedAt = -10f;
     Vector3 smokeScale = Vector3.one;
     readonly List<(SpriteRenderer r, int champ, string id, float height)> waiting = new List<(SpriteRenderer, int, string, float)>();
+    SpriteRenderer cabinet, rail, mannequinHero;
+    Transform stock, wardrobe;
+    string shown;
+
+    // capture only: pretend the hero has this many more skins (copies of the real one), the first `PreviewOwned`
+    // of them owned, to check the room with many skins before they exist
+    public static int PreviewSkins, PreviewOwned;
+
+    struct Skin { public string id, look; public int price; public bool owned, worn; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Install()
@@ -55,43 +67,151 @@ public class PaperCostumeRoom : MonoBehaviour
             if (t is RenderTexture rt) { w.r.sprite = ToSprite(rt); Fit(w.r, w.height); waiting.RemoveAt(i); }
         }
         if (booth != null) Rattle();
+        if (room != null && room == dressed) Restock(room);
+    }
+
+    // this hero's skins: the room's catalogue rows (and the capture's pretend ones)
+    static List<Skin> SkinsOf(CostumeRoom room)
+    {
+        var list = new List<Skin>();
+        foreach (CostumeShop.Offer o in CostumeShop.Offers())
+            if (o.hero == room.Hero)
+                list.Add(new Skin { id = o.id, look = o.id, price = o.price, owned = CostumeShop.Owns(o.hero, o.id), worn = CostumeShop.IsWorn(o.hero, o.id) });
+        if (list.Count > 0)
+            for (int i = 0; i < PreviewSkins; i++)
+                list.Add(new Skin { id = list[0].id + "~" + i, look = list[0].look, price = list[0].price + 500 * (i + 1), owned = i < PreviewOwned });
+        return list;
+    }
+
+    // the cabinet's shelf (skins for sale) and the rail (skins you own), rebuilt when either changes
+    void Restock(CostumeRoom room)
+    {
+        List<Skin> skins = SkinsOf(room);
+        string focus = room.Offer.HasValue ? room.Offer.Value.id : "";
+        var sig = new System.Text.StringBuilder(focus);
+        foreach (Skin k in skins) sig.Append('|').Append(k.id).Append(k.owned ? 'o' : '-').Append(k.worn ? 'w' : '-');
+        if (sig.ToString() == shown) return;
+        shown = sig.ToString();
+        int champ = ChampionOf(room.Hero);
+        var forSale = skins.FindAll(k => !k.owned);
+        var mine = skins.FindAll(k => k.owned);
+
+        // the shelf: three for sale at a time, the one in focus bigger and lifted
+        if (stock != null) Destroy(stock.gameObject);
+        if (cabinet != null)
+        {
+            stock = new GameObject("Stock").transform;
+            stock.SetParent(cabinet.transform.parent, false);
+            Bounds cb = cabinet.bounds;
+            float w = cb.size.x, h = cb.size.y;
+            int at = Mathf.Max(0, forSale.FindIndex(k => k.id == focus));
+            const int PerPage = 3;
+            int page = at / PerPage, pages = (forSale.Count + PerPage - 1) / PerPage;
+            float shelfY = cb.max.y - h * PaperShop.ShelfTop;
+            int onPage = Mathf.Min(PerPage, forSale.Count - page * PerPage);
+            for (int i = 0; i < onPage; i++)
+            {
+                Skin k = forSale[page * PerPage + i];
+                bool inFocus = page * PerPage + i == at;
+                float x = cb.min.x + w * (PaperShop.InsideLeft + (i + (PerPage - onPage) * 0.5f + 0.5f) * (PaperShop.InsideRight - PaperShop.InsideLeft) / PerPage);
+                float y = shelfY + (inFocus ? h * 0.04f : 0f);
+                SpriteRenderer hero = Child(stock, "Skin for sale", new Vector3(x, y, 0f), inFocus ? -2 : -3);
+                waiting.Add((hero, champ, k.look, h * (inFocus ? 0.5f : 0.36f)));
+                Tag(stock, "$" + k.price.ToString("N0"), new Vector3(x, shelfY - h * 0.09f, 0f), inFocus ? 1.6f : 1.25f, inFocus);
+            }
+            Dots(stock, pages, page, new Vector3(cb.center.x, cb.min.y - 0.12f, 0f));
+        }
+
+        // the rail: what you own, one per hanger (the worn one's hanger empty, it's on you)
+        if (wardrobe != null) Destroy(wardrobe.gameObject);
+        if (rail != null)
+        {
+            wardrobe = new GameObject("Wardrobe").transform;
+            wardrobe.SetParent(rail.transform.parent, false);
+            // ALL your skins on show at once (nothing new to read, so no burden): four to a rail, more rails to its
+            // below when you own more than four
+            Bounds rb = rail.bounds;
+            int rails = Mathf.Max(1, (mine.Count + RailHooks.Length - 1) / RailHooks.Length);
+            for (int r = 0; r < rails; r++)
+            {
+                Vector3 shift = new Vector3(0f, -r * (rb.size.y + 0.35f), 0f);
+                if (r > 0)
+                {
+                    SpriteRenderer extra = Child(wardrobe, "More rail", rail.transform.position + shift, -4);
+                    extra.sprite = rail.sprite; extra.transform.localScale = rail.transform.lossyScale;
+                }
+                for (int i = 0; i < RailHooks.Length; i++)
+                {
+                    int n = r * RailHooks.Length + i;
+                    if (n >= mine.Count) break;
+                    if (mine[n].worn) continue;   // it's on you: an empty hanger
+                    float x = rb.min.x + rb.size.x * RailHooks[i];
+                    float hang = rb.max.y - rb.size.y * RailHangY;
+                    float tall = rb.size.y * 0.62f;
+                    SpriteRenderer hero = Child(wardrobe, "Skin you own", new Vector3(x, hang - tall * 0.74f, 0f) + shift, -3);
+                    waiting.Add((hero, champ, mine[n].look, tall));
+                }
+            }
+        }
+
+        // the mannequin wears the skin in focus
+        if (mannequinHero != null)
+        {
+            Skin? f = null;
+            foreach (Skin k in skins) if (k.id == focus) f = k;
+            if (f.HasValue) waiting.Add((mannequinHero, champ, f.Value.look, 1.5f));
+        }
+    }
+
+    // where the rail picture's hangers are (fractions of its width), and how far down they hang
+    static readonly float[] RailHooks = { 0.193f, 0.397f, 0.6f, 0.804f };
+    const float RailHangY = 0.21f;
+
+    // a price under a skin on the shelf: gold, bigger for the one in focus
+    static void Tag(Transform parent, string text, Vector3 at, float size, bool focus)
+    {
+        var t = new GameObject("Price").AddComponent<TMPro.TextMeshPro>();
+        t.transform.SetParent(parent, false);
+        t.transform.position = at;
+        t.text = text;
+        t.fontSize = size;
+        t.fontStyle = focus ? TMPro.FontStyles.Bold : TMPro.FontStyles.Normal;
+        t.color = new Color(1f, 0.82f, 0.36f);
+        t.alignment = TMPro.TextAlignmentOptions.Center;
+        t.rectTransform.sizeDelta = new Vector2(0.9f, 0.4f);
+        t.sortingOrder = 41;
+    }
+
+    // page dots: only when there is more than one page
+    static void Dots(Transform parent, int pages, int page, Vector3 at)
+    {
+        if (pages < 2) return;
+        Sprite dot = ArtLibrary.Get("Fx/Ring");
+        for (int p = 0; p < pages; p++)
+        {
+            SpriteRenderer d = Child(parent, "Page dot", at + new Vector3((p - (pages - 1) * 0.5f) * 0.28f, 0f, 0f), 41);
+            d.sprite = dot; Fit(d, 0.16f, true);
+            d.color = p == page ? new Color(1f, 0.82f, 0.36f) : new Color(0.55f, 0.45f, 0.35f);
+        }
     }
 
     void Dress(CostumeRoom room)
     {
         dressed = room;
         booth = null; puff = null; sparkles.Clear(); waiting.Clear();
-        int champ = ChampionOf(room.Hero);
-        // one costume in focus at a time (never every skin at once): the one the room offers now
-        var mine = new List<CostumeShop.Offer>();
-        if (room.Offer.HasValue) mine.Add(room.Offer.Value);
-
-        // the counter: the tailor's cabinet, every costume of your hero on its shelf
+        shown = null;
+        // the counter: the tailor's cabinet (its shelf is stocked by Restock)
         GameObject counter = GameObject.Find("Costume Counter");
-        SpriteRenderer cab = Prop(counter, "Store/CabinetTailor", 1.6f, true, -4);   // by height: clear of the wall behind it
-        if (cab != null)
-        {
-            float w = cab.bounds.size.x, h = cab.bounds.size.y;
-            int n = Mathf.Max(1, Mathf.Min(mine.Count, 5));
-            int perRow = n == 1 ? 1 : Mathf.Max(3, n);
-            float shelfY = cab.bounds.max.y - h * PaperShop.ShelfTop;
-            float size = h * (n == 1 ? 0.5f : n <= 3 ? 0.42f : 0.32f);
-            for (int i = 0; i < mine.Count && i < 5; i++)
-            {
-                float x = cab.bounds.min.x + w * (PaperShop.InsideLeft + (i + (perRow - n) * 0.5f + 0.5f) * (PaperShop.InsideRight - PaperShop.InsideLeft) / perRow);
-                SpriteRenderer hero = Child(counter.transform, "Costume on show", new Vector3(x, shelfY, 0f), -3);
-                waiting.Add((hero, champ, mine[i].id, size));
-            }
-            Label(counter, cab.bounds.min.y - 0.25f);
-        }
+        cabinet = Prop(counter, "Store/CabinetTailor", 1.6f, true, -4);   // by height: clear of the wall behind it
+        if (cabinet != null) Label(counter, cabinet.bounds.min.y - 0.4f);
 
-        // the mannequin: your hero in the costume, on a crate
+        // the mannequin: your hero in the skin in focus, on a crate
         GameObject mannequin = GameObject.Find("Mannequin");
         SpriteRenderer crate = Prop(mannequin, "Props/Crate", 0.9f, false, -4);
-        if (crate != null && mine.Count > 0)
+        mannequinHero = null;
+        if (crate != null && room.HasCostume)
         {
-            SpriteRenderer hero = Child(mannequin.transform, "Mannequin hero", new Vector3(crate.bounds.center.x, crate.bounds.max.y - 0.08f, 0f), -3);
-            waiting.Add((hero, champ, mine[0].id, 1.5f));
+            mannequinHero = Child(mannequin.transform, "Mannequin hero", new Vector3(crate.bounds.center.x, crate.bounds.max.y - 0.08f, 0f), -3);
             Label(mannequin, crate.bounds.min.y - 0.25f);
         }
 
@@ -102,6 +222,17 @@ public class PaperCostumeRoom : MonoBehaviour
         {
             booth = b.transform;
             Label(boothSpot, b.bounds.min.y - 0.25f);
+            // the rail of skins you own, to the booth's left
+            rail = null;
+            Sprite rs = ArtLibrary.Get("Store/ClothesRail");
+            if (rs != null)
+            {
+                rail = Child(boothSpot.transform, "Rail", boothSpot.transform.position, -4);
+                rail.sprite = rs;
+                float k = 1.35f / Mathf.Max(0.0001f, rs.bounds.size.y);
+                rail.transform.localScale = new Vector3(k, k, 1f);
+                rail.transform.position = boothSpot.transform.position + new Vector3(-b.bounds.size.x * 0.5f - rs.bounds.size.x * k * 0.5f - 0.15f, -rs.bounds.min.y * k - 0.35f, 0f);
+            }
             Sprite sm = ArtLibrary.Get("Fx/Smoke"), sp = ArtLibrary.Get("Fx/Sparkle");
             puff = new GameObject("Booth puff").transform;
             puff.SetParent(boothSpot.transform, false);

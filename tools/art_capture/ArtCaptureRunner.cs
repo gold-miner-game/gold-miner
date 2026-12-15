@@ -258,6 +258,23 @@ public class ArtCaptureRunner : MonoBehaviour
             case "musicstore":  // the music store panel (the radio picked, nothing bought)
                 MusicStorePanel.Show(null, null);
                 break;
+            case "costumemany":   // the costume room as if the hero had 8 skins, 5 owned: 3 for sale on the cabinet, all owned on rails
+                PaperCostumeRoom.PreviewSkins = 7;
+                PaperCostumeRoom.PreviewOwned = 5;
+                break;
+            case "musicmine":   // the music store with most records owned (all but three): your records all on the plank
+                {
+                    var owned = typeof(MusicLibrary).GetProperty("Owned", Private | System.Reflection.BindingFlags.Static)?.GetValue(null) as System.Collections.Generic.HashSet<string>;
+                    if (owned != null) for (int i = 0; i < MusicLibrary.Songs.Count - 3; i++) owned.Add(MusicLibrary.Songs[i].id);
+                    var shop = MusicStorePanel.Show(null, null);
+                    if (shop != null)
+                    {
+                        typeof(MusicStorePanel).GetField("opened", Private)?.SetValue(shop, true);
+                        typeof(MusicStorePanel).GetField("onShelf", Private)?.SetValue(shop, false);
+                        typeof(MusicStorePanel).GetField("crateAt", Private)?.SetValue(shop, 3);
+                    }
+                }
+                break;
             case "musicplay":   // the music store, flipped to its first song (free), played: the record flies onto the gramophone
                 var store = MusicStorePanel.Show(null, null);
                 if (store != null && MusicLibrary.Songs.Count > 0)
@@ -273,7 +290,7 @@ public class ArtCaptureRunner : MonoBehaviour
                     t.GetField("newRecord", Private)?.SetValue(store, first.id);
                     t.GetField("pendingPick", Private)?.SetValue(store, first.id);
                     t.GetField("playAt", Private)?.SetValue(store, Time.unscaledTime);
-                    t.GetField("playFrom", Private)?.SetValue(store, new Rect(ScreenFrame.GuiWidth * 0.8f, ScreenFrame.GuiHeight * 0.55f, 150f, 150f));
+                    t.GetField("playFrom", Private)?.SetValue(store, new Rect(ScreenFrame.GuiWidth * 0.5f, ScreenFrame.GuiHeight * 0.83f, 96f, 96f));
                 }
                 break;
             case "needle":   // the sprint-stab cat's look (no gameplay yet): its review cycle beside the player (film it on world_map: no hooks there)

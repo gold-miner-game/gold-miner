@@ -227,14 +227,12 @@ public class MusicStorePanel : MonoBehaviour
         else if (picked == null && SoundDirector.CanSkip && KeyHotkeys.Pressed(KeyCode.Q)) { SoundDirector.PreviousSong(); Sfx.Ui("ui_click"); }
         else if (picked == null && SoundDirector.CanSkip && KeyHotkeys.Pressed(KeyCode.R)) { SoundDirector.NextSong(); Sfx.Ui("ui_click"); }
 
-        // the gramophone, and your crate beside it
+        // the gramophone, beside the shop's cabinet
         if (gramophoneArt == null) { Sprite gs = ArtLibrary.Get("Store/Gramophone"); gramophoneArt = gs != null ? gs.texture : Texture2D.blackTexture; }
         float gh = H * 0.5f, gw = gh * Mathf.Max(1, gramophoneArt.width) / Mathf.Max(1, gramophoneArt.height);
         var g = new Rect(cab.xMax + 66f, cab.yMax - gh, gw, gh);
         if (gramophoneArt != Texture2D.blackTexture) GUI.DrawTexture(g, gramophoneArt, ScaleMode.ScaleToFit, true);
         var platter = new Rect(g.x + g.width * 0.28f, g.y + g.height * 0.668f, g.width * 0.55f, g.height * 0.055f);
-        var crateSleeve = new Rect(g.xMax + 26f, cab.yMax - 210f, 150f, 150f);
-        var crateBox = new Rect(crateSleeve.center.x - 95f, crateSleeve.y + crateSleeve.height * 0.8f, 190f, cab.yMax - (crateSleeve.y + crateSleeve.height * 0.8f));
 
         // the play sequence
         int seq = playAt < 0f ? -1 : Mathf.FloorToInt((Time.unscaledTime - playAt) * StopMotion.Pose);
@@ -281,43 +279,49 @@ public class MusicStorePanel : MonoBehaviour
         if (chevronArt == null) { Sprite ch = ArtLibrary.Get("Fx/Chevron"); chevronArt = ch != null ? ch.texture : Texture2D.blackTexture; }
         if (onShelf && shelfAt > 0) Arrow(new Rect(cab.x - 82f, cab.center.y - 34f, 68f, 68f), false, "[A]", stock.Count, mine.Count, -1);
         if (onShelf && shelfAt < stock.Count - 1) Arrow(new Rect(cab.xMax + 4f, cab.center.y - 34f, 60f, 60f), true, "[D]", stock.Count, mine.Count, 1);
-        for (int p2 = 0; p2 < pages && stock.Count > 0; p2++)
+        for (int p2 = 0; p2 < pages && pages > 1; p2++)
         {
             Color was = GUI.color; GUI.color = p2 == page ? Gold : new Color(0.6f, 0.5f, 0.38f);
             GUI.DrawTexture(new Rect(cab.center.x - pages * 11f + p2 * 22f, cab.yMax + 10f, 12f, 12f), Texture2D.whiteTexture);
             GUI.color = was;
         }
 
-        // your crate: one sleeve up front (the next ones' edges behind), the crate's front over its lower part
-        bool clickedCrate = false;
-        for (int e = 2; e >= 1; e--)
+        // your records: ALL of them at once on a plank along the bottom (nothing new to read there, so no burden):
+        // the house record first, then every record you bought. The one in focus lifts and carries [Enter]; the
+        // one on the gramophone has an empty sleeve and "Playing" under it
+        bool clickedMine = false;
+        float sz = Mathf.Min(96f, (W - 80f) / Mathf.Max(1, mine.Count) - 8f), gap = sz + 8f;
+        float ledge = H * 0.965f, left = W * 0.5f - gap * mine.Count * 0.5f + 4f;
+        if (plankArt == null) { Sprite pl = ArtLibrary.Get("Props/Plank"); plankArt = pl != null ? pl.texture : Texture2D.blackTexture; }
+        var plank = new Rect(left - 30f, ledge - 8f, gap * mine.Count + 52f, 34f);
+        if (plankArt != Texture2D.blackTexture) GUI.DrawTexture(plank, plankArt, ScaleMode.StretchToFill, true);
+        else { Color was = GUI.color; GUI.color = new Color(0.42f, 0.3f, 0.2f); GUI.DrawTexture(plank, Texture2D.whiteTexture); GUI.color = was; }
+        Rect focusMine = default;
+        string pickedMine = null;
+        for (int i = 0; i < mine.Count; i++)
         {
-            if (crateAt + e >= mine.Count) continue;
-            var edge = new Rect(crateSleeve.x + e * 10f, crateSleeve.y + e * 8f, crateSleeve.width, crateSleeve.height);
-            Color was = GUI.color; GUI.color = SleeveColour(mine[crateAt + e]) * new Color(0.8f, 0.8f, 0.8f, 1f);
-            GUI.Box(edge, GUIContent.none, stripStyle);
-            GUI.color = was;
+            string id = mine[i];
+            bool isFocus = !onShelf && i == crateAt;
+            var r = new Rect(left + i * gap, ledge - sz - (isFocus ? 12f : 0f), sz, sz);
+            bool onGram = busy ? newRecord == id && seq >= Lift : id == (picked ?? "") || onTable == id;
+            string title = id == "" ? Loc.T("menu.oinky_oinky") : (MusicLibrary.Find(id) != null ? MusicLibrary.Find(id).title : id);
+            Sleeve(r, id, title, isFocus || onShelf, onGram, true);
+            if (isFocus) { PaperShop.Mark(r); focusMine = r; pickedMine = id; }
+            if (GUI.Button(r, GUIContent.none, GUIStyle.none))
+            {
+                if (isFocus) clickedMine = true;
+                else { onShelf = false; crateAt = i; flipAt = Time.unscaledTime; Sfx.Ui("ui_click"); }
+            }
+            if (id == (picked ?? "") && !busy) GUI.Label(new Rect(r.x - 20f, r.y - 30f, r.width + 40f, 28f), Loc.T("music.playing"), priceKey);
         }
-        string front = mine[crateAt];
-        var cs = crateSleeve;
-        if (!onShelf) cs.y -= 12f;
-        string frontTitle = front == "" ? Loc.T("menu.oinky_oinky") : (MusicLibrary.Find(front) != null ? MusicLibrary.Find(front).title : front);
-        // its record is out of the sleeve while it's on its way to, or on, the gramophone
-        bool frontOut = busy ? newRecord == front && seq >= Lift : front == (picked ?? "") || onTable == front;
-        Sleeve(cs, front, frontTitle, !onShelf, frontOut, true);
-        if (GUI.Button(cs, GUIContent.none, GUIStyle.none)) { if (!onShelf) clickedCrate = true; else { onShelf = false; Sfx.Ui("ui_click"); } }
-        if (crateArt == null) { Sprite cr = ArtLibrary.Get("Props/Crate"); crateArt = cr != null ? cr.texture : Texture2D.blackTexture; }
-        if (crateArt != Texture2D.blackTexture) GUI.DrawTexture(crateBox, crateArt, ScaleMode.StretchToFill, true);
-        bool frontPlaying = front == (picked ?? "");
-        string crateState = frontPlaying ? Loc.T("music.playing") : Loc.T("music.pick");
-        if (!onShelf && !frontPlaying) KeyCaps.Draw(new Rect(crateBox.center.x - 110f, crateBox.yMax + 6f, 220f, 40f), crateState + " [Enter]", priceKey);
-        else GUI.Label(new Rect(crateBox.x - 20f, crateBox.yMax + 6f, crateBox.width + 40f, 34f), frontPlaying ? Loc.T("music.playing") : "", priceKey);
-        // flipping through your crate: small chevrons on the crate's front
-        if (!onShelf && crateAt > 0) Arrow(new Rect(crateBox.x + 6f, crateBox.center.y - 20f, 40f, 40f), false, "", stock.Count, mine.Count, -1);
-        if (!onShelf && crateAt < mine.Count - 1) Arrow(new Rect(crateBox.xMax - 46f, crateBox.center.y - 20f, 40f, 40f), true, "", stock.Count, mine.Count, 1);
-        // moving between the shop's shelf and your crate
-        if (stock.Count > 0 && onShelf) KeyCaps.Draw(new Rect(crateBox.x - 20f, crateSleeve.y - 70f, crateBox.width + 40f, 40f), "[S]", keyStyle);
-        if (stock.Count > 0 && !onShelf) KeyCaps.Draw(new Rect(cab.center.x - 60f, cab.yMax + 30f, 120f, 40f), "[W]", keyStyle);
+        if (focusMine.width > 0f && pickedMine != (picked ?? ""))
+            KeyCaps.Draw(new Rect(focusMine.center.x - 100f, focusMine.y - 46f, 200f, 40f), Loc.T("music.pick") + " [Enter]", priceKey);
+        // moving between the shop's shelf and your records
+        if (stock.Count > 0) KeyCaps.Draw(new Rect(plank.xMax + 4f, ledge - 52f, 70f, 40f), onShelf ? "[S]" : "[W]", keyStyle);
+        bool frontPlaying = pickedMine == null || pickedMine == (picked ?? "");
+        string front = pickedMine ?? "";
+        var cs = focusMine;
+        bool clickedCrate = clickedMine;
 
         // Enter / a click on the chosen record: buy it from the shelf (then it plays), or play it from your crate
         if ((enter || clickedShelf || clickedCrate) && playAt < 0f)
@@ -458,7 +462,7 @@ public class MusicStorePanel : MonoBehaviour
     bool onShelf = true; int shelfAt, crateAt;   // art: browsing the shop's shelf, or your crate
     Rect boughtFrom;
     float playAt = -1f; Rect playFrom; string oldRecord, newRecord, pendingPick;   // art: the play sequence
-    Texture armArt; GUIStyle priceKey;
+    Texture armArt, plankArt; GUIStyle priceKey;
 
     // the tonearm: turns about its pivot at the gramophone's right; down = 1 rests the needle on the record's edge,
     // 0 parks it off to the side. bump: the needle's little drop onto the record

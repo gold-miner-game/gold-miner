@@ -52,19 +52,37 @@ few new ones in `Localization/eng/menu.json`.
 
 ## 4. The shops' art
 
+The rule both shops follow: **new things are shown a few at a time; things you own are all shown at once.**
+New things carry information to read (name, price), so a few at a time keeps that light. Things you own are
+already known, so seeing all of them is no burden.
+
 - **Music store** (`MusicStorePanel.cs`): a record shop. The record cabinet sells: it holds only records you
-  don't own, three at a time (sleeve, name, price); [A] / [D] browse and turn the page (page dots show how many
-  more). The chosen record carries its price with [Enter]: Enter or a click buys it, with no separate button. A bought
-  record leaves the shelf. Your records (the house record, then everything bought) live in your crate beside the
-  gramophone; [W] / [S] move between shelf and crate, [A] / [D] flip the crate, Enter plays the front record.
+  don't own, three at a time (sleeve, name, price); [A] / [D] browse and turn the page (page dots when there are
+  more). The chosen record carries its price with [Enter]: Enter or a click buys it, with no separate button. A
+  bought record leaves the shelf. **Your records are all on a plank along the bottom** (the house record, then
+  everything bought); [S] / [W] move between the cabinet and your plank, [A] / [D] choose, Enter plays.
   Playing works like a real gramophone: the tonearm (`Art/Store/Tonearm`) lifts off, the record comes out of its
   sleeve and is laid on the turntable, it spins, the arm swings back and the needle drops; only then does
-  `Pick` switch the song, and notes drift from the horn. [Q] / [R] skip the house record's tracks. The buy, pick
-  and save rules are untouched.
-- **Costume room** (`CostumeRoom`): the art dresses the room's spots in the same paper-craft pieces:
-  `Art/Store/CabinetTailor` (the display: the costume on offer on its shelf, one at a time even when a hero
-  has several),
-  `FittingBooth` (the fitting box, rattling with a puff on `CostumeRoom.Changed`) and a paper counter.
+  `Pick` switch the song, and notes drift from the horn. The record playing leaves an empty sleeve with
+  "Playing" over it. [Q] / [R] skip the house record's tracks. The buy, pick and save rules are untouched.
+- **Costume room** (`CostumeRoom`, dressed by `Art/PaperCostumeRoom.cs`), ready for several skins per hero:
+  - the tailor's cabinet (`Art/Store/CabinetTailor`) sells: only the hero's skins you don't own, three at a
+    time, a price under each; the one in focus (`room.Offer`) stands bigger and lifted; page dots when more
+  - a clothes rail (`Art/Store/ClothesRail`) beside the fitting box holds **every skin you own**, four to a
+    rail, more rails below; the skin you wear leaves its hanger empty
+  - the mannequin wears the skin in focus; the fitting box rattles with a puff on `CostumeRoom.Changed`
+  - the art restocks by itself when the offer, what you own, or what you wear changes
+
+### For gameplay (Butian): choosing between several skins
+Today `CostumeRoom` takes the first catalogue row for the hero as its single `Offer`. The art is ready for more
+skins, so when a hero gets a second one, please:
+1. At the counter, let [A] / [D] (and the arrow keys) move `Offer` through the hero's skins **you don't own**
+   (the cabinet shows them three to a page and follows `Offer`).
+2. At the fitting box, let [A] / [D] choose among the skins **you own** (the rail) and Enter wear or take off the
+   chosen one; keep firing `Changed(hero, id)`.
+3. Keep the hint text saying the chosen skin's name and price.
+The art needs no new API for this: it reads `CostumeShop.Offers()`, `Owns`, `IsWorn` and `room.Offer`. (A focus
+for the rail could later be an `int Hanger` property; the art would lift that hanger's skin.)
 
 **An idea for audio:** let the gramophone play a short preview of the record you're looking at before you buy
 it. As a player, that's what I'd want most from a music shop.
