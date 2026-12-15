@@ -258,6 +258,18 @@ public class ArtCaptureRunner : MonoBehaviour
             case "musicstore":  // the music store panel (the radio picked, nothing bought)
                 MusicStorePanel.Show(null, null);
                 break;
+            case "musicplay":   // the music store, flipped to its first song (free), played: the record flies onto the gramophone
+                var store = MusicStorePanel.Show(null, null);
+                if (store != null && MusicLibrary.Songs.Count > 0)
+                {
+                    typeof(MusicStorePanel).GetField("keyRow", Private)?.SetValue(store, 0);
+                    MusicLibrary.Song first = MusicLibrary.Songs[0];
+                    if (!MusicLibrary.IsOwned(first.id)) store.Buy(first);
+                    store.Pick(first.id);
+                    typeof(MusicStorePanel).GetField("dropAt", Private)?.SetValue(store, Time.unscaledTime);
+                    typeof(MusicStorePanel).GetField("dropFrom", Private)?.SetValue(store, new Rect(ScreenFrame.GuiWidth * 0.735f - 130f, ScreenFrame.GuiHeight * 0.2f, 260f, 260f));
+                }
+                break;
             case "needle":   // the sprint-stab cat's look (no gameplay yet): its review cycle beside the player (film it on world_map: no hooks there)
                 var who = FindFirstObjectByType<PlayerCharacter>();
                 if (who != null)

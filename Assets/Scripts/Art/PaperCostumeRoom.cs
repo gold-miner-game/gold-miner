@@ -5,8 +5,9 @@ using UnityEngine.SceneManagement;
 // Art: dresses the costume shop's walkable room (CostumeRoom) in the item store's paper-craft look. The room's
 // spots are plain named objects (Costume Counter, Mannequin, Fitting Booth); this adds the pictures and moves
 // their labels under them, nothing else:
-//   - the counter: the tailor's cabinet (Art/Store/CabinetTailor); every costume of your hero stands on its
-//     shelf, the hero wearing it (HeroPortraits), so the shop has room for several skins per hero
+//   - the counter: the tailor's cabinet (Art/Store/CabinetTailor) with the costume on offer on its shelf, the
+//     hero wearing it (HeroPortraits). One at a time, never every skin at once: with several, the room shows the
+//     one it offers now
 //   - the mannequin: a crate with your hero in the costume standing on it
 //   - the fitting box: the paper booth (Art/Store/FittingBooth); when it puts a costume on or takes it off
 //     (CostumeRoom.Changed) it rattles on the stop-motion beat with a puff of smoke and sparkles
@@ -61,8 +62,9 @@ public class PaperCostumeRoom : MonoBehaviour
         dressed = room;
         booth = null; puff = null; sparkles.Clear(); waiting.Clear();
         int champ = ChampionOf(room.Hero);
+        // one costume in focus at a time (never every skin at once): the one the room offers now
         var mine = new List<CostumeShop.Offer>();
-        foreach (CostumeShop.Offer o in CostumeShop.Offers()) if (o.hero == room.Hero) mine.Add(o);
+        if (room.Offer.HasValue) mine.Add(room.Offer.Value);
 
         // the counter: the tailor's cabinet, every costume of your hero on its shelf
         GameObject counter = GameObject.Find("Costume Counter");

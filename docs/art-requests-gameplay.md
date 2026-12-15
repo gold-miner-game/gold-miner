@@ -52,14 +52,15 @@ few new ones in `Localization/eng/menu.json`.
 
 ## 4. The shops' art
 
-- **Music store** (`MusicStorePanel.cs`): drawn in the item store's paper-craft look, sharing its frame
-  (`Art/PaperShop.cs`): the mine floor, the felt bar with the wallet, the name and Leave. The radio and the songs
-  stand as records on the record cabinet's shelf and ledge, each with its price. Arrows or WASD pick one; a paper
-  strip under the cabinet shows its name and Buy / Pick. A paper gramophone stands beside the cabinet, and felt
-  notes drift out of its horn while the record you're looking at is the one playing. Its buy, pick and save rules
-  are untouched; it also moves with Left / Right.
+- **Music store** (`MusicStorePanel.cs`): a gramophone shop where the gramophone does the work, one record in
+  focus at a time (never the whole list at once). A crate holds the records; one sleeve stands up in it, the next
+  ones' edges behind; [A] / [D] flip. [Enter] on a record you own takes it out of its sleeve onto the gramophone:
+  it turns, notes drift from the horn, that song plays (`Pick`). A record you don't own shows its price and
+  [Enter] buys it. The first sleeve is the house record, the game's own songs (a gold coin label, the game's
+  name), and [Q] / [R] skip its tracks. No radio and no button strip. The buy / pick / save rules are untouched.
 - **Costume room** (`CostumeRoom`): the art dresses the room's spots in the same paper-craft pieces:
-  `Art/Store/CabinetTailor` (the display: every costume of your hero on its shelf, so a hero can have several),
+  `Art/Store/CabinetTailor` (the display: the costume on offer on its shelf, one at a time even when a hero
+  has several),
   `FittingBooth` (the fitting box, rattling with a puff on `CostumeRoom.Changed`) and a paper counter.
 
 **An idea for audio:** let the gramophone play a short preview of the record you're looking at before you buy
