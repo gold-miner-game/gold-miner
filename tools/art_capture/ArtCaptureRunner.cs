@@ -262,13 +262,18 @@ public class ArtCaptureRunner : MonoBehaviour
                 var store = MusicStorePanel.Show(null, null);
                 if (store != null && MusicLibrary.Songs.Count > 0)
                 {
-                    typeof(MusicStorePanel).GetField("keyRow", Private)?.SetValue(store, 0);
-                    typeof(MusicStorePanel).GetField("opened", Private)?.SetValue(store, true);   // stay on it (not the first record for sale)
                     MusicLibrary.Song first = MusicLibrary.Songs[0];
                     if (!MusicLibrary.IsOwned(first.id)) store.Buy(first);
-                    store.Pick(first.id);
-                    typeof(MusicStorePanel).GetField("dropAt", Private)?.SetValue(store, Time.unscaledTime);
-                    typeof(MusicStorePanel).GetField("dropFrom", Private)?.SetValue(store, new Rect(ScreenFrame.GuiWidth * 0.735f - 130f, ScreenFrame.GuiHeight * 0.2f, 260f, 260f));
+                    // play it from your crate: the arm lifts, the record is laid on, the needle drops
+                    System.Type t = typeof(MusicStorePanel);
+                    t.GetField("opened", Private)?.SetValue(store, true);
+                    t.GetField("onShelf", Private)?.SetValue(store, false);
+                    t.GetField("crateAt", Private)?.SetValue(store, 1);
+                    t.GetField("oldRecord", Private)?.SetValue(store, MusicLibrary.SelectedId ?? "");
+                    t.GetField("newRecord", Private)?.SetValue(store, first.id);
+                    t.GetField("pendingPick", Private)?.SetValue(store, first.id);
+                    t.GetField("playAt", Private)?.SetValue(store, Time.unscaledTime);
+                    t.GetField("playFrom", Private)?.SetValue(store, new Rect(ScreenFrame.GuiWidth * 0.8f, ScreenFrame.GuiHeight * 0.55f, 150f, 150f));
                 }
                 break;
             case "needle":   // the sprint-stab cat's look (no gameplay yet): its review cycle beside the player (film it on world_map: no hooks there)

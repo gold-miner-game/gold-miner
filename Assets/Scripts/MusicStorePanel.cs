@@ -119,6 +119,8 @@ public class MusicStorePanel : MonoBehaviour
         sleeveNote = new GUIStyle(styleStyle) { fontSize = 17, alignment = TextAnchor.MiddleCenter };
         sleevePrice = new GUIStyle(rowStyle) { fontSize = 28, alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
         keyStyle = new GUIStyle(noteStyle) { fontSize = 26 };
+        priceKey = new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+        priceKey.normal.textColor = Gold;
         recordArt = Tex("Music/Record");
         radioArt = Tex("Music/Radio");
         starArt = Tex("Music/Icon_Star");
@@ -185,138 +187,194 @@ public class MusicStorePanel : MonoBehaviour
         GUI.depth = -10;
         if (cardStyle == null) Styles();
 
-        // art: a record shop. Selling comes first: the record cabinet (Art/Store/CabinetRecords) shows three records
-        // at a time on its shelf, each sleeve with its name and its price under it; [A] / [D] walk along them and
-        // past the third the cabinet shows the next three (dots under it say how many more). The chosen record
-        // lifts, with its button under the cabinet: Buy (and it plays), or Play for one you own. The gramophone
-        // stands at the side and plays what you own: the record flies over, turns, notes drift from its horn.
-        // The first record is the house record, the game's own songs (a gold coin label); [Q] / [R] skip its tracks.
+        // art: a record shop. The shop's shelf sells; your records live in your crate by the gramophone.
+        //   - the record cabinet (Art/Store/CabinetRecords) holds only records for sale, three at a time, each sleeve
+        //     with its name and price; [A] / [D] browse and turn to the next three (page dots say how many more).
+        //     The chosen one carries [Enter]: buy it (a click on it too). A bought record leaves the shelf: it goes
+        //     onto the gramophone and from then on lives in your crate
+        //   - your crate (the house record, the game's own songs with a gold coin label, and all you bought), one
+        //     sleeve up front; [A] / [D] flip it, [Enter] plays that record. [W] / [S] move between shelf and crate
+        //   - the gramophone plays like a real one: the arm lifts off what is playing, the record comes out of its
+        //     sleeve and is laid on the turntable, it spins, the arm swings over and the needle drops on the
+        //     record's edge; only then does the song start (Pick) and notes drift from the horn. [Q] / [R] skip
+        //     the house record's tracks
         CrossLevelStatus wallet = CrossLevelStatus.Active;
         if (cabinetArt == null) { Sprite c = ArtLibrary.Get("Store/CabinetRecords"); cabinetArt = c != null ? c.texture : Texture2D.blackTexture; }
         Rect cab = PaperShop.Frame(node != null ? node.displayName : Loc.T("music.music_store"),
-            wallet != null ? wallet.WalletLabel() : "$0", cabinetArt != Texture2D.blackTexture ? cabinetArt : null, out bool leave, 0.4f, 0.6f);
+            wallet != null ? wallet.WalletLabel() : "$0", cabinetArt != Texture2D.blackTexture ? cabinetArt : null, out bool leave, 0.34f, 0.56f);
         if (leave) { Sfx.Ui("ui_click"); Leave(); return; }
         float W = ScreenFrame.GuiWidth, H = ScreenFrame.GuiHeight;
         string picked = MusicLibrary.SelectedId;
         SoundDirector.Song now = SoundDirector.NowPlaying;
         var songs = MusicLibrary.Songs;
-        int count = songs.Count + 1;                        // the house record, then the songs
-        if (!opened)
-        {
-            // walk in on the first page with a record for sale chosen
-            opened = true;
-            for (int i = 0; i < songs.Count; i++) if (!MusicLibrary.IsOwned(songs[i].id) && songs[i].price > 0) { keyRow = i; break; }
-        }
+
+        // the shop's stock and your collection ("" is the house record)
+        var stock = new System.Collections.Generic.List<MusicLibrary.Song>();
+        var mine = new System.Collections.Generic.List<string> { "" };
+        foreach (MusicLibrary.Song song0 in songs) { if (MusicLibrary.IsOwned(song0.id)) mine.Add(song0.id); else stock.Add(song0); }
+        if (!opened) { opened = true; onShelf = stock.Count > 0; crateAt = Mathf.Max(0, mine.IndexOf(picked ?? "")); }
+        if (stock.Count == 0) onShelf = false;
+        shelfAt = Mathf.Clamp(shelfAt, 0, Mathf.Max(0, stock.Count - 1));
+        crateAt = Mathf.Clamp(crateAt, 0, mine.Count - 1);
 
         bool enter = false;
         if (Time.unscaledTime - openedAt < 0.2f) { }
         else if (KeyHotkeys.Pressed(KeyCode.Escape)) { Sfx.Ui("ui_click"); Leave(); return; }
-        else if (KeyHotkeys.Pressed(KeyCode.LeftArrow, KeyCode.A, KeyCode.UpArrow, KeyCode.W)) Flip(-1, count);
-        else if (KeyHotkeys.Pressed(KeyCode.RightArrow, KeyCode.D, KeyCode.DownArrow, KeyCode.S)) Flip(1, count);
+        else if (KeyHotkeys.Pressed(KeyCode.LeftArrow, KeyCode.A)) Step(-1, stock.Count, mine.Count);
+        else if (KeyHotkeys.Pressed(KeyCode.RightArrow, KeyCode.D)) Step(1, stock.Count, mine.Count);
+        else if (KeyHotkeys.Pressed(KeyCode.UpArrow, KeyCode.W, KeyCode.DownArrow, KeyCode.S)) { if (stock.Count > 0) { onShelf = !onShelf; Sfx.Ui("ui_click"); } }
         else if (KeyHotkeys.Pressed(KeyCode.Return, KeyCode.KeypadEnter, KeyCode.E)) enter = true;
         else if (picked == null && SoundDirector.CanSkip && KeyHotkeys.Pressed(KeyCode.Q)) { SoundDirector.PreviousSong(); Sfx.Ui("ui_click"); }
         else if (picked == null && SoundDirector.CanSkip && KeyHotkeys.Pressed(KeyCode.R)) { SoundDirector.NextSong(); Sfx.Ui("ui_click"); }
-        int slot = Mathf.Clamp(keyRow + 1, 0, count - 1);
-        const int PerPage = 3;
-        int page = slot / PerPage, pages = (count + PerPage - 1) / PerPage;
 
-        // the gramophone at the side: what you own plays on it
+        // the gramophone, and your crate beside it
         if (gramophoneArt == null) { Sprite gs = ArtLibrary.Get("Store/Gramophone"); gramophoneArt = gs != null ? gs.texture : Texture2D.blackTexture; }
-        float gh = H * 0.42f, gw = gh * Mathf.Max(1, gramophoneArt.width) / Mathf.Max(1, gramophoneArt.height);
-        var g = new Rect(cab.xMax + 100f, cab.yMax - gh, gw, gh);
+        float gh = H * 0.5f, gw = gh * Mathf.Max(1, gramophoneArt.width) / Mathf.Max(1, gramophoneArt.height);
+        var g = new Rect(cab.xMax + 66f, cab.yMax - gh, gw, gh);
         if (gramophoneArt != Texture2D.blackTexture) GUI.DrawTexture(g, gramophoneArt, ScaleMode.ScaleToFit, true);
         var platter = new Rect(g.x + g.width * 0.28f, g.y + g.height * 0.668f, g.width * 0.55f, g.height * 0.055f);
-        int onPlatter = -1;
-        for (int i = 0; i < songs.Count; i++) if (songs[i].id == picked) onPlatter = i;
-        bool landing = Time.unscaledTime - dropAt < 3f / StopMotion.Pose;
-        if (!landing)
-        {
-            Texture spin = ArtLibrary.RecordFrame(now != null);
-            if (spin != null) GUI.DrawTexture(platter, spin, ScaleMode.StretchToFill, true);
-            if (picked == null || onPlatter < 0) Coin(platter);
-            if (now != null) Notes(g);
-        }
-        if (picked == null && SoundDirector.CanSkip) KeyCaps.Draw(new Rect(g.x, g.yMax + 6f, g.width, 40f), "[Q] [R]", keyStyle);
+        var crateSleeve = new Rect(g.xMax + 26f, cab.yMax - 210f, 150f, 150f);
+        var crateBox = new Rect(crateSleeve.center.x - 95f, crateSleeve.y + crateSleeve.height * 0.8f, 190f, cab.yMax - (crateSleeve.y + crateSleeve.height * 0.8f));
 
-        // the shelf: this page's three records, the chosen one lifted
+        // the play sequence
+        int seq = playAt < 0f ? -1 : Mathf.FloorToInt((Time.unscaledTime - playAt) * StopMotion.Pose);
+        const int Lift = 2, Land = 6, Swing = 8, Drop = 9;
+        if (seq >= Drop && pendingPick != null) { string id = pendingPick == "" ? null : pendingPick; pendingPick = null; Pick(id); }
+        if (seq >= Drop + 1) playAt = -1f;
+        bool busy = seq >= 0 && seq < Drop;
+        string onTable = busy ? (seq >= Land ? newRecord : seq >= Lift ? null : oldRecord) : (picked ?? "");
+        bool spinning = !busy ? now != null : seq >= Land;
+        if (onTable != null)
+        {
+            Texture spin = ArtLibrary.RecordFrame(spinning);
+            if (spin != null) GUI.DrawTexture(platter, spin, ScaleMode.StretchToFill, true);
+            if (onTable == "") Coin(platter);
+        }
+        float down = !busy ? (now != null ? 1f : 0f) : seq < Lift ? 1f - (seq + 1) / (float)Lift : seq < Land ? 0f : seq < Swing ? (seq - Land + 1) / (float)(Swing - Land + 1) : 1f;
+        Tonearm(g, platter, down, busy && seq == Drop - 1);
+        if (!busy && now != null) Notes(g);
+        if (picked == null && SoundDirector.CanSkip && !busy) KeyCaps.Draw(new Rect(g.x, g.y - 6f, g.width, 40f), "[Q] [R]", keyStyle);
+
+        // the shop's shelf: records for sale, three at a time
+        const int PerPage = 3;
         int pose = Mathf.FloorToInt((Time.unscaledTime - flipAt) * StopMotion.Pose);
         float size = cab.height * 0.4f;
-        Rect chosen = default;
+        Rect chosenShelf = default;
+        bool clickedShelf = false;
+        int page = shelfAt / PerPage, pages = Mathf.Max(1, (stock.Count + PerPage - 1) / PerPage);
         for (int i = 0; i < PerPage; i++)
         {
-            int s2 = page * PerPage + i;
-            if (s2 >= count) break;
+            int k = page * PerPage + i;
+            if (k >= stock.Count) break;
             Rect sleeve = PaperShop.Spot(cab, 0, i, PerPage, size);
-            bool isChosen = s2 == slot;
-            if (isChosen) { sleeve.y -= pose < 2 ? 14f : 10f; chosen = sleeve; }
-            Sleeve(sleeve, s2, songs, picked, isChosen);
-            if (GUI.Button(sleeve, GUIContent.none, GUIStyle.none) && !isChosen) { keyRow = s2 - 1; flipAt = Time.unscaledTime; Sfx.Ui("ui_click"); }
+            bool isChosen = onShelf && k == shelfAt;
+            if (isChosen) { sleeve.y -= pose < 2 ? 14f : 10f; chosenShelf = sleeve; }
+            if (busy && newRecord == stock[k].id && seq >= Lift) { }   // out of its sleeve, on its way
+            Sleeve(sleeve, stock[k].id, stock[k].title, isChosen, busy && newRecord == stock[k].id && seq >= Lift);
+            if (GUI.Button(sleeve, GUIContent.none, GUIStyle.none)) { if (isChosen) clickedShelf = true; else { onShelf = true; shelfAt = k; flipAt = Time.unscaledTime; Sfx.Ui("ui_click"); } }
             if (isChosen) PaperShop.Mark(sleeve);
-            string price = s2 == 0 ? (picked == null ? Loc.T("music.playing") : Loc.T("music.owned"))
-                : songs[s2 - 1].id == picked ? Loc.T("music.playing") : MusicLibrary.IsOwned(songs[s2 - 1].id) ? Loc.T("music.owned")
-                : songs[s2 - 1].price <= 0 ? Loc.T("music.free") : "$" + songs[s2 - 1].price.ToString("N0");
-            PaperShop.Price(sleeve, price, isChosen ? 14f : 4f, 22);
+            string price = stock[k].price <= 0 ? Loc.T("music.free") : "$" + stock[k].price.ToString("N0");
+            if (isChosen) KeyCaps.Draw(new Rect(sleeve.center.x - 120f, sleeve.yMax + 10f, 240f, 40f), price + " [Enter]", priceKey);
+            else PaperShop.Price(sleeve, price, 4f, 22);
         }
-        // the cabinet's arrows and the page dots: there is more to explore
+        if (stock.Count == 0 && songs.Count > 0) GUI.Label(new Rect(cab.x, cab.y + cab.height * 0.35f, cab.width, 40f), Loc.T("music.owned"), sleevePrice);
         if (chevronArt == null) { Sprite ch = ArtLibrary.Get("Fx/Chevron"); chevronArt = ch != null ? ch.texture : Texture2D.blackTexture; }
-        if (slot > 0) Arrow(new Rect(cab.x - 82f, cab.center.y - 34f, 68f, 68f), 0f, "[A]", count, -1);
-        if (slot < count - 1) Arrow(new Rect(cab.xMax + 12f, cab.center.y - 34f, 68f, 68f), 180f, "[D]", count, 1);
-        for (int p2 = 0; p2 < pages; p2++)
+        if (onShelf && shelfAt > 0) Arrow(new Rect(cab.x - 82f, cab.center.y - 34f, 68f, 68f), false, "[A]", stock.Count, mine.Count, -1);
+        if (onShelf && shelfAt < stock.Count - 1) Arrow(new Rect(cab.xMax + 4f, cab.center.y - 34f, 60f, 60f), true, "[D]", stock.Count, mine.Count, 1);
+        for (int p2 = 0; p2 < pages && stock.Count > 0; p2++)
         {
             Color was = GUI.color; GUI.color = p2 == page ? Gold : new Color(0.6f, 0.5f, 0.38f);
-            GUI.DrawTexture(new Rect(cab.center.x - pages * 11f + p2 * 22f, cab.yMax + 8f, 12f, 12f), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(cab.center.x - pages * 11f + p2 * 22f, cab.yMax + 10f, 12f, 12f), Texture2D.whiteTexture);
             GUI.color = was;
         }
 
-        // the chosen record's button, under the cabinet
-        bool house = slot == 0;
-        MusicLibrary.Song song = house ? null : songs[slot - 1];
-        bool owned = house || MusicLibrary.IsOwned(song.id);
-        bool isPick = house ? picked == null : picked == song.id;
-        string action = isPick ? null : !owned && song.price > 0 ? Loc.T("music.buy") + "  $" + song.price.ToString("N0") : Loc.T("music.pick");
-        if (action != null && (KeyCaps.Button(new Rect(cab.center.x - 140f, cab.yMax + 28f, 280f, 54f), action + " [Enter]") || enter))
+        // your crate: one sleeve up front (the next ones' edges behind), the crate's front over its lower part
+        bool clickedCrate = false;
+        for (int e = 2; e >= 1; e--)
         {
-            Sfx.Ui("ui_click");
-            bool play = true;
-            if (!house && !owned) { Buy(song); play = MusicLibrary.IsOwned(song.id); if (play) boughtAt = Time.unscaledTime; }
-            if (play)
+            if (crateAt + e >= mine.Count) continue;
+            var edge = new Rect(crateSleeve.x + e * 10f, crateSleeve.y + e * 8f, crateSleeve.width, crateSleeve.height);
+            Color was = GUI.color; GUI.color = SleeveColour(mine[crateAt + e]) * new Color(0.8f, 0.8f, 0.8f, 1f);
+            GUI.Box(edge, GUIContent.none, stripStyle);
+            GUI.color = was;
+        }
+        string front = mine[crateAt];
+        var cs = crateSleeve;
+        if (!onShelf) cs.y -= 12f;
+        string frontTitle = front == "" ? Loc.T("menu.oinky_oinky") : (MusicLibrary.Find(front) != null ? MusicLibrary.Find(front).title : front);
+        // its record is out of the sleeve while it's on its way to, or on, the gramophone
+        bool frontOut = busy ? newRecord == front && seq >= Lift : front == (picked ?? "") || onTable == front;
+        Sleeve(cs, front, frontTitle, !onShelf, frontOut, true);
+        if (GUI.Button(cs, GUIContent.none, GUIStyle.none)) { if (!onShelf) clickedCrate = true; else { onShelf = false; Sfx.Ui("ui_click"); } }
+        if (crateArt == null) { Sprite cr = ArtLibrary.Get("Props/Crate"); crateArt = cr != null ? cr.texture : Texture2D.blackTexture; }
+        if (crateArt != Texture2D.blackTexture) GUI.DrawTexture(crateBox, crateArt, ScaleMode.StretchToFill, true);
+        bool frontPlaying = front == (picked ?? "");
+        string crateState = frontPlaying ? Loc.T("music.playing") : Loc.T("music.pick");
+        if (!onShelf && !frontPlaying) KeyCaps.Draw(new Rect(crateBox.center.x - 110f, crateBox.yMax + 6f, 220f, 40f), crateState + " [Enter]", priceKey);
+        else GUI.Label(new Rect(crateBox.x - 20f, crateBox.yMax + 6f, crateBox.width + 40f, 34f), frontPlaying ? Loc.T("music.playing") : "", priceKey);
+        // flipping through your crate: small chevrons on the crate's front
+        if (!onShelf && crateAt > 0) Arrow(new Rect(crateBox.x + 6f, crateBox.center.y - 20f, 40f, 40f), false, "", stock.Count, mine.Count, -1);
+        if (!onShelf && crateAt < mine.Count - 1) Arrow(new Rect(crateBox.xMax - 46f, crateBox.center.y - 20f, 40f, 40f), true, "", stock.Count, mine.Count, 1);
+        // moving between the shop's shelf and your crate
+        if (stock.Count > 0 && onShelf) KeyCaps.Draw(new Rect(crateBox.x - 20f, crateSleeve.y - 70f, crateBox.width + 40f, 40f), "[S]", keyStyle);
+        if (stock.Count > 0 && !onShelf) KeyCaps.Draw(new Rect(cab.center.x - 60f, cab.yMax + 30f, 120f, 40f), "[W]", keyStyle);
+
+        // Enter / a click on the chosen record: buy it from the shelf (then it plays), or play it from your crate
+        if ((enter || clickedShelf || clickedCrate) && playAt < 0f)
+        {
+            if (onShelf && stock.Count > 0)
             {
-                if (house) Pick(null); else Pick(song.id);
-                dropAt = Time.unscaledTime; dropFrom = chosen;
+                MusicLibrary.Song song = stock[shelfAt];
+                Sfx.Ui("ui_click");
+                Buy(song);
+                if (MusicLibrary.IsOwned(song.id))
+                {
+                    boughtAt = Time.unscaledTime; boughtFrom = chosenShelf;
+                    oldRecord = picked ?? ""; newRecord = song.id; pendingPick = song.id;
+                    playAt = Time.unscaledTime; playFrom = chosenShelf;
+                }
+            }
+            else if (!frontPlaying)
+            {
+                Sfx.Ui("ui_click");
+                oldRecord = picked ?? ""; newRecord = front; pendingPick = front;
+                playAt = Time.unscaledTime; playFrom = cs;
             }
         }
-        // a record flying from the shelf to the gramophone, a held pose at a time
-        if (landing)
+        // the record on its way: up out of its sleeve, carried over, laid flat on the turntable
+        if (busy && seq >= Lift && seq < Land)
         {
-            int lp = Mathf.FloorToInt((Time.unscaledTime - dropAt) * StopMotion.Pose);
-            float t = (lp + 1) / 3f;
-            var disc = new Rect(Mathf.Lerp(dropFrom.center.x, platter.center.x, t) - Mathf.Lerp(dropFrom.width * 0.7f, platter.width, t) * 0.5f,
-                                Mathf.Lerp(dropFrom.y, platter.center.y, t) - Mathf.Lerp(dropFrom.width * 0.7f, platter.height, t) * 0.5f - (1f - t) * 40f,
-                                Mathf.Lerp(dropFrom.width * 0.7f, platter.width, t), Mathf.Lerp(dropFrom.width * 0.7f, platter.height, t));
+            int k = seq - Lift;
+            float t = k / 3f;
+            var from = new Rect(playFrom.center.x - playFrom.width * 0.36f, playFrom.y - playFrom.width * 0.2f - (k == 0 ? 26f : 0f), playFrom.width * 0.72f, playFrom.width * 0.72f);
+            float flat = Mathf.Lerp(1f, platter.height / platter.width, t);
+            float w2 = Mathf.Lerp(from.width, platter.width, t);
+            var disc = new Rect(Mathf.Lerp(from.center.x, platter.center.x, t) - w2 * 0.5f,
+                                Mathf.Lerp(from.center.y, platter.center.y, t) - w2 * flat * 0.5f - Mathf.Sin(t * Mathf.PI) * 50f, w2, w2 * flat);
             Texture rec = ArtLibrary.RecordFrame(false);
             if (rec != null) GUI.DrawTexture(disc, rec, ScaleMode.StretchToFill, true);
+            if (newRecord == "") Coin(disc);
         }
-        if (Time.unscaledTime - boughtAt < 0.6f && chosen.width > 0f) Sparkles(chosen);
+        if (Time.unscaledTime - boughtAt < 0.6f && boughtFrom.width > 0f) Sparkles(boughtFrom);
         if (message != "") GUI.Label(new Rect(W * 0.1f, H * 0.095f, W * 0.8f, 30f), message, noteStyle);
     }
 
-    // one record's sleeve on the shelf: its colour, the record peeking out, the name and style written on it
-    void Sleeve(Rect r, int slot, System.Collections.Generic.IReadOnlyList<MusicLibrary.Song> songs, string picked, bool chosen)
+    // one record's sleeve: its colour, the record peeking out (unless it's out on its way), the name and style
+    void Sleeve(Rect r, string id, string fullTitle, bool chosen, bool recordOut, bool small = false)
     {
-        Color c0 = GUI.color; GUI.color = SleeveColour(slot) * (chosen ? Color.white : new Color(0.9f, 0.9f, 0.9f, 1f));
+        Color c0 = GUI.color; GUI.color = SleeveColour(id) * (chosen ? Color.white : new Color(0.9f, 0.9f, 0.9f, 1f));
         GUI.Box(r, GUIContent.none, stripStyle);
         GUI.color = c0;
         Texture rec = ArtLibrary.RecordFrame(false);
         var disc = new Rect(r.center.x - r.width * 0.36f, r.y - r.width * 0.2f, r.width * 0.72f, r.width * 0.72f);
-        bool onGram = slot == 0 ? picked == null : songs[slot - 1].id == picked;
-        if (rec != null && !onGram) { GUI.DrawTexture(disc, rec, ScaleMode.ScaleToFit, true); if (slot == 0) Coin(disc); }
-        string title = slot == 0 ? Loc.T("menu.oinky_oinky") : null, style = "";
-        if (slot > 0) Split(songs[slot - 1].title, out title, out style);
-        var tr = new Rect(r.x + 8f, r.y + r.height * 0.52f, r.width - 16f, r.height * 0.26f);
+        if (rec != null && !recordOut) { GUI.DrawTexture(disc, rec, ScaleMode.ScaleToFit, true); if (id == "") Coin(disc); }
+        string title = fullTitle, style = "";
+        if (id != "") Split(fullTitle, out title, out style);
+        var tr = new Rect(r.x + 6f, r.y + r.height * 0.52f, r.width - 12f, r.height * 0.26f);
         sleeveTitle.wordWrap = false;
-        for (sleeveTitle.fontSize = 22; sleeveTitle.fontSize > 12 && sleeveTitle.CalcSize(new GUIContent(title)).x > tr.width; sleeveTitle.fontSize--) { }
+        for (sleeveTitle.fontSize = small ? 18 : 22; sleeveTitle.fontSize > 11 && sleeveTitle.CalcSize(new GUIContent(title)).x > tr.width; sleeveTitle.fontSize--) { }
         GUI.Label(tr, title, sleeveTitle);
-        if (style != "") GUI.Label(new Rect(r.x + 6f, r.y + r.height * 0.76f, r.width - 12f, r.height * 0.2f), style, sleeveNote);
+        if (style != "" && !small) GUI.Label(new Rect(r.x + 6f, r.y + r.height * 0.76f, r.width - 12f, r.height * 0.2f), style, sleeveNote);
     }
 
     // felt notes drifting out of the gramophone's horn while the record plays
@@ -339,27 +397,26 @@ public class MusicStorePanel : MonoBehaviour
         GUI.color = was;
     }
 
-    // walk to the next / previous record along the shelf (the house record first); past a page's end, the next page
-    void Flip(int dir, int count)
+    // A / D: along the shelf (and on to the next page), or through your crate
+    void Step(int dir, int stockCount, int mineCount)
     {
-        int slot = Mathf.Clamp(keyRow + 1 + dir, 0, count - 1);
-        if (slot == keyRow + 1) return;
-        keyRow = slot - 1;
+        if (onShelf) { int n = Mathf.Clamp(shelfAt + dir, 0, Mathf.Max(0, stockCount - 1)); if (n == shelfAt) return; shelfAt = n; }
+        else { int n = Mathf.Clamp(crateAt + dir, 0, mineCount - 1); if (n == crateAt) return; crateAt = n; }
         flipAt = Time.unscaledTime; flipDir = dir;
         Sfx.Ui("ui_click");
     }
 
-    void Arrow(Rect r, float angle, string key, int count, int dir)
+    void Arrow(Rect r, bool mirrored, string key, int stockCount, int mineCount, int dir)
     {
         if (chevronArt != Texture2D.blackTexture)
         {
             // the paper chevron points left as drawn; the right one is the same picture mirrored
             Color was = GUI.color; GUI.color = Gold;
-            GUI.DrawTextureWithTexCoords(r, chevronArt, angle > 90f ? new Rect(1f, 0f, -1f, 1f) : new Rect(0f, 0f, 1f, 1f), true);
+            GUI.DrawTextureWithTexCoords(r, chevronArt, mirrored ? new Rect(1f, 0f, -1f, 1f) : new Rect(0f, 0f, 1f, 1f), true);
             GUI.color = was;
         }
-        KeyCaps.Draw(new Rect(r.x - 20f, r.yMax + 6f, r.width + 40f, 40f), key, keyStyle);
-        if (GUI.Button(r, GUIContent.none, GUIStyle.none)) Flip(dir, count);
+        if (key != "") KeyCaps.Draw(new Rect(r.x - 20f, r.yMax + 6f, r.width + 40f, 40f), key, keyStyle);
+        if (GUI.Button(r, GUIContent.none, GUIStyle.none)) Step(dir, stockCount, mineCount);
     }
 
     // the house record's label: a gold coin in the middle of the record (squashed with it on the platter)
@@ -372,6 +429,8 @@ public class MusicStorePanel : MonoBehaviour
     Texture coinArt;
 
     // each record has its own sleeve colour, from a small warm paper palette
+    static Color SleeveColour(string id) => SleeveColour(string.IsNullOrEmpty(id) ? 0 : 1 + (id.GetHashCode() & 0x7fffffff) % 5);
+
     static Color SleeveColour(int slot)
     {
         Color[] palette = { new Color(0.98f, 0.95f, 0.88f), new Color(0.98f, 0.82f, 0.7f), new Color(0.84f, 0.9f, 0.98f),
@@ -396,6 +455,27 @@ public class MusicStorePanel : MonoBehaviour
     Texture gramophoneArt, noteArt, chevronArt, crateArt, sparkleArt, cabinetArt;
     float flipAt = -10f, dropAt = -10f, boughtAt = -10f; int flipDir = 1;
     bool opened;
+    bool onShelf = true; int shelfAt, crateAt;   // art: browsing the shop's shelf, or your crate
+    Rect boughtFrom;
+    float playAt = -1f; Rect playFrom; string oldRecord, newRecord, pendingPick;   // art: the play sequence
+    Texture armArt; GUIStyle priceKey;
+
+    // the tonearm: turns about its pivot at the gramophone's right; down = 1 rests the needle on the record's edge,
+    // 0 parks it off to the side. bump: the needle's little drop onto the record
+    void Tonearm(Rect g, Rect platter, float down, bool bump)
+    {
+        if (armArt == null) { Sprite a = ArtLibrary.Get("Store/Tonearm"); armArt = a != null ? a.texture : Texture2D.blackTexture; }
+        if (armArt == Texture2D.blackTexture) return;
+        // in the picture the pivot disc sits at (0.856, 0.41) and the needle tip at (0.152, 1.0)
+        float aw = g.width * 0.5f, ah = aw * armArt.height / Mathf.Max(1f, armArt.width);
+        var pivot = new Vector2(g.x + g.width * 0.88f, platter.center.y - ah * 0.59f + (bump ? -5f : 0f));
+        var r = new Rect(pivot.x - aw * 0.856f, pivot.y - ah * 0.41f, aw, ah);
+        // rotate in GUI space (not screen space), so it stays put under ScreenFrame's scale; parked = swung up off the record
+        Matrix4x4 m = GUI.matrix;
+        GUI.matrix = m * Matrix4x4.TRS(pivot, Quaternion.Euler(0f, 0f, Mathf.Lerp(42f, 0f, down)), Vector3.one) * Matrix4x4.TRS(-pivot, Quaternion.identity, Vector3.one);
+        GUI.DrawTexture(r, armArt, ScaleMode.ScaleToFit, true);
+        GUI.matrix = m;
+    }
     Rect dropFrom;
     GUIStyle sleeveTitle, sleeveNote, sleevePrice, keyStyle;
 }
