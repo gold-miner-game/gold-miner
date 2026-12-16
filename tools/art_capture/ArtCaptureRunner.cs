@@ -266,6 +266,22 @@ public class ArtCaptureRunner : MonoBehaviour
                 PaperCostumeRoom.PreviewOwned = 2;
                 CostumeStorePanel.Show(null, null);
                 break;
+            case "costumepanelworn":   // the costume screen after buying: the skin owned and worn, the puff on the stage
+                {
+                    var panel = CostumeStorePanel.Show(null, null);
+                    var owned = typeof(CostumeShop).GetProperty("Owned", BindingFlags.NonPublic | BindingFlags.Static)?.GetValue(null) as System.Collections.Generic.HashSet<string>;
+                    foreach (CostumeShop.Offer o in CostumeShop.Offers()) if (o.hero == PaperCostume.Pig) { owned?.Add(o.hero + "/" + o.id); CostumeShop.Wear(o.hero, o.id); }
+                    typeof(CostumeStorePanel).GetField("changedAt", Private)?.SetValue(panel, Time.unscaledTime);
+                }
+                break;
+            case "costumepanelswitch":   // 8 skins, switching to the next one (it steps onto the stage from its side)
+                {
+                    PaperCostumeRoom.PreviewSkins = 7;
+                    PaperCostumeRoom.PreviewOwned = 2;
+                    var panel = CostumeStorePanel.Show(null, null);
+                    typeof(CostumeStorePanel).GetMethod("Switch", Private)?.Invoke(panel, new object[] { 1, 8 });
+                }
+                break;
             case "costumewear":   // the costume room: buy the skin on offer and put it on at the booth (the hero changes on the spot)
                 if (CostumeRoom.Active != null && CostumeRoom.Active.Offer.HasValue)
                 {

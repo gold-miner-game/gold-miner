@@ -171,8 +171,8 @@ public class CostumeStorePanel : MonoBehaviour
         float slide = pose == 0 ? 60f : pose == 1 ? 20f : 0f;   // a new skin steps onto the stage from its side
         var heroRect = new Rect(W * 0.5f - hs * 0.5f + slide * switchDir, top - hs * 0.94f, hs, hs);
         if (podiumArt != null) GUI.DrawTexture(podium, podiumArt, ScaleMode.StretchToFill, true);
+        Puff(heroRect);   // behind the hero: it steps out of the smoke in its new skin
         if (stage != null && stage.Picture != null) GUI.DrawTexture(heroRect, stage.Picture, ScaleMode.ScaleToFit, true);
-        Puff(heroRect);
 
         // its name over it
         GUI.Label(new Rect(W * 0.2f, H * 0.16f, W * 0.6f, 56f), skin.name, nameStyle);
@@ -229,7 +229,7 @@ public class CostumeStorePanel : MonoBehaviour
         {
             GUI.color = new Color(1f, 0.95f, 0.88f, 0.85f);
             float k = pose % 2 == 0 ? 1f : 1.12f;
-            var s = new Rect(r.center.x - r.width * 0.3f * k, r.y + r.height * 0.15f, r.width * 0.6f * k, r.height * 0.45f * k);
+            var s = new Rect(r.center.x - r.width * 0.42f * k, r.y + r.height * 0.18f, r.width * 0.84f * k, r.height * 0.6f * k);
             GUI.DrawTexture(s, smokeArt, ScaleMode.ScaleToFit, true);
         }
         if (sparkleArt != null)
