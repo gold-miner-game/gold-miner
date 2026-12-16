@@ -72,6 +72,10 @@ already known, so seeing all of them is no burden.
     rail, more rails below; the skin you wear leaves its hanger empty
   - the mannequin wears the skin in focus; the fitting box rattles with a puff on `CostumeRoom.Changed`
   - the art restocks by itself when the offer, what you own, or what you wear changes
+  - the room is dressed as the same shop chain: the shops' felt bar on top (wallet, name, Leave / Esc, which
+    walks you out through the door via `room.Use(Spot.Door)`) over the battle HUD, a papered tailor's wall at
+    the back and wood wainscot round the sides (`Art/Store/ShopWall`, `ShopWainscot`) instead of the cave's
+    boulders, props at shop size. The walls' colliders and the room's layout are untouched
 
 ### For gameplay (Butian): choosing between several skins
 Today `CostumeRoom` takes the first catalogue row for the hero as its single `Offer`. The art is ready for more

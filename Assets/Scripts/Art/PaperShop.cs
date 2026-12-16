@@ -57,20 +57,28 @@ public static class PaperShop
             Color was = GUI.color; GUI.color = new Color(0.17f, 0.12f, 0.09f);
             GUI.DrawTexture(new Rect(0f, 0f, W, H), Texture2D.whiteTexture); GUI.color = was;
         }
-        // the felt bar: wallet, name, Leave
+        leaveClicked = Bar(shopName, walletLabel);
+        // the cabinet, as big as the store's, in the middle
+        float ch = H * height, cw = ch * 1090f / 744f;
+        var cab = new Rect(W * centreX - cw * 0.5f, H * 0.14f, cw, ch);
+        if (cabinet != null) GUI.DrawTexture(cab, cabinet, ScaleMode.StretchToFill);
+        return cab;
+    }
+
+    // The shops' felt bar on its own (wallet, name, Leave): every shop wears it, the walk-in costume room too
+    public static bool Bar(string shopName, string walletLabel)
+    {
+        if (bar == null || styleRevision != Loc.Revision) Styles();
+        float W = ScreenFrame.GuiWidth;
         var top = new Rect(-6f, -6f, W + 12f, 70f);
         GUI.Box(top, GUIContent.none, bar);
         GUI.Label(new Rect(24f, 6f, W * 0.3f, 52f), walletLabel, wallet);
         GUI.Label(new Rect(W * 0.3f, 6f, W * 0.4f, 52f), shopName, title);
         Color bg = GUI.backgroundColor;
         GUI.backgroundColor = new Color(0.98f, 0.8f, 0.33f);
-        leaveClicked = KeyCaps.Button(new Rect(W - 190f, 12f, 170f, 44f), Loc.T("costume.leave_esc"), leave);
+        bool clicked = KeyCaps.Button(new Rect(W - 190f, 12f, 170f, 44f), Loc.T("costume.leave_esc"), leave);
         GUI.backgroundColor = bg;
-        // the cabinet, as big as the store's, in the middle
-        float ch = H * height, cw = ch * 1090f / 744f;
-        var cab = new Rect(W * centreX - cw * 0.5f, H * 0.14f, cw, ch);
-        if (cabinet != null) GUI.DrawTexture(cab, cabinet, ScaleMode.StretchToFill);
-        return cab;
+        return clicked;
     }
 
     // The spot for good `i` of `perRow` on a shelf (0: the shelf, 1: the ledge), its feet on the board

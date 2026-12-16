@@ -13,6 +13,9 @@ using UnityEngine.SceneManagement;
 //   - the mannequin: a crate with your hero in the skin in focus standing on it
 //   - the fitting box: the paper booth (Art/Store/FittingBooth); when it puts a skin on or takes it off
 //     (CostumeRoom.Changed) it rattles on the stop-motion beat with a puff of smoke and sparkles
+// The room is dressed as the same shop chain as the item store and the music store: the shops' felt bar on top
+// (wallet, name, Leave / Esc, over the battle HUD), a papered shop wall at the back and wooden wainscot round the
+// sides and front (Art/Store/ShopWall, ShopWainscot) instead of the cave's boulders, and props at shop size.
 // The shelf and rail restock themselves when what you own, wear or have in focus changes.
 // The props sit under the player (a top-down room: you walk in front of them). Art only: no colliders.
 public class PaperCostumeRoom : MonoBehaviour
@@ -54,9 +57,36 @@ public class PaperCostumeRoom : MonoBehaviour
     static int ChampionOf(string hero) => hero == PaperCostume.Pig ? 0 : hero == PaperCostume.Cat ? 1 : hero == PaperCostume.Squirrel ? 2
         : hero == PaperCostume.Frog ? 3 : hero == PaperCostume.Penguin ? 4 : hero == PaperCostume.Rhino ? 5 : -1;
 
+    // the shops' felt bar over the battle HUD, and Esc / Leave out through the door
+    void OnGUI()
+    {
+        CostumeRoom room = CostumeRoom.Active;
+        if (room == null || room != dressed || FilmScreen.Playing) return;
+        ScreenFrame.BeginGUI();
+        GUI.depth = -20;
+        GameFlow flow = FindFirstObjectByType<GameFlow>();
+        string name = flow != null && flow.CurrentNode != null && !string.IsNullOrEmpty(flow.CurrentNode.displayName)
+            ? flow.CurrentNode.displayName : Loc.T("map.node_costume_store");
+        CrossLevelStatus wallet = CrossLevelStatus.Active;
+        bool leave = PaperShop.Bar(name, wallet != null ? wallet.WalletLabel() : "$0");
+        if ((leave || (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape)) && !left)
+        {
+            left = true;
+            Sfx.Ui("ui_click");
+            room.Use(CostumeRoom.Spot.Door);
+        }
+    }
+
+    bool left;
+    Transform walls;
+    readonly List<SpriteRenderer> hiddenStones = new List<SpriteRenderer>();
+    float nextStoneCheck;
+
     void Update()
     {
         CostumeRoom room = CostumeRoom.Active;
+        if (room == null && hiddenStones.Count > 0) { foreach (var h in hiddenStones) if (h != null) h.enabled = true; hiddenStones.Clear(); }
+        if (room != null && room == dressed && Time.unscaledTime >= nextStoneCheck) { nextStoneCheck = Time.unscaledTime + 0.5f; HideStones(); }
         if (room != null && room != dressed && GameObject.Find("Costume Counter") != null) Dress(room);
         // the hero pictures are made by HeroPortraits; they become sprites once rendered
         for (int i = waiting.Count - 1; i >= 0; i--)
@@ -129,12 +159,12 @@ public class PaperCostumeRoom : MonoBehaviour
             wardrobe = new GameObject("Wardrobe").transform;
             wardrobe.SetParent(rail.transform.parent, false);
             // ALL your skins on show at once (nothing new to read, so no burden): four to a rail, more rails to its
-            // below when you own more than four
+            // its left when you own more than four
             Bounds rb = rail.bounds;
             int rails = Mathf.Max(1, (mine.Count + RailHooks.Length - 1) / RailHooks.Length);
             for (int r = 0; r < rails; r++)
             {
-                Vector3 shift = new Vector3(0f, -r * (rb.size.y + 0.35f), 0f);
+                Vector3 shift = new Vector3(-r * (rb.size.x + 0.2f), 0f, 0f);
                 if (r > 0)
                 {
                     SpriteRenderer extra = Child(wardrobe, "More rail", rail.transform.position + shift, -4);
@@ -159,7 +189,7 @@ public class PaperCostumeRoom : MonoBehaviour
         {
             Skin? f = null;
             foreach (Skin k in skins) if (k.id == focus) f = k;
-            if (f.HasValue) waiting.Add((mannequinHero, champ, f.Value.look, 1.5f));
+            if (f.HasValue) waiting.Add((mannequinHero, champ, f.Value.look, 1.9f));
         }
     }
 
@@ -200,14 +230,16 @@ public class PaperCostumeRoom : MonoBehaviour
         dressed = room;
         booth = null; puff = null; sparkles.Clear(); waiting.Clear();
         shown = null;
+        left = false;
+        Walls();
         // the counter: the tailor's cabinet (its shelf is stocked by Restock)
         GameObject counter = GameObject.Find("Costume Counter");
-        cabinet = Prop(counter, "Store/CabinetTailor", 1.6f, true, -4);   // by height: clear of the wall behind it
+        cabinet = Prop(counter, "Store/CabinetTailor", 2.3f, true, -4);   // by height: clear of the wall behind it
         if (cabinet != null) Label(counter, cabinet.bounds.min.y - 0.4f);
 
         // the mannequin: your hero in the skin in focus, on a crate
         GameObject mannequin = GameObject.Find("Mannequin");
-        SpriteRenderer crate = Prop(mannequin, "Props/Crate", 0.9f, false, -4);
+        SpriteRenderer crate = Prop(mannequin, "Props/Crate", 1.1f, false, -4);
         mannequinHero = null;
         if (crate != null && room.HasCostume)
         {
@@ -217,21 +249,21 @@ public class PaperCostumeRoom : MonoBehaviour
 
         // the fitting box: the paper booth, its puff and sparkles hidden until a change
         GameObject boothSpot = GameObject.Find("Fitting Booth");
-        SpriteRenderer b = Prop(boothSpot, "Store/FittingBooth", 1.9f, true, -4);
+        SpriteRenderer b = Prop(boothSpot, "Store/FittingBooth", 2.5f, true, -4);
         if (b != null)
         {
             booth = b.transform;
             Label(boothSpot, b.bounds.min.y - 0.25f);
-            // the rail of skins you own, to the booth's left
+            // the rail of skins you own, in front of the booth (you take a skin from the rail into the booth)
             rail = null;
             Sprite rs = ArtLibrary.Get("Store/ClothesRail");
             if (rs != null)
             {
                 rail = Child(boothSpot.transform, "Rail", boothSpot.transform.position, -4);
                 rail.sprite = rs;
-                float k = 1.35f / Mathf.Max(0.0001f, rs.bounds.size.y);
+                float k = 1.6f / Mathf.Max(0.0001f, rs.bounds.size.y);
                 rail.transform.localScale = new Vector3(k, k, 1f);
-                rail.transform.position = boothSpot.transform.position + new Vector3(-b.bounds.size.x * 0.5f - rs.bounds.size.x * k * 0.5f - 0.15f, -rs.bounds.min.y * k - 0.35f, 0f);
+                rail.transform.position = new Vector3(b.bounds.center.x - 0.3f, b.bounds.min.y - 1.15f - rs.bounds.max.y * k, 0f);
             }
             Sprite sm = ArtLibrary.Get("Fx/Smoke"), sp = ArtLibrary.Get("Fx/Sparkle");
             puff = new GameObject("Booth puff").transform;
@@ -308,6 +340,77 @@ public class PaperCostumeRoom : MonoBehaviour
     {
         Transform label = spot.transform.Find("Label");
         if (label != null) label.position = new Vector3(spot.transform.position.x, y, label.position.z);
+    }
+
+    // the cave's boulders (PaperRocks' stones for the room's walls) are covered by the shop's own wall: hide them
+    void HideStones()
+    {
+        // the wall cells' own drawings and PaperRocks' paper stones and shadows for them
+        foreach (SpriteRenderer r in FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None))
+        {
+            if (!r.enabled) continue;
+            string n = r.gameObject.name;
+            bool stone = r.GetComponentInParent<Rock>() != null || n.Contains("stone") || n.Contains("Stone") || n.StartsWith("Rock paper") || r.transform.parent != null && r.transform.parent.name.StartsWith("Packed wall");
+            if (stone) { r.enabled = false; hiddenStones.Add(r); }
+        }
+    }
+
+    // the shop's walls, laid over the room's wall cells: a papered wall at the back (seen front-on, up to the top
+    // of the view), wooden wainscot along the sides and the front, with the door's gap left open
+    void Walls()
+    {
+        var cells = new List<Vector2>();
+        foreach (Rock r in FindObjectsByType<Rock>(FindObjectsSortMode.None)) cells.Add(r.transform.position);
+        if (cells.Count == 0) return;
+        float minX = float.MaxValue, maxX = float.MinValue, minY = float.MaxValue, maxY = float.MinValue;
+        foreach (Vector2 c in cells) { minX = Mathf.Min(minX, c.x); maxX = Mathf.Max(maxX, c.x); minY = Mathf.Min(minY, c.y); maxY = Mathf.Max(maxY, c.y); }
+        walls = new GameObject("Shop walls").transform;
+        walls.SetParent(GameObject.Find("Costume Counter")?.transform.parent, false);
+        Camera cam = Camera.main;
+        float top = cam != null ? cam.transform.position.y + cam.orthographicSize + 0.5f : maxY + 2f;
+        float left = cam != null ? cam.transform.position.x - cam.orthographicSize * cam.aspect - 0.5f : minX - 2f;
+        float right = cam != null ? cam.transform.position.x + cam.orthographicSize * cam.aspect + 0.5f : maxX + 2f;
+        Sprite wall = ArtLibrary.Get("Store/ShopWall"), trim = ArtLibrary.Get("Store/ShopWainscot");
+        // the back wall, from the room's back row up
+        if (wall != null) Strip(wall, new Vector2((left + right) * 0.5f, maxY - 0.55f), right - left, top - (maxY - 0.55f), 0f, -7);
+        if (trim == null) return;
+        // the sides, as wainscot standing on its edge, and the front either side of the door
+        Strip(trim, new Vector2(minX + 0.5f, (minY + maxY) * 0.5f - 0.25f), maxY - minY - 0.4f, 1.05f, 90f, -6);
+        Strip(trim, new Vector2(maxX - 0.5f, (minY + maxY) * 0.5f - 0.25f), maxY - minY - 0.4f, 1.05f, -90f, -6);
+        var front = cells.FindAll(c => Mathf.Abs(c.y - minY) < 0.1f);
+        front.Sort((a, b) => a.x.CompareTo(b.x));
+        int start = 0;
+        for (int i = 1; i <= front.Count; i++)
+        {
+            if (i < front.Count && front[i].x - front[i - 1].x < 1.1f) continue;
+            float x0 = front[start].x - 0.5f, x1 = front[i - 1].x + 0.5f;
+            if (start == 0) x0 = Mathf.Min(x0, left);
+            if (i == front.Count) x1 = Mathf.Max(x1, right);
+            Strip(trim, new Vector2((x0 + x1) * 0.5f, minY - 0.55f), x1 - x0, 1.1f, 0f, -6);
+            start = i;
+        }
+        // and the side margins outside the room, as the back wall's paper
+        if (wall != null)
+        {
+            Strip(wall, new Vector2((left + minX - 0.5f) * 0.5f, minY - 0.55f), (minX - 0.5f) - left, maxY - minY, 0f, -8);
+            Strip(wall, new Vector2((right + maxX + 0.5f) * 0.5f, minY - 0.55f), right - (maxX + 0.5f), maxY - minY, 0f, -8);
+        }
+    }
+
+    // a tiled strip `length` long and `height` high, its bottom edge's middle at `at`, turned by `angle`
+    void Strip(Sprite art, Vector2 at, float length, float height, float angle, int order)
+    {
+        if (length <= 0.01f || height <= 0.01f) return;
+        SpriteRenderer r = Child(walls, art.name, at, order);
+        r.sprite = art;
+        r.drawMode = SpriteDrawMode.Tiled;
+        float k = height / Mathf.Max(0.0001f, art.bounds.size.y);
+        r.transform.localScale = new Vector3(k, k, 1f);
+        r.size = new Vector2(length / k, art.bounds.size.y);
+        r.transform.rotation = Quaternion.Euler(0f, 0f, angle);
+        // pivot in the middle: lift so the bottom edge sits at `at`
+        Vector3 up = r.transform.up * height * 0.5f;
+        r.transform.position = (Vector3)at + up;
     }
 
     // a rendered portrait as a sprite, its feet near the bottom (HeroPortraits frames the hero with room around)
