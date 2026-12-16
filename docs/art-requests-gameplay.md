@@ -65,38 +65,26 @@ already known, so seeing all of them is no burden.
   sleeve and is laid on the turntable, it spins, the arm swings back and the needle drops; only then does
   `Pick` switch the song, and notes drift from the horn. The record playing leaves an empty sleeve with
   "Playing" over it. [Q] / [R] skip the house record's tracks. The buy, pick and save rules are untouched.
-- **Costume room** (`CostumeRoom`, dressed by `Art/PaperCostumeRoom.cs`), ready for several skins per hero:
-  - the tailor's cabinet (`Art/Store/CabinetTailor`) sells: only the hero's skins you don't own, three at a
-    time, a price under each; the one in focus (`room.Offer`) stands bigger and lifted; page dots when more
-  - a clothes rail (`Art/Store/ClothesRail`) beside the fitting box holds **every skin you own**, four to a
-    rail, more rails below; the skin you wear leaves its hanger empty
-  - the mannequin wears the skin in focus; the fitting box rattles with a puff on `CostumeRoom.Changed`
-  - the art restocks by itself when the offer, what you own, or what you wear changes
-  - one shop front along the back wall: the cabinet, the showcase, the rail and the fitting booth side by side
-    on one baseline (each right behind its own spot) under one string of bunting, on wooden floorboards
-    (`Art/Store/ShopFloor`)
-  - the showcase (the Mannequin spot) sells the way skin shops do (League's in-motion previews, Dota's preview
-    on your own hero): a live copy of your hero wears the skin in focus on a display podium (`Art/Store/Podium`)
-    in a warm spotlight, performing its moves on a loop (steps, its skill moment, a hat hop, turning), with its
-    name and price on a plaque on the podium. `PaperCostume.DressAs(root, hero, id, showcase: true)` makes a
-    copy perform with no player behind it
-  - the room is dressed as the same shop chain: the shops' felt bar on top (wallet, name, Leave / Esc, which
-    walks you out through the door via `room.Use(Spot.Door)`) over the battle HUD, a papered tailor's wall at
-    the back and wood wainscot round the sides (`Art/Store/ShopWall`, `ShopWainscot`) instead of the cave's
-    boulders, props at shop size. The walls' colliders and the room's layout are untouched
+- **Costume shop: now a screen, like the music store** (`CostumeStorePanel.cs`, new). The walk-in room spread the
+  shop over a floor, walls and spots with nothing to do in between; the other shops are screens. The screen sells
+  one thing at a time, the way skin shops sell (in-motion previews on your own hero): a stage (`Art/Store/Podium`)
+  in the middle with a live copy of your hero wearing the skin and performing it (`Art/CostumeStage.cs`: steps,
+  its skill moment, a hat hop, turning), its name over it, and under it the one thing Enter does: buy it (price),
+  put it on, or take it off. [A] / [D] switch between the hero's skins, one on the stage at a time (dots show how
+  many). No fitting room. Rules untouched: it calls `CostumeShop.Buy / Wear / TakeOff`; buying also puts it on.
+  On the world map the node gets its own landmark, a tailor's fitting room (`Art/Landmarks/Tailor`).
 
-### For gameplay (Butian): choosing between several skins
-Today `CostumeRoom` takes the first catalogue row for the hero as its single `Offer`. The art is ready for more
-skins, so when a hero gets a second one, please:
-1. At the counter, let [A] / [D] (and the arrow keys) move `Offer` through the hero's skins **you don't own**
-   (the cabinet shows them three to a page and follows `Offer`).
-2. At the fitting box, let [A] / [D] choose among the skins **you own** (the rail) and Enter wear or take off the
-   chosen one; keep firing `Changed(hero, id)`.
-3. Keep the hint text saying the chosen skin's name and price.
-4. Let Enter at the showcase (the Mannequin spot) buy the skin in focus too, as at the counter: it is where the
-   player sees the skin in motion, and skin shops sell from the preview.
-The art needs no new API for this: it reads `CostumeShop.Offers()`, `Owns`, `IsWorn` and `room.Offer`. (A focus
-for the rail could later be an `int Hanger` property; the art would lift that hanger's skin.)
+### For gameplay (Butian): open the costume shop as the screen
+Please route the Costume Shop node to the screen the way the music store is routed, and retire the room:
+1. `MapHub.cs`, where a portal is entered (next to `if (portal.Node.type == NodeType.MusicStore) { MusicStorePanel.Show(portal.Node, transform); return; }`):
+   `if (portal.Node.type == NodeType.CostumeStore) { CostumeStorePanel.Show(portal.Node, transform); return; }`
+2. `GameFlow.EnterNode`: next to `if (node.type == NodeType.MusicStore) return;` add the same for
+   `NodeType.CostumeStore` (no scene to load), and drop the `case NodeType.CostumeStore:` room load.
+3. `MapHub` quit hotkey condition: also `CostumeStorePanel.Open == null` (like `MusicStorePanel.Open`), and the
+   prompt check next to `!MusicStorePanel.IsOpen`.
+4. Then `CostumeRoom`, `Hub/costume_room.json` and the `costume_room` loader branch can go (and
+   `Art/PaperCostumeRoom.cs` with them; I'll remove it once the routing is in).
+The panel works with one skin per hero today and with more as soon as the catalogue has them.
 
 **An idea for audio:** let the gramophone play a short preview of the record you're looking at before you buy
 it. As a player, that's what I'd want most from a music shop.

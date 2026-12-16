@@ -2,24 +2,16 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Art: dresses the costume shop's walkable room (CostumeRoom) in the item store's paper-craft look. The room's
-// spots are plain named objects (Costume Counter, Mannequin, Fitting Booth); this adds the pictures and moves
-// their labels under them, nothing else. Built for several skins per hero, showing few at a time:
-//   - the counter: the tailor's cabinet (Art/Store/CabinetTailor) SELLS. Its shelf holds only the skins of your
-//     hero you don't own, three at a time (the hero wearing each, HeroPortraits) with a price under each. The one
-//     in focus (the room's Offer) stands bigger and lifted; page dots under the cabinet show there are more
-//   - the rail by the fitting box (Art/Store/ClothesRail) holds the skins you own, each on a hanger; the one you
-//     wear is on you, so its hanger is empty. More than the rail's four hangers: dots, as on the cabinet
-//   - the showcase (the Mannequin spot): the skin in focus, sold the way skin shops sell (League's in-motion
-//     previews, Dota's preview on your hero): a live copy of YOUR hero wearing it on a display podium (Art/Store/Podium) in a warm spotlight,
-//     performing the skin's moves on a loop (a few steps, its skill moment, a hat hop) and turning to show both
-//     sides, with the skin's name and price over it
-//   - the fitting box: the paper booth (Art/Store/FittingBooth); when it puts a skin on or takes it off
-//     (CostumeRoom.Changed) it rattles on the stop-motion beat with a puff of smoke and sparkles
-// The room is dressed as the same shop chain as the item store and the music store: the shops' felt bar on top
-// (wallet, name, Leave / Esc, over the battle HUD), a papered shop wall at the back and wooden wainscot round the
-// sides and front (Art/Store/ShopWall, ShopWainscot) instead of the cave's boulders, and props at shop size.
-// The shelf and rail restock themselves when what you own, wear or have in focus changes.
+// Art: dresses the costume shop's walkable room (CostumeRoom) in the shops' paper-craft look, focused on the goods:
+//   - ONE thing in focus, the skin for sale, sold the way skin shops sell (League's in-motion previews, Dota's
+//     preview on your own hero): a live copy of YOUR hero wears it on a display podium (Art/Store/Podium) at the
+//     counter, in a spotlight, performing its moves on a loop (steps, its skill moment, a hat hop, turning), its
+//     name and price on the podium's plaque. More skins for sale: small arrows and dots by the podium, still one
+//     at a time on it
+//   - the fitting box (Art/Store/FittingBooth), quiet at the side; on CostumeRoom.Changed it rattles with a puff
+//   - the room is a shop, not a cave, and stays quiet: the shops' felt bar on top (wallet, name, Leave / Esc),
+//     wooden floorboards, a tailor's wall with wainscot, all dimmed so the lit podium is what you see
+// The mannequin's spot has no picture of its own (its label hidden): the podium is the one display.
 // The props sit under the player (a top-down room: you walk in front of them). Art only: no colliders.
 public class PaperCostumeRoom : MonoBehaviour
 {
@@ -57,7 +49,19 @@ public class PaperCostumeRoom : MonoBehaviour
 
     void OnEnable() { CostumeRoom.Changed += OnChanged; }
     void OnDisable() { CostumeRoom.Changed -= OnChanged; }
-    void OnChanged(string hero, string id) { changedAt = Time.time; }
+    // the booth changed what you wear: the hero in the room changes on the spot, under the booth's puff (the saved
+    // choice alone only shows from the next scene, which made the booth look like it did nothing)
+    void OnChanged(string hero, string id)
+    {
+        changedAt = Time.time;
+        foreach (PlayerCharacter p in FindObjectsByType<PlayerCharacter>(FindObjectsSortMode.None))
+        {
+            if (PaperCostume.HeroOf(p) != hero) continue;
+            foreach (Transform t in p.GetComponentsInChildren<Transform>(true))
+                if (t != null && t.name == "Costume") DestroyImmediate(t.gameObject);
+            if (!string.IsNullOrEmpty(id)) PaperCostume.DressAs(p.transform, hero, id);
+        }
+    }
 
     static int ChampionOf(string hero) => hero == PaperCostume.Pig ? 0 : hero == PaperCostume.Cat ? 1 : hero == PaperCostume.Squirrel ? 2
         : hero == PaperCostume.Frog ? 3 : hero == PaperCostume.Penguin ? 4 : hero == PaperCostume.Rhino ? 5 : -1;
@@ -200,11 +204,50 @@ public class PaperCostumeRoom : MonoBehaviour
             if (f.HasValue)
             {
                 showcase = Showcase(room.Hero, f.Value.look);
+                var forSaleNow = skins.FindAll(k => !k.owned);
+                MoreHint(forSaleNow.Count, Mathf.Max(0, forSaleNow.FindIndex(k => k.id == focus)));
                 if (showcaseSign != null)
                     showcaseSign.text = f.Value.name + "  " + (f.Value.owned ? Loc.T("music.owned") : "$" + f.Value.price.ToString("N0"));
             }
         }
     }
+
+    // more skins for sale than the one on the podium: small paper arrows either side, dots under the plaque
+    void MoreHint(int count, int at)
+    {
+        if (more != null) Destroy(more.gameObject);
+        more = null;
+        if (stagePodium == null || count < 2) return;
+        more = new GameObject("More skins").transform;
+        more.SetParent(stagePodium.transform.parent, false);
+        Bounds pb = stagePodium.bounds;
+        Sprite chev = ArtLibrary.Get("Fx/Chevron");
+        if (chev != null)
+            for (int side = -1; side <= 1; side += 2)
+            {
+                if ((side < 0 && at == 0) || (side > 0 && at == count - 1)) continue;
+                SpriteRenderer c = Child(more, "Arrow", new Vector3(pb.center.x + side * (pb.extents.x + 0.35f), pb.max.y + 0.6f, 0f), 40);
+                c.sprite = chev; Fit(c, 0.45f, true);
+                c.color = new Color(1f, 0.82f, 0.36f);
+                c.flipX = side > 0;   // the chevron points left as drawn
+                // its key under it, as on the music store's arrows
+                var key = new GameObject("Key").AddComponent<TMPro.TextMeshPro>();
+                key.transform.SetParent(more, false);
+                key.transform.position = c.transform.position + new Vector3(0f, -0.42f, 0f);
+                key.text = side < 0 ? "A" : "D";
+                key.fontSize = 2f; key.fontStyle = TMPro.FontStyles.Bold;
+                key.color = new Color(0.27f, 0.17f, 0.1f);
+                key.alignment = TMPro.TextAlignmentOptions.Center;
+                key.rectTransform.sizeDelta = new Vector2(0.4f, 0.4f);
+                key.sortingOrder = 42;
+                SpriteRenderer cap = Child(more, "Key cap", key.transform.position, 41);
+                cap.sprite = ArtLibrary.Get("UI/PaperCard");
+                if (cap.sprite != null) { cap.drawMode = SpriteDrawMode.Sliced; cap.transform.localScale = new Vector3(0.3f, 0.3f, 1f); cap.size = new Vector2(1.2f, 1.2f); }
+            }
+        Dots(more, count, at, new Vector3(pb.center.x, pb.min.y + pb.size.y * 0.1f, 0f));
+    }
+    Transform more;
+    SpriteRenderer stagePodium;
 
     // a copy of your hero (its drawing only: no scripts, no colliders), wearing the skin and performing it
     GameObject Showcase(string hero, string look)
@@ -295,72 +338,52 @@ public class PaperCostumeRoom : MonoBehaviour
         shown = null;
         left = false;
         Walls();
-        if (walls != null) Bunting(backY + 0.3f, wallLeft, wallRight);
-        // ONE shop front along the back wall: the cabinet, the showcase podium, the rail and the fitting booth stand
-        // side by side on one baseline (each above its own spot, so you stand right in front of it), with bunting
-        // strung across the whole wall over them
+        // ONE thing in focus: the skin for sale. It performs on a display podium at the counter (where Enter buys
+        // it), in a spotlight, its name and price on the podium's plaque; the rest of the room is dimmed and quiet.
+        // The fitting booth stays (trying it on is part of buying); the mannequin's spot has nothing of its own
         GameObject counter = GameObject.Find("Costume Counter");
         GameObject mannequin = GameObject.Find("Mannequin");
         GameObject boothSpot = GameObject.Find("Fitting Booth");
-        float baseline = counter != null ? counter.transform.position.y - 0.35f : 0f;
+        cabinet = null;
+        Transform mLabel = mannequin != null ? mannequin.transform.Find("Label") : null;
+        if (mLabel != null) mLabel.gameObject.SetActive(false);
 
-        // the counter: the tailor's cabinet (its shelf is stocked by Restock)
-        cabinet = Prop(counter, "Store/CabinetTailor", 2.3f, true, -4);
-        if (cabinet != null) { OnBaseline(cabinet, baseline); Label(counter, cabinet.bounds.min.y - 0.3f); }
-
-        // the showcase: a display podium in a warm spotlight, the skin in focus performing on it
-        SpriteRenderer podium = Prop(mannequin, "Store/Podium", 2.1f, false, -4);
+        SpriteRenderer podium = Prop(counter, "Store/Podium", 2.3f, false, -4);
+        stagePodium = podium;
         stageAt = Vector3.zero;
         if (podium != null)
         {
-            OnBaseline(podium, baseline);
             Sprite pool = ArtLibrary.Get("Fx/LampPool");
             if (pool != null)
             {
-                SpriteRenderer glow = Child(mannequin.transform, "Spotlight", podium.bounds.center + new Vector3(0f, 0.9f, 0f), -50);
+                SpriteRenderer glow = Child(counter.transform, "Spotlight", podium.bounds.center + new Vector3(0f, 1.1f, 0f), -40);
                 glow.sprite = pool;
-                float k = 3.6f / Mathf.Max(0.0001f, pool.bounds.size.x);
-                glow.transform.localScale = new Vector3(k, k * 1.2f, 1f);
-                glow.color = new Color(1f, 0.86f, 0.55f, 0.55f);
+                float k = 4.4f / Mathf.Max(0.0001f, pool.bounds.size.x);
+                glow.transform.localScale = new Vector3(k, k * 1.25f, 1f);
+                glow.color = new Color(1f, 0.88f, 0.6f, 0.7f);
             }
             stageAt = new Vector3(podium.bounds.center.x, podium.bounds.max.y - podium.bounds.size.y * PodiumTop, 0f);
-            Label(mannequin, podium.bounds.min.y - 0.3f);
-            // the skin's name and price over the showcase, in the shops' gold
+            Label(counter, podium.bounds.min.y - 0.3f);
             showcaseSign = new GameObject("Showcase sign").AddComponent<TMPro.TextMeshPro>();
-            showcaseSign.transform.SetParent(mannequin.transform, false);
-            showcaseSign.fontSize = 3f;
+            showcaseSign.transform.SetParent(counter.transform, false);
             showcaseSign.fontStyle = TMPro.FontStyles.Bold;
             showcaseSign.color = new Color(1f, 0.82f, 0.36f);
             showcaseSign.outlineWidth = 0.2f; showcaseSign.outlineColor = new Color(0.2f, 0.12f, 0.06f);
             showcaseSign.alignment = TMPro.TextAlignmentOptions.Center;
-            showcaseSign.rectTransform.sizeDelta = new Vector2(2.2f, 0.8f);
-            showcaseSign.fontSize = 2.2f;
-            showcaseSign.lineSpacing = -20f;
+            showcaseSign.rectTransform.sizeDelta = new Vector2(2.4f, 0.8f);
+            showcaseSign.fontSize = 2.4f;
             // on the podium's front, like a price plaque
             showcaseSign.transform.position = new Vector3(podium.bounds.center.x, podium.bounds.min.y + podium.bounds.size.y * 0.33f, 0f);
             showcaseSign.sortingOrder = 41;
         }
 
-        // the fitting booth, and the rail of skins you own right beside it (you take one from the rail in)
-        SpriteRenderer b = Prop(boothSpot, "Store/FittingBooth", 2.5f, true, -4);
+        // the fitting booth, quiet at the side
+        SpriteRenderer b = Prop(boothSpot, "Store/FittingBooth", 2.2f, true, -4);
         if (b != null)
         {
-            OnBaseline(b, baseline);
             booth = b.transform;
             Label(boothSpot, b.bounds.min.y - 0.3f);
             rail = null;
-            Sprite rs = ArtLibrary.Get("Store/ClothesRail");
-            if (rs != null)
-            {
-                float leftEdge = podium != null ? podium.bounds.max.x + 0.15f : b.bounds.min.x - 2.6f;
-                float gap = b.bounds.min.x - 0.1f - leftEdge;
-                float h = Mathf.Min(1.55f, gap / (rs.bounds.size.x / rs.bounds.size.y));
-                rail = Child(boothSpot.transform, "Rail", boothSpot.transform.position, -4);
-                rail.sprite = rs;
-                float k = h / Mathf.Max(0.0001f, rs.bounds.size.y);
-                rail.transform.localScale = new Vector3(k, k, 1f);
-                rail.transform.position = new Vector3((leftEdge + b.bounds.min.x - 0.1f) * 0.5f, baseline - rs.bounds.min.y * k, 0f);
-            }
             Sprite sm = ArtLibrary.Get("Fx/Smoke"), sp = ArtLibrary.Get("Fx/Sparkle");
             puff = new GameObject("Booth puff").transform;
             puff.SetParent(boothSpot.transform, false);
@@ -385,37 +408,6 @@ public class PaperCostumeRoom : MonoBehaviour
                 }
             }
         }
-    }
-
-    // bunting strung across the back wall over the whole shop front: red and gold paper flags, sagging a little
-    void Bunting(float y, float x0, float x1)
-    {
-        Sprite flag = ArtLibrary.Get("Fx/Pennant");
-        if (flag == null || walls == null) return;
-        int spans = 3;
-        float step = 0.42f;
-        Color[] colours = { new Color(0.78f, 0.16f, 0.14f), new Color(0.98f, 0.78f, 0.3f), new Color(0.2f, 0.42f, 0.3f) };
-        int n = 0;
-        for (int sp = 0; sp < spans; sp++)
-        {
-            float a = Mathf.Lerp(x0, x1, sp / (float)spans), c = Mathf.Lerp(x0, x1, (sp + 1) / (float)spans);
-            for (float x = a + step * 0.5f; x < c; x += step)
-            {
-                float t = (x - a) / (c - a);
-                float sag = Mathf.Sin(t * Mathf.PI) * 0.28f;
-                SpriteRenderer f = Child(walls, "Flag", new Vector3(x, y - sag, 0f), -5);
-                f.sprite = flag;
-                float k = 0.36f / Mathf.Max(0.0001f, flag.bounds.size.x);
-                f.transform.localScale = new Vector3(k, k * 0.8f, 1f);
-                f.transform.rotation = Quaternion.Euler(0f, 0f, -90f + (t - 0.5f) * 22f);
-                f.color = colours[n++ % colours.Length];
-            }
-        }
-    }
-
-    static void OnBaseline(SpriteRenderer r, float baseline)
-    {
-        r.transform.position += new Vector3(0f, baseline - r.bounds.min.y, 0f);
     }
 
     const float PodiumTop = 0.33f;   // the podium's felt top, from its picture's top edge (the hero stands there)
@@ -514,6 +506,12 @@ public class PaperCostumeRoom : MonoBehaviour
             fl.size = new Vector2((maxX - minX + 1f) / k, (maxY - minY + 1f) / k);
             fl.color = new Color(0.86f, 0.8f, 0.74f);   // a little toned down: the heroes stay the brightest thing
         }
+        // the room is dimmed, so the lit podium and the goods on it are what you see
+        SpriteRenderer dim = Child(walls, "Dim", new Vector3((left + right) * 0.5f, (minY - 1f + top) * 0.5f, 0f), -45);
+        dim.sprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4f);
+        dim.transform.localScale = new Vector3(right - left, top - minY + 1f, 1f);
+        dim.color = new Color(0.06f, 0.035f, 0.02f, 0.5f);
+
         // the back wall, from the room's back row up
         if (wall != null) Strip(wall, new Vector2((left + right) * 0.5f, maxY - 0.55f), right - left, top - (maxY - 0.55f), 0f, -7);
         if (trim == null) return;
@@ -531,12 +529,6 @@ public class PaperCostumeRoom : MonoBehaviour
             if (i == front.Count) x1 = Mathf.Max(x1, right);
             Strip(trim, new Vector2((x0 + x1) * 0.5f, minY - 0.55f), x1 - x0, 1.1f, 0f, -6);
             start = i;
-        }
-        // and the side margins outside the room, as the back wall's paper
-        if (wall != null)
-        {
-            Strip(wall, new Vector2((left + minX - 0.5f) * 0.5f, minY - 0.55f), (minX - 0.5f) - left, maxY - minY, 0f, -8);
-            Strip(wall, new Vector2((right + maxX + 0.5f) * 0.5f, minY - 0.55f), right - (maxX + 0.5f), maxY - minY, 0f, -8);
         }
     }
 

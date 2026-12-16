@@ -19,6 +19,7 @@ public class PaperCostumeMotion : MonoBehaviour
     public Transform visor;          // goggles on the hat: down over the eyes while the skill is on
     public Vector3 visorDrop;        // from their place on the hat to over the eyes
     public bool showcase;            // a shop's display copy (no player): it performs on a loop, a few steps, the skill, a hop
+    float Now => showcase ? Time.unscaledTime : Time.time;   // a shop screen pauses the map: the showcase keeps real time
     Vector3 visorRest; float visorDown;
 
     PlayerCharacter player;
@@ -46,12 +47,12 @@ public class PaperCostumeMotion : MonoBehaviour
     {
         if ((player == null && !showcase) || drawing == null) return;
         // the showcase loop (5 s): two seconds of walking on the spot, the skill from 2.5 s to 4 s, a hat hop at 4.2 s
-        float loop = Time.time % 5f;
-        if (showcase && loop >= 4.2f && Time.time - hitAt > 1f) hitAt = Time.time;
+        float loop = Now % 5f;
+        if (showcase && loop >= 4.2f && Now - hitAt > 1f) hitAt = Now;
         GameManager gm = player != null ? GameManager.Instance : null;
         if (gm != null)
         {
-            if (lastLives >= 0 && gm.Lives < lastLives) hitAt = Time.time;
+            if (lastLives >= 0 && gm.Lives < lastLives) hitAt = Now;
             lastLives = gm.Lives;
         }
         if (StopMotion.Enabled)
@@ -102,7 +103,7 @@ public class PaperCostumeMotion : MonoBehaviour
 
         if (hat != null)
         {
-            float since = Time.time - hitAt;
+            float since = Now - hitAt;
             int pose = Mathf.FloorToInt(since * StopMotion.Pose);
             // the hop: knocked high off the head, spinning a little, a short hang at the top, then down with a squash
             float[] lift = { 0.9f, 1.6f, 2.0f, 2.1f, 1.7f, 0.9f, 0f, 0f, 0f };
@@ -127,7 +128,7 @@ public class PaperCostumeMotion : MonoBehaviour
         if (eyeMarks != null)
         {
             // hurt: the happy eye steps aside and her own eye shows, squeezing shut with the puppet's flinch
-            bool hurt = Time.time - hitAt < 1.1f;
+            bool hurt = Now - hitAt < 1.1f;
             foreach (SpriteRenderer m in eyeMarks) if (m != null) { Color c = m.color; c.a = hurt ? 0f : 1f; m.color = c; }
             if (ownEyes != null) foreach (SpriteRenderer e in ownEyes) if (e != null) { Color c = e.color; c.a = hurt ? 1f : 0f; e.color = c; }
         }
@@ -135,8 +136,8 @@ public class PaperCostumeMotion : MonoBehaviour
         if (lampLight != null)
         {
             // the lamp blazes while the skill is on: a warm glow and a pulsing, turning sparkle, fading over a few pictures after
-            if (skill) lampOnAt = Time.time;   // Mr. Hyde's lamp while he braces; Hulk's horn glint in the charge
-            float after = Time.time - lampOnAt;
+            if (skill) lampOnAt = Now;   // Mr. Hyde's lamp while he braces; Hulk's horn glint in the charge
+            float after = Now - lampOnAt;
             float strength = after <= 0.01f ? 1f : Mathf.Clamp01(1f - after / 0.4f);
             strength = Mathf.Round(strength * 3f) / 3f;               // fades in steps, like paper cut-outs
             bool beat = lastFrame % 2 == 0;

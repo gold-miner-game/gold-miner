@@ -258,6 +258,23 @@ public class ArtCaptureRunner : MonoBehaviour
             case "musicstore":  // the music store panel (the radio picked, nothing bought)
                 MusicStorePanel.Show(null, null);
                 break;
+            case "costumepanel":   // the costume shop screen over the map, on the hero's skin for sale
+                CostumeStorePanel.Show(null, null);
+                break;
+            case "costumepanelmany":   // the same as if the hero had 8 skins, 2 owned (A / D arrows and dots)
+                PaperCostumeRoom.PreviewSkins = 7;
+                PaperCostumeRoom.PreviewOwned = 2;
+                CostumeStorePanel.Show(null, null);
+                break;
+            case "costumewear":   // the costume room: buy the skin on offer and put it on at the booth (the hero changes on the spot)
+                if (CostumeRoom.Active != null && CostumeRoom.Active.Offer.HasValue)
+                {
+                    CostumeShop.Offer o = CostumeRoom.Active.Offer.Value;
+                    var owned = typeof(CostumeShop).GetProperty("Owned", BindingFlags.NonPublic | BindingFlags.Static)?.GetValue(null) as System.Collections.Generic.HashSet<string>;
+                    owned?.Add(o.hero + "/" + o.id);
+                    CostumeRoom.Active.Use(CostumeRoom.Spot.Booth);
+                }
+                break;
             case "costumemany":   // the costume room as if the hero had 8 skins, 5 owned: 3 for sale on the cabinet, all owned on rails
                 PaperCostumeRoom.PreviewSkins = 7;
                 PaperCostumeRoom.PreviewOwned = 5;

@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 
 // Art: every world-map portal gets a landmark that says what it is, instead of the anonymous violet
 // hexagon and star: the camp shelter for Pick Character, a market stall for the Store, the record
-// kiosk for the Music Store, the chalkboard school for the Tutorial, timber mine entrances for the
+// kiosk for the Music Store, the tailor's fitting room for the Costume Shop, the chalkboard school for the Tutorial, timber mine entrances for the
 // levels, the log fort for Survival, the red-eyed lair for Level 6 (the pack), the stone ring for
 // Level 7. Painted in the keyframe's cut-paper style (Resources/Art/Landmarks/*, tools/art/make_landmarks.py).
 //   - Same contract as PaperPortalStones: HubPortal's Star renderer is the public signal (off = still a
@@ -62,6 +62,7 @@ public class PaperLandmarks : MonoBehaviour
             case "role_pick": return "Camp";
             case "store_1": return "Market";
             case "music_store": return "MusicKiosk";
+            case "costume_store": return "Tailor";     // the costume shop: the tailor's fitting room
             case "battle_03": return "School";        // the Tutorial
             case "survival": return "Fort";
             case "battle_05": return "Lair";          // Level 6, the roam map: the pack's lair
@@ -71,6 +72,7 @@ public class PaperLandmarks : MonoBehaviour
         {
             case NodeType.RolePick: return "Camp";
             case NodeType.Store: return "Market";
+            case NodeType.CostumeStore: return "Tailor";
             case NodeType.Survival: return "Fort";
             default: return "Mine";                   // every other level: a mine entrance
         }
