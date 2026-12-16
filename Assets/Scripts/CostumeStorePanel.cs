@@ -6,8 +6,8 @@ using UnityEngine;
 // CostumeShop's; this screen only shows them and calls Buy / Wear / TakeOff.
 // Art: one thing in focus, the skin. A stage in the middle (Art/Store/Podium) with a live copy of YOUR hero
 // wearing it (CostumeStage: it performs the skin's moves and turns to show both sides, the way skin shops sell
-// with in-motion previews on your own hero); a skin you don't own yet stands dimmed with a red sale tag (its
-// price) hanging by it, one you own stands in full colour, so it reads at a glance; its name over it, and under it the one thing Enter does:
+// with in-motion previews on your own hero); a skin you don't own yet stands dimmed with its price in gold on the
+// stage's front band, one you own in full colour with "Owned" there: the hero and its stand are one display, one you own stands in full colour, so it reads at a glance; its name over it, and under it the one thing Enter does:
 // buy it (price), put it on, or take it off. [A] / [D] switch to the hero's other skins, one on the stage at a time
 // (dots say how many). No fitting room, no shelves: the stage is the shop. Behind it a little paper puppet
 // theatre (Art/Store/Theatre: felt curtains drawn open, soft paper sunburst rays, vignetted so the skin stays the
@@ -29,7 +29,7 @@ public class CostumeStorePanel : MonoBehaviour
     string message = "";
     float messageUntil;
     Texture podiumArt, chevronArt, smokeArt, sparkleArt, theatreArt, ringArt;
-    GUIStyle nameStyle, noteStyle, keyStyle;
+    GUIStyle nameStyle, noteStyle, keyStyle, priceStyle, ownedStyle;
     int styleRevision = -1;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -108,11 +108,12 @@ public class CostumeStorePanel : MonoBehaviour
         if (skins.Count == 0) return;
         at = Mathf.Clamp(at, 0, skins.Count - 1);
         // dress the stage in the skin on it (a new copy when it changes)
-        if (staged != skins[at].look + "#" + at)
+        string key = skins[at].look + "#" + at;
+        if (staged != key)
         {
             stage?.Dispose();
             stage = CostumeStage.Make(prefab, hero, skins[at].look);
-            staged = skins[at].look + "#" + at;
+            staged = key;
         }
         stage?.Draw();
     }
@@ -125,6 +126,10 @@ public class CostumeStorePanel : MonoBehaviour
         noteStyle = new GUIStyle(GUI.skin.label) { fontSize = 22, alignment = TextAnchor.MiddleCenter, wordWrap = true };
         noteStyle.normal.textColor = new Color(0.96f, 0.9f, 0.8f);
         keyStyle = new GUIStyle(GUI.skin.label) { fontSize = 26, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+        priceStyle = new GUIStyle(GUI.skin.label) { fontSize = 40, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+        priceStyle.normal.textColor = new Color(1f, 0.84f, 0.42f);
+        ownedStyle = new GUIStyle(priceStyle) { fontSize = 30 };
+        ownedStyle.normal.textColor = new Color(0.98f, 0.93f, 0.8f);
         keyStyle.normal.textColor = new Color(1f, 0.84f, 0.42f);
         Sprite p = ArtLibrary.Get("Store/Podium"); podiumArt = p != null ? p.texture : null;
         Sprite c = ArtLibrary.Get("Fx/Chevron"); chevronArt = c != null ? c.texture : null;
@@ -173,6 +178,10 @@ public class CostumeStorePanel : MonoBehaviour
         float slide = pose == 0 ? 60f : pose == 1 ? 20f : 0f;   // a new skin steps onto the stage from its side
         var heroRect = new Rect(W * 0.5f - hs * 0.5f + slide * switchDir, top - hs * 0.94f, hs, hs);
         if (podiumArt != null) GUI.DrawTexture(podium, podiumArt, ScaleMode.StretchToFill, true);
+        // the stage carries the price, like a shop's display stand: gold on its front band for a skin for sale,
+        // "Owned" for one that is yours. The hero and its stand read as one display
+        var band = new Rect(podium.x + pw * 0.2f, podium.y + ph * 0.52f, pw * 0.6f, ph * 0.38f);
+        GUI.Label(band, skin.owned ? Loc.T("music.owned") : "$" + skin.price.ToString("N0"), skin.owned ? ownedStyle : priceStyle);
         Puff(heroRect);   // behind the hero: it steps out of the smoke in its new skin
         if (stage != null && stage.Picture != null)
         {
@@ -182,7 +191,6 @@ public class CostumeStorePanel : MonoBehaviour
             GUI.DrawTexture(heroRect, stage.Picture, ScaleMode.ScaleToFit, true);
             GUI.color = was;
         }
-        if (!skin.owned) SaleTag(new Vector2(heroRect.center.x + hs * 0.17f, heroRect.y + hs * 0.66f), skin.price);
 
         // its name over it
         GUI.Label(new Rect(W * 0.2f, H * 0.16f, W * 0.6f, 56f), skin.name, nameStyle);
@@ -204,7 +212,7 @@ public class CostumeStorePanel : MonoBehaviour
         }
 
         // the one thing Enter does, under the stage: buy it, put it on, or take it off
-        string action = !skin.owned ? Loc.F("costume.hint_buy", skin.name, skin.price.ToString("N0"))
+        string action = !skin.owned ? "[Enter] " + Loc.T("music.buy")
             : skin.worn ? Loc.T("costume.hint_take_off") : Loc.F("costume.hint_put_on", skin.name);
         var actRect = new Rect(W * 0.5f - 230f, H * 0.905f, 460f, 50f);
         if (KeyCaps.Button(actRect, action, keyStyle) || enter) Act(skin);
@@ -256,29 +264,6 @@ public class CostumeStorePanel : MonoBehaviour
         GUI.color = was;
     }
 
-    // the sale tag, where a shop puts it: on the goods. A red paper price tag (Art/Store/PriceTag: clipped point,
-    // gold eyelet, its string) tied at the hero's side by the costume, hanging down beside the body so the face and
-    // the skin stay clear, swaying a little on the beat; the price written on its face (a skin you don't own yet)
-    void SaleTag(Vector2 tie, int price)
-    {
-        if (tagText == null)
-        {
-            tagText = new GUIStyle(GUI.skin.label) { fontSize = 30, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
-            tagText.normal.textColor = new Color(1f, 0.88f, 0.5f);
-            Sprite t = ArtLibrary.Get("Store/PriceTag"); tagArt = t != null ? t.texture : null;
-        }
-        if (tagArt == null) return;
-        int beat = StopMotion.Frame;
-        float sway = beat % 4 < 2 ? 3f : -3f;
-        float w = 200f, h = w * tagArt.height / tagArt.width;
-        // the picture's string leaves its top edge 5% in from the left: that point is tied to the hero
-        var tag = new Rect(tie.x - w * 0.048f + sway, tie.y, w, h);
-        GUI.DrawTexture(tag, tagArt, ScaleMode.StretchToFill, true);
-        // the card's face (right of the eyelet), the price on it
-        GUI.Label(new Rect(tag.x + w * 0.2f, tag.y + h * 0.22f, w * 0.74f, h * 0.66f), "$" + price.ToString("N0"), tagText);
-    }
-    Texture tagArt;
-    GUIStyle tagText;
 
     // a few paper sparkles drifting slowly up through the rays, each blinking on the beat
     void Drift(float W, float H)

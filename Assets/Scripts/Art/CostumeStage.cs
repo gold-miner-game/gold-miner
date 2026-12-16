@@ -47,7 +47,7 @@ public class CostumeStage
 
         Shader s = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
         if (s == null) s = Shader.Find("Sprites/Default");
-        Material unlit = s != null ? new Material(s) : null;
+        unlit = s != null ? new Material(s) : null;
         bool any = false;
         Bounds b = default;
         foreach (Transform t in copy.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = Layer;
@@ -89,6 +89,8 @@ public class CostumeStage
         if (RenderPipeline.SupportsRenderRequest(cam, request)) RenderPipeline.SubmitRenderRequest(cam, request);
         else cam.Render();
     }
+
+    Material unlit;
 
     public void Dispose()
     {
