@@ -122,7 +122,10 @@ public static class PaperCostume
 
     // Lay one costume on a hero's drawing (a playing hero, or a portrait copy whose scripts are gone).
     // The drawing must be awake (active), since only visible parts count towards its outline
-    public static void DressAs(Transform root, string hero, string id)
+    public static void DressAs(Transform root, string hero, string id) => DressAs(root, hero, id, false);
+
+    // showcase: a shop's display copy, which performs the costume's moves on a loop with no player behind it
+    public static void DressAs(Transform root, string hero, string id, bool showcase)
     {
         if (root == null || hero == null || string.IsNullOrEmpty(id)) return;
         Costume costume = null;
@@ -218,12 +221,13 @@ public static class PaperCostume
         }
         // only a playing hero performs (a shop card's copy stands still)
         PlayerCharacter player = root.GetComponent<PlayerCharacter>();
-        if (player != null && (hat != null || swing != null || eyeMarks.Count > 0))
+        if ((player != null || showcase) && (hat != null || swing != null || eyeMarks.Count > 0 || lamp != null))
         {
             var motion = holder.gameObject.AddComponent<PaperCostumeMotion>();
             motion.hat = hat; motion.swing = swing; motion.lamp = lamp; motion.lampGlow = lampGlow; motion.flap = costume.flap; motion.hatHeight = hatHeight; motion.hero = hero;
             if (eyeMarks.Count > 0) { motion.eyeMarks = eyeMarks.ToArray(); motion.ownEyes = hidden.ToArray(); }
             if (visor != null) { motion.visor = visor; motion.visorDrop = visorDrop; }
+            motion.showcase = showcase;
             motion.Init(player, drawing, box.width);
         }
     }

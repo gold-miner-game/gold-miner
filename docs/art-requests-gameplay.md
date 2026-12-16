@@ -72,6 +72,14 @@ already known, so seeing all of them is no burden.
     rail, more rails below; the skin you wear leaves its hanger empty
   - the mannequin wears the skin in focus; the fitting box rattles with a puff on `CostumeRoom.Changed`
   - the art restocks by itself when the offer, what you own, or what you wear changes
+  - one shop front along the back wall: the cabinet, the showcase, the rail and the fitting booth side by side
+    on one baseline (each right behind its own spot) under one string of bunting, on wooden floorboards
+    (`Art/Store/ShopFloor`)
+  - the showcase (the Mannequin spot) sells the way skin shops do (League's in-motion previews, Dota's preview
+    on your own hero): a live copy of your hero wears the skin in focus on a display podium (`Art/Store/Podium`)
+    in a warm spotlight, performing its moves on a loop (steps, its skill moment, a hat hop, turning), with its
+    name and price on a plaque on the podium. `PaperCostume.DressAs(root, hero, id, showcase: true)` makes a
+    copy perform with no player behind it
   - the room is dressed as the same shop chain: the shops' felt bar on top (wallet, name, Leave / Esc, which
     walks you out through the door via `room.Use(Spot.Door)`) over the battle HUD, a papered tailor's wall at
     the back and wood wainscot round the sides (`Art/Store/ShopWall`, `ShopWainscot`) instead of the cave's
@@ -85,6 +93,8 @@ skins, so when a hero gets a second one, please:
 2. At the fitting box, let [A] / [D] choose among the skins **you own** (the rail) and Enter wear or take off the
    chosen one; keep firing `Changed(hero, id)`.
 3. Keep the hint text saying the chosen skin's name and price.
+4. Let Enter at the showcase (the Mannequin spot) buy the skin in focus too, as at the counter: it is where the
+   player sees the skin in motion, and skin shops sell from the preview.
 The art needs no new API for this: it reads `CostumeShop.Offers()`, `Owns`, `IsWorn` and `room.Offer`. (A focus
 for the rail could later be an `int Hanger` property; the art would lift that hanger's skin.)
 

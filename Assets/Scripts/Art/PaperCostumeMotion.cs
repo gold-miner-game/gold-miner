@@ -18,6 +18,7 @@ public class PaperCostumeMotion : MonoBehaviour
     public SpriteRenderer[] eyeMarks, ownEyes;   // a redrawn eye (Elsa's happy eye) and the hero's own eye parts under it
     public Transform visor;          // goggles on the hat: down over the eyes while the skill is on
     public Vector3 visorDrop;        // from their place on the hat to over the eyes
+    public bool showcase;            // a shop's display copy (no player): it performs on a loop, a few steps, the skill, a hop
     Vector3 visorRest; float visorDown;
 
     PlayerCharacter player;
@@ -43,8 +44,11 @@ public class PaperCostumeMotion : MonoBehaviour
 
     void LateUpdate()
     {
-        if (player == null || drawing == null) return;
-        GameManager gm = GameManager.Instance;
+        if ((player == null && !showcase) || drawing == null) return;
+        // the showcase loop (5 s): two seconds of walking on the spot, the skill from 2.5 s to 4 s, a hat hop at 4.2 s
+        float loop = Time.time % 5f;
+        if (showcase && loop >= 4.2f && Time.time - hitAt > 1f) hitAt = Time.time;
+        GameManager gm = player != null ? GameManager.Instance : null;
         if (gm != null)
         {
             if (lastLives >= 0 && gm.Lives < lastLives) hitAt = Time.time;
@@ -63,8 +67,9 @@ public class PaperCostumeMotion : MonoBehaviour
         velocity = Vector2.Lerp(velocity, moved, 0.6f);
         float speed = velocity.x / boxWidth;     // widths a second, signed along the drawing's left/right
         bool walking = velocity.magnitude / boxWidth > 0.4f;
+        if (showcase) { walking = loop < 2f; speed = walking ? 0.9f : 0f; }
         if (walking) gait += 1f;
-        bool skill = player.SkillActive;
+        bool skill = showcase ? loop >= 2.5f && loop < 4f : player.SkillActive;
 
         if (swing != null)
         {
