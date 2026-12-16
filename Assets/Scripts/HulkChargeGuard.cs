@@ -136,7 +136,8 @@ public sealed class HulkChargeGuard : MonoBehaviour
         Vector2 direction = away.sqrMagnitude > .0001f ? away.normalized : Forward;
         // Heavy: twice the usual knock (2 units), then a short stun (RedEnemy.Stun caps repeats)
         enemy.PushBack(direction, ChargeKnock, ChargeKnockTime);
-        enemy.Stun(ChargeKnockTime + ChargeStun);
+        Sfx.Play("charge_bash", enemy.Position);   // sound
+        if (enemy.Stun(ChargeKnockTime + ChargeStun)) Sfx.Play("enemy_stun", enemy.Position);   // sound
         // Mobile-enemy blocks need the same visible feedback as deflected claws.
         BlockFlash.Show(Centre + direction * Radius, direction, Radius * .6f);
     }

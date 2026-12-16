@@ -464,6 +464,7 @@ public class CampHub : MonoBehaviour
     IEnumerator Leave()
     {
         leaving = true;
+        Sfx.Ui("door_creak");   // sound
         if (!ProgressStore.HasPickedCharacter) Pick(Current);
         yield return null;
         while (TutorialDialogue.Playing) yield return null;

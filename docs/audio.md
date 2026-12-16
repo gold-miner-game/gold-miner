@@ -129,6 +129,7 @@ Sound director pass (ElevenLabs SFX v3, flow "Gold Miner - SFX pass 1", nodes `*
 | hatch_rattle / hatch_open | level start: a miner cat's shaft hatch rattles, then its flaps fall open (`PaperMiners` intro) |
 | burrow_burst | level start: a Bandit's burrow bursts up out of the dirt (`PaperMiners` intro) |
 | cart_land / brawler_slam / crate_burst / smoke_puff | an enemy's arrival reveal (`PaperArrival`): a cart lands, a Brawler slams into its gloves, a Launcher's crate bursts, a Builder rises from smoke |
+| charge_bash / enemy_stun | Hulk's charge knocks an enemy (`HulkChargeGuard.Repel`); the dizzy birds only when the stun takes (`RedEnemy.Stun` true) |
 | ui_pause (+ unlock) | the Survival scoreboard pops out (a new personal best adds the unlock chime) |
 | launcher_fire | a Launcher fires a missile |
 | missile_whistle | missile flight warning, pitched to match its flight time |
@@ -155,6 +156,9 @@ Sound director pass (ElevenLabs SFX v3, flow "Gold Miner - SFX pass 1", nodes `*
 | exit_open / squeeze_rumble / squeeze_slam / revive | the squeeze level and the world-map revive |
 | ui_click / ui_hover / ui_pause | menus and the pause popup |
 | buy / denied | the store and character unlocks |
+| record_lay / needle_drop | the music store's gramophone: the record laid on the turntable, then the needle's crackle just before the song (`MusicStorePanel` play beats Land / Drop-1) |
+| costume_change | a costume bought, put on or taken off (`CostumeStorePanel.Act`, `CostumeRoom.TryOn`) |
+| door_creak | leaving the camp through its gate, or the costume room through its door |
 | pick_confirm + happy_<character> | a character is picked |
 
 ## Sources and credits
