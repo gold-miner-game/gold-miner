@@ -19,7 +19,7 @@ public class GameFlow : MonoBehaviour
     [Tooltip("Seconds the win result stays on screen before returning to the map.")]
     public float returnDelay = 2.5f;
 
-    enum Flow { None, Menu, Map, Hub, Game, RolePick, Store, Survival, Room }
+    enum Flow { None, Menu, Map, Hub, Game, RolePick, Store, Survival }
 
     static GameFlow instance;
     public static GameFlow Instance
@@ -169,8 +169,8 @@ public class GameFlow : MonoBehaviour
     {
         if (node == null) return;
         if (node.type == NodeType.Store && (Map == null || !Map.IsUnlocked(node))) return;
-        // The music store has no scene: MapHub opens it on the map (MusicStorePanel)
-        if (node.type == NodeType.MusicStore) return;
+        // The music store and the costume shop have no scene: MapHub opens them on the map (MusicStorePanel, CostumeStorePanel)
+        if (node.type == NodeType.MusicStore || node.type == NodeType.CostumeStore) return;
         CurrentNode = node;
         winHandled = false;
         winAt = 0f;
@@ -213,17 +213,6 @@ public class GameFlow : MonoBehaviour
                     break;
                 }
                 SceneManager.LoadScene(RolePickScene);   // the old Select scene ("WHO ARE U")
-                break;
-
-            case NodeType.CostumeStore:
-                // The costume shop's room: walk in as your hero (CostumeRoom), like the camp
-                ApplyChosenCharacter();
-                LevelLoader.ScriptedTutorial = true;
-                LevelLoader.Requested = CostumeRoom.RoomLevel;
-                LevelLoader.WaitToAdvance = true;
-                LevelLoader.AdvanceNow = false;
-                flow = Flow.Room;
-                SceneManager.LoadScene(LevelLayout.SceneFor(CostumeRoom.RoomLevel));
                 break;
 
             case NodeType.Store:

@@ -51,7 +51,7 @@ public class GameplayLogicProbe : MonoBehaviour
 
     IEnumerator Start()
     {
-        // "-probeOnly Hotkeys" runs one step (by name) instead of all of them
+        // "-probeOnly Hotkeys" runs one step (by name) instead of all of them; "-probeOnly Rooms,Costumes" a few
         string only = null;
         string[] args = Environment.GetCommandLineArgs();
         for (int i = 0; i < args.Length - 1; i++) if (args[i] == "-probeOnly") only = args[i + 1];
@@ -63,7 +63,7 @@ public class GameplayLogicProbe : MonoBehaviour
         };
         foreach (var step in steps)
         {
-            if (only != null && step.name != only) continue;
+            if (only != null && Array.IndexOf(only.Split(','), step.name) < 0) continue;
             Exception error = null;
             yield return Guard(step.run(), e => error = e);
             if (error != null) Check("step threw", false, error.GetType().Name + ": " + error.Message);
@@ -391,7 +391,7 @@ public class GameplayLogicProbe : MonoBehaviour
         while (TutorialDialogue.Playing || FilmScreen.Playing) { Time.timeScale = 1f; yield return null; }
         yield return new WaitForSecondsRealtime(2f);   // a just-unlocked portal turns from rock into a portal first
 
-        // Enter on the portal walks into the costume room (a scene of its own, like the camp)
+        // Enter on the portal opens the costume shop's screen right on the map, like the music store
         InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
         InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
         Keyboard keyboard = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
@@ -401,67 +401,61 @@ public class GameplayLogicProbe : MonoBehaviour
         player.transform.position = portal.transform.position;
         Physics2D.SyncTransforms();
         yield return new WaitForSecondsRealtime(1f);
-        Check("standing on its portal doesn't go in", CostumeRoom.Active == null && MapHub.Active != null);
+        string mapScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+        Check("standing on its portal doesn't open it", !CostumeStorePanel.IsOpen && MapHub.Active != null);
         InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Enter));
         InputSystem.Update();
         typeof(HubPortal).GetMethod("Update", Any).Invoke(portal, null);
         InputSystem.QueueStateEvent(keyboard, new KeyboardState());
         InputSystem.Update();
-        until = Time.realtimeSinceStartup + 20f;
-        while ((CostumeRoom.Active == null || FindFirstObjectByType<PlayerCharacter>() == null) && Time.realtimeSinceStartup < until) yield return null;
-        yield return Frames(20);
-        CostumeRoom room = CostumeRoom.Active;
-        Check("Enter walks into the costume room", room != null && MapHub.Active == null);
-        if (room == null) yield break;
-        Check("the room is a hub: no clock, no round to lose", GameFlow.Instance.InHub);
-        Check("only your own hero's costume is offered", room.Hero == PaperCostume.Pig && room.HasCostume && room.Offer.Value.id == "miner",
-              room.Hero + " / " + (room.HasCostume ? room.Offer.Value.id : "none"));
+        yield return Frames(5);
+        CostumeStorePanel panel = CostumeStorePanel.Open;
+        Check("Enter opens the costume shop screen over the map", panel != null && MapHub.Active != null && Time.timeScale == 0f,
+              "open " + (panel != null) + ", map " + (MapHub.Active != null) + ", timeScale " + Time.timeScale);
+        Check("no scene was loaded for it", UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == mapScene, UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+        if (panel == null) yield break;
+        Check("the map still counts as a hub", GameFlow.Instance.InHub);
 
-        // Walk to a spot: its hint shows; Enter there does its job
-        player = FindFirstObjectByType<PlayerCharacter>();
-        body = player.GetComponent<Rigidbody2D>();
-        void Stand(Vector2 at) { if (body != null) body.position = at; player.transform.position = at; Physics2D.SyncTransforms(); }
-        // Mr. Hyde's Miner is already owned in this save (bought above): take a fresh one to buy
+        // While the screen is open: the map's door hint hides, Enter doesn't use the portal again, Esc doesn't quit the map
+        Check("the map's door prompt is held back", !RoomEntry.Pressed);
+        ButtonHotkey quitKey = null;
+        foreach (ButtonHotkey h in FindObjectsByType<ButtonHotkey>(FindObjectsSortMode.None))
+            if (h.keys != null && Array.IndexOf(h.keys, Key.Escape) >= 0 && h.when != null) quitKey = h;
+        Check("the map's Esc (back to the menu) waits while the shop is open", quitKey != null && quitKey.when != null && !quitKey.when(),
+              quitKey == null ? "no Esc hotkey found" : "when() = " + (quitKey.when == null ? "null" : quitKey.when().ToString()));
+
+        // Its rules, through the screen: only your hero's skins; buy refuses too little money, buys (and puts on), take off, put on
         CostumeShop.ResetSave();
-        Stand(room.CounterAt);
-        yield return Frames(3);
-        Check("at the counter: the Enter hint", room.At == CostumeRoom.Spot.Counter && room.Hint().Contains("[Enter]"), room.Hint());
-        CrossLevelStatus.Active.setWallet(1000);
-        room.Use(CostumeRoom.Spot.Counter);
-        Check("the counter refuses too little money", !CostumeShop.Owns(PaperCostume.Pig, "miner") && CrossLevelStatus.Active.getWallet() == 1000);
-        Stand(room.BoothAt);
-        yield return Frames(3);
-        room.Use(CostumeRoom.Spot.Booth);
-        Check("the booth can't dress you in what you haven't bought", PaperCostume.Worn(PaperCostume.Pig) == "");
-        CrossLevelStatus.Active.setWallet(1600);
-        Stand(room.CounterAt);
-        yield return Frames(3);
-        InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Enter));
-        InputSystem.Update();
-        typeof(CostumeRoom).GetMethod("Update", Any).Invoke(room, null);
-        InputSystem.QueueStateEvent(keyboard, new KeyboardState());
-        InputSystem.Update();
-        Check("Enter at the counter buys it", CostumeShop.Owns(PaperCostume.Pig, "miner") && CrossLevelStatus.Active.getWallet() == 100,
-              "$" + CrossLevelStatus.Active.getWallet());
-        string changed = null;
-        System.Action<string, string> listen = (h, id) => changed = h + "/" + id;
-        CostumeRoom.Changed += listen;
-        Stand(room.BoothAt);
-        yield return Frames(3);
-        Check("at the booth: the put-on hint", room.At == CostumeRoom.Spot.Booth && room.Hint().Contains("[Enter]"), room.Hint());
-        room.Use(CostumeRoom.Spot.Booth);
-        Check("the booth puts it on (and tells the art)", PaperCostume.Worn(PaperCostume.Pig) == "miner" && changed == PaperCostume.Pig + "/miner", changed);
-        room.Use(CostumeRoom.Spot.Booth);
-        Check("the booth takes it off", PaperCostume.Worn(PaperCostume.Pig) == "" && changed == PaperCostume.Pig + "/", changed);
-        CostumeRoom.Changed -= listen;
+        MethodInfo skinsOf = typeof(CostumeStorePanel).GetMethod("Skins", Any);
+        MethodInfo act = typeof(CostumeStorePanel).GetMethod("Act", Any);
+        Type skinType = typeof(CostumeStorePanel).GetNestedType("Skin", Any);
+        object First() { var list = (System.Collections.IList)skinsOf.Invoke(panel, null); return list.Count > 0 ? list[0] : null; }
+        string F(object k, string field) => Convert.ToString(skinType.GetField(field).GetValue(k));
+        object skin = First();
+        string heroOf = (string)typeof(CostumeStorePanel).GetField("hero", Any).GetValue(panel);
+        Check("it sells your own hero's skins", skin != null && heroOf == PaperCostume.Pig, heroOf + " / " + (skin == null ? "none" : F(skin, "id")));
+        if (skin == null) yield break;
+        string skinId = F(skin, "id");
+        CrossLevelStatus.Active.setWallet(10);
+        act.Invoke(panel, new[] { skin });
+        Check("too little money: refused", !CostumeShop.Owns(PaperCostume.Pig, skinId) && CrossLevelStatus.Active.getWallet() == 10);
+        int price = CostumeShop.Price(PaperCostume.Pig, skinId);
+        CrossLevelStatus.Active.setWallet(price + 100);
+        act.Invoke(panel, new[] { First() });
+        Check("buy: paid, owned and put on", CostumeShop.Owns(PaperCostume.Pig, skinId) && CrossLevelStatus.Active.getWallet() == 100
+              && PaperCostume.Worn(PaperCostume.Pig) == skinId, "$" + CrossLevelStatus.Active.getWallet() + ", wearing '" + PaperCostume.Worn(PaperCostume.Pig) + "'");
+        act.Invoke(panel, new[] { First() });
+        Check("Enter again takes it off", PaperCostume.Worn(PaperCostume.Pig) == "");
+        act.Invoke(panel, new[] { First() });
+        Check("and puts it back on, for free", PaperCostume.Worn(PaperCostume.Pig) == skinId && CrossLevelStatus.Active.getWallet() == 100);
 
-        Stand(room.DoorAt);
-        yield return Frames(3);
-        Check("at the door: the way-out hint", room.At == CostumeRoom.Spot.Door && room.Hint().Contains("[Enter]"), room.Hint());
-        room.Use(CostumeRoom.Spot.Door);
-        until = Time.realtimeSinceStartup + 20f;
-        while (MapHub.Active == null && Time.realtimeSinceStartup < until) yield return null;
-        Check("the door goes back to the map and counts the visit", MapHub.Active != null && ProgressStore.IsCompleted("costume_store"));
+        // Leaving: the screen closes, the map runs again, the visit counts
+        ProgressStore.ClearCompleted("costume_store");
+        panel.Leave();
+        yield return null;
+        Check("leaving closes it, the map runs again and counts the visit", !CostumeStorePanel.IsOpen && MapHub.Active != null
+              && Time.timeScale > 0f && ProgressStore.IsCompleted("costume_store"));
+        Check("the map's Esc works again after", quitKey != null && quitKey.when != null && quitKey.when());
     }
 
     // ---- Art requests 1: an enemy does nothing while its entrance plays ----
