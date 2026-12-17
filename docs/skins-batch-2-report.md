@@ -25,6 +25,15 @@ Its other notes were the heroes' own animation (ears flapping, the pupil moving,
 On every skin with a redrawn eye, the hero's own eye shows while it is hurt. On the cats it also shows while tired after a roll,
 because the tired eyes tell the player when the roll is ready again.
 
+## Review on 2026-12-17
+
+All 8 were checked again frame by frame against their sketches. One bug was found and fixed: **the Tank had no eye
+while hurt.** Hulk's eye is a group ("Eye") of plain-named pieces (Middle, Left Cap, Right Cap), and only parts named
+"Eye" came back, so just the catchlight showed. Eye parts are now found by their group too; his own squeezed eye now
+shows (`skins2/v3_tank.png`). The run's hit pictures were shot 2.5 s after the hit, after every hop had landed, so this
+was missed; re-shot at the hit moment, the hats, helmet and plates do fly off (`skins2/v2_*.png`). The dark sliver
+under the Storyteller's ear while walking is the plain cat's own ear tip (`skins2/v3_plaincat.png`), not the skin.
+
 ## What could not match, and why
 
 - **Tabby, Gentleman, Ice Mage are whole redraws.** Their sketches change the body itself (stripes and taller ears,

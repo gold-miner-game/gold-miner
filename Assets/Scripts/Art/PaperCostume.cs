@@ -322,7 +322,8 @@ public static class PaperCostume
             {
                 // only the hero's own eye parts come back when hurt (a hidden scarf stays hidden)
                 motion.eyeMarks = eyeMarks.ToArray();
-                motion.ownEyes = hidden.FindAll(r => r.name.Contains("Eye") || r.name == "Catchlight").ToArray();
+                // (an eye may be a group of plain-named pieces: Hulk's Eye is Middle + Left Cap + Right Cap)
+                motion.ownEyes = hidden.FindAll(r => IsEyePart(r.transform, root)).ToArray();
                 // the cat's tired eyes (after a roll) are a cue the player reads: a redrawn eye steps aside for them
                 var tired = new System.Collections.Generic.List<GameObject>();
                 foreach (Transform t in root.GetComponentsInChildren<Transform>(true)) if (t.name.StartsWith("TiredEye")) tired.Add(t.gameObject);
@@ -385,6 +386,13 @@ public static class PaperCostume
         mask.frontSortingOrder = part.sortingOrder;
         mask.backSortingOrder = part.sortingOrder - 1;
         part.maskInteraction = SpriteMaskInteraction.VisibleOutsideMask;
+    }
+
+    // an eye, or a piece of one
+    static bool IsEyePart(Transform t, Transform root)
+    {
+        for (; t != null && t != root; t = t.parent) if (t.name.Contains("Eye") || t.name == "Catchlight") return true;
+        return false;
     }
 
     // a part the costume redraws, or a piece of one (Elsa's scarf is drawn by its caps and middle)

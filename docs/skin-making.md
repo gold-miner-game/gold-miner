@@ -84,11 +84,14 @@ Keep the angles modest; the user preferred the first, smaller angles.
 
 Use the capture tool (`tools/art_capture/capture.ps1`), never guesses:
 1. `-Costume -Hero N` on a level: **standing, walking, skill, hit** (`-Scenes 'level_01,level_01:skill,level_01:hit'`,
-   with `-Video` for motion frames).
+   with `-Video` for motion frames). The hit needs its own run with `-TriggerWait 0.05 -Frames 6`: the default
+   wait (2.5 s) shoots after the hat has landed and the hurt eye has gone, so a missing hop or eye never shows.
 2. Put the capture next to the sketch at the same size and compare piece by piece: shape, size, place, colour,
    symmetry, nothing cut off, nothing doubled (the hero's own part showing under a redrawn one).
 3. Look for the glitches we hit before: an ear poking through a hat, half an eye, a smile cut in half, a nose
-   too big, a cut pompom, a piece not turning with the hero.
+   too big, a cut pompom, a piece not turning with the hero, no eye at all while hurt (an eye that is a group of
+   plain-named pieces, like Hulk's), and compare against the plain hero doing the same move before calling
+   something the skin's fault (the cat's ears tip back and show a dark sliver on their own).
 4. The portrait (`HeroPortraits.Get(champion, id)`) frames plain and dressed heroes the same, so the shop
    picture doesn't jump.
 5. Have ChatGPT recheck the comparison images (`chatgpt.cmd`, Meshy key blanked) for what you missed.
