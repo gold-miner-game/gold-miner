@@ -23,7 +23,8 @@ public static class PaperCostume
     // an eye the sketch redraws steps aside when the hero is hurt, so its own flinching eye shows;
     // a visor (goggles) rides on the hat and slides down over the eyes in the skill.
     // Each skin's own effect, each turning about its pivot (PaperCostumeMotion says how they move):
-    //   Tail    a tail's tip (the rest wrapped round the hero): twitches now and then, bobs with the steps, curls up in the roll, springs up on a hit
+    //   Tail    a tail wrapped round the hero, drawn on a mesh so it bends smoothly from its root (most at the tip):
+    //           it curls now and then, bobs with the steps, curls up in the roll, springs up on a hit
     //   Puff    a breath puff: unseen until the hero snorts (every few seconds, every few beats in the skill), then drifts off
     //   Plume   a plume or feather on the hat: springs with the steps, flails on a hit, bends back in the skill
     //   Shield  a shield: comes up and grows to cover the hero while it braces (shieldTo, shieldGrow)
@@ -119,8 +120,7 @@ public static class PaperCostume
         new Costume(Cat, "tabby",
             new Piece("Costumes/Cat_tabby_Face", 0.019f, 0.095f, 0.999f, 1.125f),   // her whole striped felt (ears, star, open mouth), under her eyes
             new Piece("Costumes/Cat_tabby_Marks", 0.019f, 0.095f, 0.999f, 1.125f),   // her stripes, star and mouth again, over the cooldown's blue fill
-            new Piece("Costumes/Cat_tabby_TailTip", 0.037f, -0.907f, 0.201f, 0.123f, Role.Tail, 0.097f, 0.562f),   // the tail's tip: it twitches and lifts, as a sitting cat's does
-            new Piece("Costumes/Cat_tabby_Tail", -0.543f, -0.652f, 0.433f, 0.378f),   // the rest of the striped tail, wrapped round her (over the tip's joint)
+            new Piece("Costumes/Cat_tabby_Tail", -0.369f, -0.652f, 0.607f, 0.378f, Role.Tail, 0.05f, 0.06f),   // the striped tail wrapped round her: it bends, curling up from its root
             new Piece("Costumes/Cat_tabby_Eye", 0.253f, -0.213f, 0.447f, 0.199f, Role.Eye))   // the sketch's eyes, where its face has them
             { hide = new[] { "EarL", "EarR", "EyeL", "EyeR" }, redrawBody = true, glint = new Vector2(0.346f, 0.014f), glintSize = 0.2f },   // the gold star glints in the roll
         new Costume(Pig, "gentleman",
@@ -301,6 +301,19 @@ public static class PaperCostume
                     shift = new Vector3(box.center.x + costume.shieldTo.x * box.width * 0.5f, box.center.y + costume.shieldTo.y * box.height * 0.5f, 0f) - centre;
                 movers.Add(new PaperCostumeMotion.Mover { t = pivot, role = piece.role, rest = pivot.localPosition, shift = shift, size = h, width = w, index = movers.Count, grow = costume.shieldGrow });
             }
+            if (piece.role == Role.Tail)
+            {
+                // a tail is felt that bends: the picture laid on a fine mesh, curled smoothly from its root (PaperCostumeMotion bends it)
+                var felt = new GameObject("Costume " + n);
+                felt.transform.SetParent(pivot, false);
+                felt.transform.localPosition = local;
+                SpriteRenderer like = ownBody != null ? ownBody : root.GetComponentInChildren<SpriteRenderer>(true);
+                Mesh mesh = BendableMesh(felt, art, w, h, layer, top + 1 + n, like != null ? like.sharedMaterial : null);
+                PaperCostumeMotion.Mover tm = movers[movers.Count - 1];
+                tm.mesh = mesh; tm.baseVerts = mesh.vertices; tm.root = -local;
+                n++;
+                continue;
+            }
             var go = new GameObject("Costume " + n);
             go.transform.SetParent(pivot, false);
             go.transform.localPosition = local;
@@ -465,6 +478,44 @@ public static class PaperCostume
         mask.frontSortingOrder = part.sortingOrder;
         mask.backSortingOrder = part.sortingOrder - 1;
         part.maskInteraction = SpriteMaskInteraction.VisibleOutsideMask;
+    }
+
+    // A sprite's picture on a grid mesh (w x h in the parent's units, centred), drawn like a sprite in the same
+    // sorting order, so its points can be moved (a bending tail). Returns the mesh, its points at rest
+    static Mesh BendableMesh(GameObject go, Sprite art, float w, float h, int layer, int order, Material like)
+    {
+        const int cols = 24, rows = 6;
+        Rect tr = art.textureRect; Texture2D tex = art.texture;
+        var verts = new Vector3[(cols + 1) * (rows + 1)];
+        var uv = new Vector2[verts.Length];
+        var colors = new Color[verts.Length];
+        for (int j = 0; j <= rows; j++)
+            for (int i = 0; i <= cols; i++)
+            {
+                int k = j * (cols + 1) + i;
+                float u = i / (float)cols, v = j / (float)rows;
+                verts[k] = new Vector3(-w * 0.5f + w * u, -h * 0.5f + h * v, 0f);
+                uv[k] = new Vector2((tr.x + tr.width * u) / tex.width, (tr.y + tr.height * v) / tex.height);
+                colors[k] = Color.white;
+            }
+        var tris = new int[cols * rows * 6];
+        for (int j = 0, t = 0; j < rows; j++)
+            for (int i = 0; i < cols; i++)
+            {
+                int a = j * (cols + 1) + i, b = a + 1, c = a + cols + 1, d = c + 1;
+                tris[t++] = a; tris[t++] = c; tris[t++] = b; tris[t++] = b; tris[t++] = c; tris[t++] = d;
+            }
+        var mesh = new Mesh { name = "Costume felt" };
+        mesh.vertices = verts; mesh.uv = uv; mesh.colors = colors; mesh.triangles = tris;
+        mesh.RecalculateBounds();
+        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+        var mr = go.AddComponent<MeshRenderer>();
+        if (like != null) mr.sharedMaterial = like;
+        mr.sortingLayerID = layer; mr.sortingOrder = order;
+        var block = new MaterialPropertyBlock();
+        block.SetTexture("_MainTex", tex);
+        mr.SetPropertyBlock(block);
+        return mesh;
     }
 
     // an eye, or a piece of one

@@ -283,6 +283,13 @@ public class ArtCaptureRunner : MonoBehaviour
                     typeof(CostumeStorePanel).GetMethod("Switch", Private)?.Invoke(panel, new object[] { 1, 8 });
                 }
                 break;
+            case "costumepanel3":   // the hero's third real skin on the stage (no preview fakes)
+                {
+                    var panel = CostumeStorePanel.Show(null, null);
+                    var sw = typeof(CostumeStorePanel).GetMethod("Switch", Private);
+                    sw?.Invoke(panel, new object[] { 1, 3 }); sw?.Invoke(panel, new object[] { 1, 3 });
+                }
+                break;
             case "costumewear":   // the costume room: buy the skin on offer and put it on at the booth (the hero changes on the spot)
                 if (CostumeRoom.Active != null && CostumeRoom.Active.Offer.HasValue)
                 {

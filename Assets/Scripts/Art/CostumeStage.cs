@@ -51,6 +51,8 @@ public class CostumeStage
         bool any = false;
         Bounds b = default;
         foreach (Transform t in copy.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = Layer;
+        if (unlit != null)
+            foreach (MeshRenderer m in copy.GetComponentsInChildren<MeshRenderer>(true)) m.sharedMaterial = unlit;   // a skin's bending felt (the tabby's tail)
         foreach (SpriteRenderer r in copy.GetComponentsInChildren<SpriteRenderer>(true))
         {
             if (unlit != null) r.sharedMaterial = unlit;

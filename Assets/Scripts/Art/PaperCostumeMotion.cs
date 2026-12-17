@@ -29,6 +29,8 @@ public class PaperCostumeMotion : MonoBehaviour
     {
         public Transform t; public PaperCostume.Role role; public Vector3 rest, shift; public float size, width; public int index;
         public SpriteRenderer r; public Vector3 scale = Vector3.one; public float up, grow = 1.1f;
+        public Mesh mesh; public Vector3[] baseVerts, bent; public Vector3 root;   // a bending tail: its felt mesh, at rest, and its root
+        public float curl = float.NaN;
     }
     public Mover[] movers;
     public bool tipHat;                  // the hat is raised and tipped while the hero braces
@@ -159,7 +161,7 @@ public class PaperCostumeMotion : MonoBehaviour
         if (eyeMarks != null)
         {
             // hurt: the happy eye steps aside and her own eye shows, squeezing shut with the puppet's flinch
-            bool hurt = Now - hitAt < 1.1f;
+            bool hurt = !showcase && Now - hitAt < 1.1f;   // the shop's pretend hit only hops the hat: no puppet squeezes the own eyes there
             bool tired = false;
             if (tiredEyes != null) foreach (GameObject t in tiredEyes) if (t != null && t.activeInHierarchy) tired = true;
             foreach (SpriteRenderer m in eyeMarks) if (m != null) { Color c = m.color; c.a = hurt || tired ? 0f : 1f; m.color = c; }
@@ -203,13 +205,17 @@ public class PaperCostumeMotion : MonoBehaviour
                 switch (m.role)
                 {
                     case PaperCostume.Role.Tail:
-                        // the tip of a tail wrapped round her: it lifts and twitches at its joint, the rest stays put
-                        if (skill) a = b % 2 == 0 ? 22f : 28f;                            // the roll: curled up tight
-                        else if (hit >= 0 && hit < 6) a = new[] { 30f, 34f, 26f, 18f, 10f, 4f }[hit];   // startled: it springs up
-                        else if (tired) a = 0f;                                             // lying still, resting
-                        else if (walking) a = step ? 12f : 3f;                              // bobbing with her steps
-                        else { int k = b % 26; a = k < 5 ? new[] { 8f, 18f, 10f, 16f, 5f }[k] : 0f; }   // a twitch now and then
+                    {
+                        // a tail wrapped round her bends along its length: still at the root, curling most at the tip
+                        float c;
+                        if (skill) c = b % 2 == 0 ? 22f : 28f;                            // the roll: curled up tight
+                        else if (hit >= 0 && hit < 6) c = new[] { 30f, 34f, 26f, 18f, 10f, 4f }[hit];   // startled: it springs up
+                        else if (tired) c = 0f;                                             // lying still, resting
+                        else if (walking) c = step ? 12f : 3f;                              // bobbing with her steps
+                        else { int k = b % 26; c = k < 5 ? new[] { 8f, 18f, 10f, 16f, 5f }[k] : 0f; }   // a curl now and then
+                        Bend(m, c);
                         break;
+                    }
                     case PaperCostume.Role.Puff:
                     {
                         // a snort: the puff blows out of the nose, swells and drifts off, then is gone
@@ -275,6 +281,39 @@ public class PaperCostumeMotion : MonoBehaviour
                 f.transform.localRotation = Quaternion.Euler(0f, 0f, age * 25f);
             }
         }
+    }
+
+    // curl a tail's felt along its length, like a real tail: the part wrapped up her side stays put, and from where
+    // the tail runs flat along her bottom it bends more and more towards the tip (`degrees` there). Each point
+    // follows the bent line: its place along the tail is walked out step by step with the turning angle, so the
+    // felt curves smoothly and never kinks
+    static void Bend(Mover m, float degrees)
+    {
+        if (m.mesh == null || m.baseVerts == null || degrees == m.curl) return;
+        m.curl = degrees;
+        if (m.bent == null) m.bent = new Vector3[m.baseVerts.Length];
+        float minX = float.MaxValue, maxX = float.MinValue;
+        foreach (Vector3 v in m.baseVerts) { minX = Mathf.Min(minX, v.x); maxX = Mathf.Max(maxX, v.x); }
+        float x0 = minX + (maxX - minX) * 0.25f;                  // where the tail turns to run along her bottom
+        float len = Mathf.Max(0.0001f, maxX - x0);
+        float rad = degrees * Mathf.Deg2Rad;
+        for (int i = 0; i < m.baseVerts.Length; i++)
+        {
+            Vector3 v = m.baseVerts[i];
+            float s = Mathf.Max(0f, v.x - x0);
+            if (s <= 0f) { m.bent[i] = v; continue; }
+            // walk the bent line out to s: dx, dy are where that point of the line has moved to
+            const int steps = 10;
+            float ds = s / steps, dx = 0f, dy = 0f, phi = 0f;
+            for (int k = 0; k < steps; k++)
+            {
+                phi = rad * Mathf.Pow((k + 0.5f) * ds / len, 1.3f);
+                dx += (Mathf.Cos(phi) - 1f) * ds; dy += Mathf.Sin(phi) * ds;
+            }
+            m.bent[i] = new Vector3(v.x + dx, v.y + dy, v.z);
+        }
+        m.mesh.vertices = m.bent;
+        m.mesh.RecalculateBounds();
     }
 
     float baseY = float.NaN;
