@@ -54,6 +54,9 @@ public class MapHub : MonoBehaviour
     public string reviveAt = "role_pick";
 
     public const string MusicStoreId = "music_store";
+    // The shops' films (StreamingAssets/Films), each played on that shop's first visit
+    public const string MusicStoreFilm = "music_store_intro.mp4";
+    public const string CostumeShopFilm = "costume_shop_intro.mp4";
     [Tooltip("The green rock that becomes the Music Store portal (world position; the nearest green rock " +
              "within half a tile is used). Default: the lower tooth just right of Level 2")]
     public Vector2 musicStoreAt = MusicStoreDefaultAt;
@@ -151,7 +154,7 @@ public class MapHub : MonoBehaviour
             GameFlow.Instance.OpenMenu();
         });
         // Keyboard: Esc quits to the menu, unless a card on top (music store, sound) or a story has it
-        KeyHotkeys.Bind(quit, () => MusicStorePanel.Open == null && !SoundPanel.IsOpen && !TutorialDialogue.Playing
+        KeyHotkeys.Bind(quit, () => MusicStorePanel.Open == null && CostumeStorePanel.Open == null && !SoundPanel.IsOpen && !TutorialDialogue.Playing
                                     && focusRoot == null, Key.Escape);
         if (lastPortal == null) return;
         TutorialEvents.Fire(TutorialEvents.MapBackFrom(lastPortal));
@@ -406,7 +409,18 @@ public class MapHub : MonoBehaviour
     public void Enter(HubPortal portal)
     {
         // The music store opens right here on the map; the player stays on its portal
-        if (portal.Node.type == NodeType.MusicStore) { MusicStorePanel.Show(portal.Node, transform); return; }
+        if (FilmScreen.Playing) return;
+        MapNode node = portal.Node;
+        // The costume shop too: its stage screen opens over the map (CostumeStorePanel), not the old walkable room.
+        // A shop's first visit (never left yet) opens with its film, then the shop
+        if (node.type == NodeType.MusicStore || node.type == NodeType.CostumeStore)
+        {
+            bool music = node.type == NodeType.MusicStore;
+            System.Action open = () => { if (music) MusicStorePanel.Show(node, transform); else CostumeStorePanel.Show(node, transform); };
+            if (ProgressStore.IsCompleted(node.id)) open();
+            else FilmScreen.Play(music ? MusicStoreFilm : CostumeShopFilm, open);
+            return;
+        }
         lastPortal = portal.Node.id;
         GameFlow.Instance.EnterNode(portal.Node);
     }
@@ -433,7 +447,7 @@ public class MapHub : MonoBehaviour
         if (FilmScreen.Playing) return;   // OnGUI draws over every canvas, the film included
         ScreenFrame.BeginGUI();
         bool showHint = hint != "" && Time.time <= hintUntil;
-        bool showPrompt = prompt != "" && promptFrame >= Time.frameCount - 1 && !MusicStorePanel.IsOpen;
+        bool showPrompt = prompt != "" && promptFrame >= Time.frameCount - 1 && !MusicStorePanel.IsOpen && !CostumeStorePanel.IsOpen;
         if (!showHint && !showPrompt) return;
         if (hintStyle == null)
         {

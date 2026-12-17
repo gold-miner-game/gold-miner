@@ -14,7 +14,7 @@ public static class RoomEntry
     {
         get
         {
-            if (DeveloperConsole.CapturesInput || MusicStorePanel.IsOpen || SoundPanel.IsOpen) return false;
+            if (DeveloperConsole.CapturesInput || MusicStorePanel.IsOpen || CostumeStorePanel.IsOpen || SoundPanel.IsOpen) return false;
             if (TutorialDialogue.Playing || FilmScreen.Playing || SkillUnlockSummary.Playing) return false;
             if (UnityEngine.Time.timeScale <= 0f) return false;
             Keyboard keyboard = Keyboard.current;

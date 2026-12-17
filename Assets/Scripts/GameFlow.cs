@@ -171,6 +171,8 @@ public class GameFlow : MonoBehaviour
         if (node.type == NodeType.Store && (Map == null || !Map.IsUnlocked(node))) return;
         // The music store has no scene: MapHub opens it on the map (MusicStorePanel)
         if (node.type == NodeType.MusicStore) return;
+        // Nor the costume shop: MapHub opens its screen on the map (CostumeStorePanel)
+        if (node.type == NodeType.CostumeStore) return;
         CurrentNode = node;
         winHandled = false;
         winAt = 0f;

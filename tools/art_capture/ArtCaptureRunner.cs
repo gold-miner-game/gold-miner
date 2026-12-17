@@ -259,6 +259,25 @@ public class ArtCaptureRunner : MonoBehaviour
             case "musicstore":  // the music store panel (the radio picked, nothing bought)
                 MusicStorePanel.Show(null, null);
                 break;
+            case "musicportal":     // the map's own way in to the Music Store (first visit: its film, then the store)
+            case "costumeportal":   // the map's own way in: MapHub.Enter on the Costume Shop portal (must open the stage screen, not a room)
+                {
+                    string shopId = action == "musicportal" ? "music_store" : "costume_store";
+                    // a fresh save has no Costume Shop portal yet (it opens after the music store), so hand MapHub a
+                    // portal carrying the real node, the same thing walking onto the unlocked portal does
+                    var costumeHub = FindFirstObjectByType<MapHub>();
+                    MapNode costumeNode = GameFlow.Instance != null && GameFlow.Instance.Map != null ? GameFlow.Instance.Map.Find(shopId) : null;
+                    if (costumeHub != null && costumeNode != null)
+                    {
+                        var fake = new GameObject("Capture costume portal").AddComponent<HubPortal>();
+                        typeof(HubPortal).GetProperty("Node")?.SetValue(fake, costumeNode);
+                        fake.nodeId = costumeNode.id;
+                        costumeHub.Enter(fake);
+                    }
+                    Debug.Log("[capture] " + action + ": node " + (costumeNode != null) + ", film " + FilmScreen.Playing + ", music " + MusicStorePanel.IsOpen + ", costume " + CostumeStorePanel.IsOpen
+                              + ", room scene " + UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+                }
+                break;
             case "costumepanel":   // the costume shop screen over the map, on the hero's skin for sale
                 CostumeStorePanel.Show(null, null);
                 break;
