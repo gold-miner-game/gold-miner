@@ -82,6 +82,10 @@ public static class PaperCostume
             new Piece("Costumes/Penguin_princess_Face", 0.122f, -0.457f, 0.703f, 0.531f),
             new Piece("Costumes/Penguin_princess_Hat", 0.213f, 0.942f, 0.347f, 0.275f, Role.Hat))
             { hide = new[] { "Scarf Front", "Scarf End", "Scarf Fold" }, follow = "Eye", glint = new Vector2(-0.2f, 0.35f), glintSize = 0.2f },   // her pale scarf replaces her own; the tiara's tall crystal glints with her breath
+        new Costume(Pig, "knight",
+            new Piece("Costumes/Pig_knight_Face", -0.441f, -0.648f, 0.710f, 0.413f),   // the round shield and the frown
+            new Piece("Costumes/Pig_knight_Hat", 0.048f, 0.682f, 0.958f, 0.474f, Role.Hat))
+            { glint = new Vector2(0.18f, 0.12f), glintSize = 0.25f },   // the helmet's steel catches the light while he braces
     };
 
     const string Key = "Costume.";
