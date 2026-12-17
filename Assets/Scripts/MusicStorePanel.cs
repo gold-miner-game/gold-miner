@@ -237,6 +237,9 @@ public class MusicStorePanel : MonoBehaviour
         // the play sequence
         int seq = playAt < 0f ? -1 : Mathf.FloorToInt((Time.unscaledTime - playAt) * StopMotion.Pose);
         const int Lift = 2, Land = 6, Swing = 8, Drop = 9;
+        if (seq < 0) seqHeard = -1;   // sound
+        else if (seq >= Land && seqHeard < Land) { seqHeard = Land; Sfx.Ui("record_lay"); }   // sound
+        if (seq >= Drop - 1 && seqHeard < Drop - 1) { seqHeard = Drop - 1; Sfx.Ui("needle_drop"); }   // sound
         if (seq >= Drop && pendingPick != null) { string id = pendingPick == "" ? null : pendingPick; pendingPick = null; Pick(id); }
         if (seq >= Drop + 1) playAt = -1f;
         bool busy = seq >= 0 && seq < Drop;
@@ -461,6 +464,7 @@ public class MusicStorePanel : MonoBehaviour
     bool opened;
     bool onShelf = true; int shelfAt, crateAt;   // art: browsing the shop's shelf, or your crate
     Rect boughtFrom;
+    int seqHeard = -1;   // sound: the play sequence's beats already heard
     float playAt = -1f; Rect playFrom; string oldRecord, newRecord, pendingPick;   // art: the play sequence
     Texture armArt, plankArt; GUIStyle priceKey;
 

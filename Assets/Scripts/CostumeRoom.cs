@@ -148,7 +148,7 @@ public class CostumeRoom : MonoBehaviour
         if (on) CostumeShop.Wear(o.hero, o.id);
         else CostumeShop.TakeOff(o.hero);
         Say(on ? Loc.F("costume.wearing_now_name", o.costumeName) : Loc.T("costume.taken_off_short"));
-        Sfx.Ui("ui_click");
+        Sfx.Ui("costume_change");   // sound
         Changed?.Invoke(o.hero, on ? o.id : "");
     }
 
@@ -156,6 +156,7 @@ public class CostumeRoom : MonoBehaviour
     IEnumerator Leave()
     {
         leaving = true;
+        Sfx.Ui("door_creak");   // sound
         yield return null;
         GameFlow flow = FindFirstObjectByType<GameFlow>();
         if (flow != null && flow.CurrentNode != null && flow.CurrentNode.type == NodeType.CostumeStore) flow.CompleteCurrentNode();

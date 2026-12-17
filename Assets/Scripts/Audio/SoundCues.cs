@@ -49,6 +49,9 @@ public static class SoundCues
         C("brawler_slam", 0.55f, 0.06f, 0.06f, 3),
         C("crate_burst", 0.55f, 0.06f, 0.06f, 3),
         C("smoke_puff", 0.45f, 0.05f, 0.06f, 3),
+        // Hulk's charge (HulkChargeGuard): the bash on every enemy it knocks, the dizzy birds when the stun takes
+        C("charge_bash", 0.6f, 0.06f, 0.05f, 3),
+        C("enemy_stun", 0.4f, 0.05f, 0.1f, 2),
 
         // --- the player eating and picking things up
         C("eat_munch", 0.6f, 0.08f, 0.05f, 2),
@@ -113,6 +116,12 @@ public static class SoundCues
         C("ui_pause", 0.5f, 0.05f, 0.1f, 1, Bus.Ui),
         C("buy", 0.6f, 0.02f, 0.1f, 2, Bus.Ui),
         C("denied", 0.5f, 0.04f, 0.15f, 1, Bus.Ui),
+        // the shops' props: the gramophone (record laid on, then the needle's crackle before the song),
+        // a costume put on / taken off (the paper puff), the camp gate and the costume room's door
+        C("record_lay", 0.45f, 0.04f, 0.1f, 1, Bus.Ui),
+        C("needle_drop", 0.5f, 0f, 0.3f, 1, Bus.Ui),
+        C("costume_change", 0.55f, 0.05f, 0.15f, 1, Bus.Ui),
+        C("door_creak", 0.5f, 0.06f, 0.3f, 1, Bus.Ui),
         C("pick_confirm", 0.6f, 0f, 0.2f, 1, Bus.Ui),
         C("happy_pig", 0.65f, 0.04f, 0.2f, 1, Bus.Ui),
         C("happy_cat", 0.65f, 0.03f, 0.2f, 1, Bus.Ui),

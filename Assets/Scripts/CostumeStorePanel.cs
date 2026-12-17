@@ -235,13 +235,13 @@ public class CostumeStorePanel : MonoBehaviour
                 : result == CostumeShop.BuyResult.NotEnoughGold ? Loc.F("costume.not_enough_money", skin.price.ToString("N0"))
                 : Loc.T("costume.cannot_buy"));
             Sfx.Ui(result == CostumeShop.BuyResult.Bought ? "buy" : "denied");
-            if (result == CostumeShop.BuyResult.Bought) { CostumeShop.Wear(hero, skin.id); changedAt = Time.unscaledTime; }
+            if (result == CostumeShop.BuyResult.Bought) { CostumeShop.Wear(hero, skin.id); changedAt = Time.unscaledTime; Sfx.Ui("costume_change"); }   // sound
             return;
         }
         if (skin.worn) { CostumeShop.TakeOff(hero); Say(Loc.T("costume.taken_off_short")); }
         else { CostumeShop.Wear(hero, skin.id); Say(Loc.F("costume.wearing_now_name", skin.name)); }
         changedAt = Time.unscaledTime;
-        Sfx.Ui("ui_click");
+        Sfx.Ui("costume_change");   // sound
     }
 
     // bought or put on: a puff of paper smoke and sparkles on the stage, a few held pictures
