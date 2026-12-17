@@ -77,6 +77,11 @@ public static class PaperCostume
             new Piece("Costumes/Rhino_brawler_Plaster", -0.902f, 0.594f, 0.141f, 0.208f),   // the tape plaster, over his horn's tip as the sketch has it (the horn in game is a touch longer)
             new Piece("Costumes/Rhino_brawler_Hat", 0.352f, 0.539f, 0.663f, 0.346f, Role.Hat))
             { glint = new Vector2(-0.04f, 0.13f), glintSize = 0.25f },   // the headband's lightning bolt flashes in the charge
+        new Costume(Penguin, "princess",
+            new Piece("Costumes/Penguin_princess_Eye", -0.168f, 0.243f, 0.069f, 0.075f, Role.Eye),
+            new Piece("Costumes/Penguin_princess_Face", 0.122f, -0.457f, 0.703f, 0.531f),
+            new Piece("Costumes/Penguin_princess_Hat", 0.213f, 0.942f, 0.347f, 0.275f, Role.Hat))
+            { hide = new[] { "Scarf Front", "Scarf End", "Scarf Fold" }, follow = "Eye", glint = new Vector2(-0.2f, 0.35f), glintSize = 0.2f },   // her pale scarf replaces her own; the tiara's tall crystal glints with her breath
     };
 
     const string Key = "Costume.";
