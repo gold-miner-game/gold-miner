@@ -107,6 +107,13 @@ public static class PaperCostume
             new Piece("Costumes/Pig_gentleman_Hat", 0.756f, 0.797f, 0.348f, 0.296f, Role.Hat))
             { hide = new[] { "EarL", "EarR", "Snout", "NostrilL", "NostrilR", "EyeL", "EyeR" }, redrawBody = true,
               glint = new Vector2(-1.27f, -0.93f), glintSize = 0.15f },   // the monocle flashes while he braces
+        new Costume(Penguin, "icemage",
+            new Piece("Costumes/Penguin_icemage_Body", -0.006f, -0.041f, 1.014f, 1.111f),   // her whole redrawn felt: the hood and its icicles, beak, collar
+            new Piece("Costumes/Penguin_icemage_Eye", -0.213f, 0.274f, 0.165f, 0.155f, Role.Eye),   // the heavy-lidded eye
+            new Piece("Costumes/Penguin_icemage_Face", 0.328f, -0.607f, 0.074f, 0.124f))   // the ice gem at the collar
+            { hide = new[] { "White Bib", "Mouth Interior", "Orange Head Patch", "Lower Beak", "Upper Beak", "Blue Tongue",
+                             "Gold Eye Ring", "Eye", "Eye Catchlight", "Scarf Front", "Scarf End", "Scarf Fold" }, redrawBody = true,
+              glint = new Vector2(0.165f, -0.255f), glintSize = 0.18f },   // the gem flares with her breath
     };
 
     const string Key = "Costume.";
