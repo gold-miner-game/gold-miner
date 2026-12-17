@@ -91,6 +91,11 @@ public static class PaperCostume
             new Piece("Costumes/Cat_storyteller_Face", 0.083f, -0.382f, 0.732f, 0.408f),   // round gold glasses, lilac blush, pink nose
             new Piece("Costumes/Cat_storyteller_Hat", 0.025f, 0.493f, 0.878f, 0.375f, Role.Hat))   // the beret and the feather tucked by her ear
             { hide = new[] { "EyeL", "EyeR", "Catchlight" }, glint = new Vector2(0.1f, 0.12f), glintSize = 0.2f },   // the beret's gold star glints in the roll
+        new Costume(Rhino, "tank",
+            new Piece("Costumes/Rhino_tank_Eye", 0.324f, 0.204f, 0.191f, 0.229f, Role.Eye),   // the angry eye under its brow
+            new Piece("Costumes/Rhino_tank_Face", -0.394f, 0.008f, 0.595f, 0.757f),   // red armour on both horns, the white tooth
+            new Piece("Costumes/Rhino_tank_Hat", 0.191f, 0.651f, 0.406f, 0.183f, Role.Hat))   // the brass plates rattle off on a hit
+            { hide = new[] { "Eye", "Eye Catchlight" }, cut = new[] { "Large Horn", "Small Horn" }, glint = new Vector2(-1.42f, 0.25f), glintSize = 0.3f },   // the armoured horn's tip glints in the charge
     };
 
     const string Key = "Costume.";
