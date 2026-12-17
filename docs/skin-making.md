@@ -56,6 +56,19 @@ eye), `lamp` (a hat lamp that blazes in the skill), `glint` (a sparkle point, Hu
 - A piece the sketch drew partly behind the head (a pompom, a hat's back) must not be cut by the hero's own
   parts: check its sorting order.
 
+### Batch 2 additions (when the sketch changes the hero itself)
+
+- **A part gameplay colours every frame** (the body's tint, Hulk's charged horn) can't be hidden by alpha: `cut` masks it
+  out with a SpriteMask of its own shape. Its colour cue and shadow keep working.
+- **A sketch that changes the body** (stripes, a two-tone face, a hood): `redrawBody`. The first Face piece is the sketch's whole
+  hero (its eyes felted over); it draws at the body's own order, so the cooldown fill still rises over it.
+  It takes the body's tint changes. Tools: `items_more.py` (`body`, `minus`, `keephull`, `eyesfrom`, `hull`), `calib_more.py --plain`.
+- **A sketch that moves the eyes** (glasses around them): the sketch's eyes as an `Eye` piece, the hero's own hidden. They step aside
+  when hurt, and for the cat's tired eyes.
+- **A mark on the hero's own eye** (a sparkle): `follow = "Eye"` rides it on the eye, so it looks where the eye looks.
+- `hide` names hide their pieces too (Elsa's scarf is drawn by its caps). `glintSize` keeps a glint small on a wide hat.
+- `capture.ps1 -CostumeId <id>` dresses the hero in that skin; `compare2.py` lays sketch and captures side by side.
+
 ## 5. Making it alive (motion)
 
 `PaperCostumeMotion` runs on the stop-motion beat (8 pictures a second), never smooth tweening:
