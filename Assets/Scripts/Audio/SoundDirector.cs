@@ -380,6 +380,7 @@ public class SoundDirector : MonoBehaviour
         if (FilmScreen.Playing) bus = 0f;                        // a film has its own score
         float t = fadeStart < 0f ? 1f : Mathf.Clamp01((Time.unscaledTime - fadeStart) / CrossfadeTime);
 
+        bus *= 1f - previewMix;                                  // a listening sample in the music store
         if (musicNow != null) musicNow.volume = bus * t;
         if (fadingOut != null)
         {
@@ -395,6 +396,57 @@ public class SoundDirector : MonoBehaviour
         if (!ending && !stopped) return;
         if (mode == MusicMode.Radio) PlayRadio(radioIndex + 1, 1);
         else StartSong(songNow, 0f);
+    }
+
+    // --- the music store's listening samples ----------------------------------------------------------
+    // MusicStorePanel calls Preview(id) every frame with the record for sale in focus (null: none). After the
+    // record has stayed in focus PreviewDelay seconds, a PreviewLength-second sample from inside the song plays
+    // on its own source while the music steps out of the way; it fades out at its end, when the focus moves
+    // or when the store closes. A song already playing, or not in the music folder, gets no sample.
+    const float PreviewDelay = 0.6f, PreviewLength = 15f, PreviewFade = 0.5f, PreviewStart = 0.3f;
+    AudioSource preview;
+    string previewWanted, previewNow;
+    float previewWantedAt, previewStartedAt = -100f, previewEndAt = -100f;
+    float previewMix;                    // 0 = the music, 1 = the sample
+
+    public static void Preview(string songId)
+    {
+        if (instance == null) return;
+        if (songId != null && instance.songNow != null && instance.songNow.file == songId) songId = null;
+        if (songId == instance.previewWanted) return;
+        instance.previewWanted = songId;
+        instance.previewWantedAt = Time.unscaledTime;
+    }
+    public static string PreviewPlaying => instance != null && instance.previewMix > 0f ? instance.previewNow : null;
+
+    void UpdatePreview()
+    {
+        if (preview == null) { preview = MakeMusicSource(); }
+        if (!MusicStorePanel.IsOpen) previewWanted = null;
+        float now = Time.unscaledTime;
+        // start the wanted sample once it has stayed in focus
+        if (previewWanted != null && previewWanted != previewNow && now - previewWantedAt >= PreviewDelay)
+        {
+            AudioClip clip = Resources.Load<AudioClip>("Audio/Music/" + previewWanted);
+            previewNow = previewWanted;
+            if (clip != null)
+            {
+                preview.Stop();
+                preview.clip = clip;
+                preview.time = Mathf.Clamp(clip.length * PreviewStart, 0f, Mathf.Max(0f, clip.length - PreviewLength - 1f));
+                preview.Play();
+                previewStartedAt = now;
+                previewEndAt = now + PreviewLength;
+            }
+            else previewEndAt = now;
+        }
+        // the focus moved away (or the store closed): the sample ends now
+        if (previewWanted != previewNow) { if (previewEndAt > now) previewEndAt = now; previewNow = null; }
+        float target = now < previewEndAt && now >= previewStartedAt ? 1f : 0f;
+        previewMix = Mathf.MoveTowards(previewMix, target, Time.unscaledDeltaTime / PreviewFade);
+        if (previewMix <= 0f && preview.isPlaying) preview.Stop();
+        // the store is a pause: the sample plays at the music's own level, not the paused half
+        preview.volume = BusGain(SoundCues.Bus.Music) * MusicLevel * previewMix * (FilmScreen.Playing ? 0f : 1f);
     }
 
     // --- ambience: the mine under every level ------------------------------------------------------
@@ -416,6 +468,7 @@ public class SoundDirector : MonoBehaviour
     // --- every frame ---------------------------------------------------------------------------------
     void Update()
     {
+        UpdatePreview();
         UpdateMusic();
         ambience.volume = BusGain(SoundCues.Bus.Sfx) * ambienceLevel;
         if (Time.timeScale == 0f) ambience.volume *= 0.5f;

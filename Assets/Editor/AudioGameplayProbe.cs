@@ -14,7 +14,7 @@ using UnityEngine.SceneManagement;
 public static class AudioGameplayProbe
 {
     const string Pending = "AudioGameplayProbe.Pending";
-    static readonly (string scene, float seconds)[] Steps = { ("level_02", 40f), ("level_roam", 30f), ("level_roam#cat", 20f), ("level_hold", 12f), ("level_survival", 14f), ("world_map", 12f), ("Menu", 4f) };
+    static readonly (string scene, float seconds)[] AllSteps = { ("level_02", 40f), ("level_roam", 30f), ("level_roam#cat", 20f), ("level_roam#hulk", 20f), ("level_hold", 12f), ("level_survival", 14f), ("world_map", 12f), ("world_map#shops", 10f), ("Menu", 4f) };
     static readonly List<string> songs = new List<string>();
     static float nextCharge;
     static readonly Dictionary<string, int> heard = new Dictionary<string, int>();
@@ -43,6 +43,7 @@ public static class AudioGameplayProbe
             float t = Time.realtimeSinceStartup - stepAt;
             if (scene == "level_02") Nudge(t);
             if (scene.StartsWith("level_roam")) Brawl(t);
+            if (scene == "world_map#shops") Shops(t);
             // Survival's Launcher and Builder only come after a minute: call them in (the console's spawn) to hear their arrivals
             if (scene == "level_survival" && !spawned && t > 3f) { spawned = true; EnemySpawnCommand.Execute("launcher"); EnemySpawnCommand.Execute("builder"); }
             if (t < Steps[step].seconds) return;
@@ -64,13 +65,16 @@ public static class AudioGameplayProbe
         LevelLoader.Requested = null;
         // "level_roam#cat": the same level again as J.K. Rolling (ChampionSpawner order: 1 = the cat)
         // The level takes the SAVED character first (save slots), so set that too, and put it back in Finish
-        if (scene.EndsWith("#cat"))
+        // "level_roam#hulk": once more as Hulk (5 = the rhino), whose charge bashes and stuns the Brawlers
+        int pick = scene.EndsWith("#cat") ? 1 : scene.EndsWith("#hulk") ? 5 : -1;
+        if (pick >= 0)
         {
-            savedCharacter = PlayerPrefs.HasKey(CharacterKey) ? PlayerPrefs.GetString(CharacterKey) : null;
+            if (!characterSwapped) savedCharacter = PlayerPrefs.HasKey(CharacterKey) ? PlayerPrefs.GetString(CharacterKey) : null;
             characterSwapped = true;
-            PlayerPrefs.SetString(CharacterKey, "1");
-            ChampionSpawner.Chosen = 1;
+            PlayerPrefs.SetString(CharacterKey, pick.ToString());
+            ChampionSpawner.Chosen = pick;
         }
+        shopStage = 0;
         SceneManager.LoadScene(scene.Split('#')[0]);
         stepAt = Time.realtimeSinceStartup;
     }
@@ -118,12 +122,74 @@ public static class AudioGameplayProbe
                 | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.FlattenHierarchy)?.Invoke(player, null);
     }
 
+    // "world_map#shops": the costume shop puts a skin on (its puff), then the music store plays a record
+    // from your crate (the record laid on, the needle drop). Ownership is added in memory only.
+    static int shopStage;
+    static string previewHeard, musicPickBefore;
+    static bool musicPickSaved;
+    // AUDIO_PROBE_ONLY=shops: just the map and the shops (a windowed run, where the stores' IMGUI draws)
+    static (string scene, float seconds)[] Steps => System.Environment.GetEnvironmentVariable("AUDIO_PROBE_ONLY") == "shops"
+        ? new[] { ("world_map", 6f), ("world_map#shops", 12f) } : AllSteps;
+    const System.Reflection.BindingFlags Any = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static
+        | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+    static void Shops(float t)
+    {
+        if (shopStage == 0 && t > 2f)
+        {
+            shopStage = 1;
+            var panel = CostumeStorePanel.Show(null, null);
+            var skins = typeof(CostumeStorePanel).GetMethod("Skins", Any)?.Invoke(panel, null) as System.Collections.IList;
+            Debug.Log("AUDIO_PROBE costume shop skins: " + (skins != null ? skins.Count : -1));
+            if (skins != null && skins.Count > 0)
+            {
+                object skin = skins[0];
+                string id = (string)skin.GetType().GetField("id").GetValue(skin);
+                string hero = (string)typeof(CostumeStorePanel).GetField("hero", Any)?.GetValue(panel);
+                (typeof(CostumeShop).GetProperty("Owned", Any)?.GetValue(null) as HashSet<string>)?.Add(hero + "/" + id);
+                skins = typeof(CostumeStorePanel).GetMethod("Skins", Any).Invoke(panel, null) as System.Collections.IList;
+                typeof(CostumeStorePanel).GetMethod("Act", Any)?.Invoke(panel, new[] { skins[0] });
+                skins = typeof(CostumeStorePanel).GetMethod("Skins", Any).Invoke(panel, null) as System.Collections.IList;
+                typeof(CostumeStorePanel).GetMethod("Act", Any)?.Invoke(panel, new[] { skins[0] });   // back as it was
+            }
+        }
+        if (shopStage == 1 && t > 4f)
+        {
+            shopStage = 2;
+            if (CostumeStorePanel.Open != null) CostumeStorePanel.Open.Leave();
+            musicPickBefore = MusicLibrary.SelectedId; musicPickSaved = true;   // put back in Finish
+            var store = MusicStorePanel.Show(null, null);
+            if (store != null && MusicLibrary.Songs.Count > 1)
+            {
+                MusicLibrary.Song song = MusicLibrary.Songs[1];
+                (typeof(MusicLibrary).GetProperty("Owned", Any)?.GetValue(null) as HashSet<string>)?.Add(song.id);
+                System.Type st = typeof(MusicStorePanel);
+                st.GetField("opened", Any)?.SetValue(store, true);
+                st.GetField("onShelf", Any)?.SetValue(store, false);
+                st.GetField("oldRecord", Any)?.SetValue(store, MusicLibrary.SelectedId ?? "");
+                st.GetField("newRecord", Any)?.SetValue(store, song.id);
+                st.GetField("pendingPick", Any)?.SetValue(store, song.id);
+                st.GetField("playAt", Any)?.SetValue(store, Time.unscaledTime);
+                st.GetField("playFrom", Any)?.SetValue(store, new Rect(400f, 500f, 96f, 96f));
+            }
+        }
+        // then back to the shelf: the record for sale in focus plays its listening sample
+        if (shopStage == 2 && t > 6f) { shopStage = 3; if (MusicStorePanel.Open != null) { typeof(MusicStorePanel).GetField("onShelf", Any)?.SetValue(MusicStorePanel.Open, true); typeof(MusicStorePanel).GetField("shelfAt", Any)?.SetValue(MusicStorePanel.Open, 0); } }
+        if (shopStage == 3 && t > 8.5f)
+        {
+            shopStage = 4;
+            previewHeard = SoundDirector.PreviewPlaying;
+            Debug.Log("AUDIO_PROBE store sample playing: " + (previewHeard ?? "none"));
+            if (MusicStorePanel.Open != null) MusicStorePanel.Open.Leave();
+        }
+    }
+
     const string CharacterKey = "gm.progress.character";   // ProgressStore's saved pick
     static string savedCharacter;
     static bool characterSwapped;
 
     static void Finish()
     {
+        if (musicPickSaved) { musicPickSaved = false; MusicLibrary.Select(musicPickBefore); }   // the player's own music pick
         if (characterSwapped)   // leave the player's own save as it was
         {
             if (savedCharacter != null) PlayerPrefs.SetString(CharacterKey, savedCharacter); else PlayerPrefs.DeleteKey(CharacterKey);
@@ -137,12 +203,17 @@ public static class AudioGameplayProbe
         // Only the pig's block and the rhino's charge knock Brawlers back (the cat rolls through them)
         var core = new List<string> { "hook_fire", "eat_munch", "round_start", "skill_ready",
             // the level-start intros and enemy arrivals
-            "hatch_open", "burrow_burst", "cart_land", "brawler_slam", "crate_burst", "smoke_puff" };
+            "hatch_open", "burrow_burst", "cart_land", "brawler_slam", "crate_burst", "smoke_puff",
+            // the shops' props and Hulk's charge
+            "costume_change", "record_lay", "needle_drop" };
+        foreach (string cue in new[] { "charge_bash", "enemy_stun" })
+            if (!heard.ContainsKey("level_roam#hulk:" + cue)) core.Add("hulk-run " + cue);
         if (character == "pig" || character == "rhino") core.Add("enemy_yowl");
         // J.K. Rolling's roll: the whoosh and her battle cry, heard in the cat run
         foreach (string cue in new[] { "skill_roll", "roll_cry" })
             if (!heard.ContainsKey("level_roam#cat:" + cue)) core.Add("cat-run " + cue);
         Debug.Log("AUDIO_PROBE character in the roam level: " + character);
+        if (previewHeard == null) core.Add("music store sample");
         string[] missing = core.Where(c => !heard.Keys.Any(k => k.EndsWith(":" + c))).ToArray();
         SoundDirector d = SoundDirector.Instance;
         Debug.Log("AUDIO_PROBE music now: " + (d != null ? d.CurrentTrack : "-") + ", cues heard: " + heard.Count);

@@ -263,6 +263,7 @@ public class MusicStorePanel : MonoBehaviour
         Rect chosenShelf = default;
         bool clickedShelf = false;
         int page = shelfAt / PerPage, pages = Mathf.Max(1, (stock.Count + PerPage - 1) / PerPage);
+        string hovered = null;   // sound: the record under the mouse (its listening sample)
         for (int i = 0; i < PerPage; i++)
         {
             int k = page * PerPage + i;
@@ -272,12 +273,15 @@ public class MusicStorePanel : MonoBehaviour
             if (isChosen) { sleeve.y -= pose < 2 ? 14f : 10f; chosenShelf = sleeve; }
             if (busy && newRecord == stock[k].id && seq >= Lift) { }   // out of its sleeve, on its way
             Sleeve(sleeve, stock[k].id, stock[k].title, isChosen, busy && newRecord == stock[k].id && seq >= Lift);
+            if (sleeve.Contains(Event.current.mousePosition)) hovered = stock[k].id;   // sound
             if (GUI.Button(sleeve, GUIContent.none, GUIStyle.none)) { if (isChosen) clickedShelf = true; else { onShelf = true; shelfAt = k; flipAt = Time.unscaledTime; Sfx.Ui("ui_click"); } }
             if (isChosen) PaperShop.Mark(sleeve);
             string price = stock[k].price <= 0 ? Loc.T("music.free") : "$" + stock[k].price.ToString("N0");
             if (isChosen) KeyCaps.Draw(new Rect(sleeve.center.x - 120f, sleeve.yMax + 10f, 240f, 40f), price + " [Enter]", priceKey);
             else PaperShop.Price(sleeve, price, 4f, 22);
         }
+        // sound: a record for sale that stays in focus (hovered, else chosen on the shelf) plays a sample of its song
+        SoundDirector.Preview(busy || stock.Count == 0 ? null : hovered ?? (onShelf ? stock[Mathf.Clamp(shelfAt, 0, stock.Count - 1)].id : null));
         if (stock.Count == 0 && songs.Count > 0) GUI.Label(new Rect(cab.x, cab.y + cab.height * 0.35f, cab.width, 40f), Loc.T("music.owned"), sleevePrice);
         if (chevronArt == null) { Sprite ch = ArtLibrary.Get("Fx/Chevron"); chevronArt = ch != null ? ch.texture : Texture2D.blackTexture; }
         if (onShelf && shelfAt > 0) Arrow(new Rect(cab.x - 82f, cab.center.y - 34f, 68f, 68f), false, "[A]", stock.Count, mine.Count, -1);
