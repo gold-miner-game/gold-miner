@@ -253,7 +253,7 @@ public class MusicStorePanel : MonoBehaviour
         }
         float down = !busy ? (now != null ? 1f : 0f) : seq < Lift ? 1f - (seq + 1) / (float)Lift : seq < Land ? 0f : seq < Swing ? (seq - Land + 1) / (float)(Swing - Land + 1) : 1f;
         Tonearm(g, platter, down, busy && seq == Drop - 1);
-        if (!busy && now != null) Notes(g);
+        if (!busy && now != null && SoundDirector.PreviewPlaying == null) Notes(g);   // while a sample plays the notes come from its record
         if (picked == null && SoundDirector.CanSkip && !busy) KeyCaps.Draw(new Rect(g.x, g.y - 6f, g.width, 40f), "[Q] [R]", keyStyle);
 
         // the shop's shelf: records for sale, three at a time
@@ -376,9 +376,13 @@ public class MusicStorePanel : MonoBehaviour
         Color c0 = GUI.color; GUI.color = SleeveColour(id) * (chosen ? Color.white : new Color(0.9f, 0.9f, 0.9f, 1f));
         GUI.Box(r, GUIContent.none, stripStyle);
         GUI.color = c0;
-        Texture rec = ArtLibrary.RecordFrame(false);
-        var disc = new Rect(r.center.x - r.width * 0.36f, r.y - r.width * 0.2f, r.width * 0.72f, r.width * 0.72f);
+        // the record whose sample is playing (SoundDirector.PreviewPlaying) comes further out of its sleeve, turns,
+        // and puffs a few felt notes, so you can see which one you are hearing
+        bool sampling = id != "" && !recordOut && SoundDirector.PreviewPlaying == id;
+        Texture rec = ArtLibrary.RecordFrame(sampling);
+        var disc = new Rect(r.center.x - r.width * 0.36f, r.y - r.width * (sampling ? 0.34f : 0.2f), r.width * 0.72f, r.width * 0.72f);
         if (rec != null && !recordOut) { GUI.DrawTexture(disc, rec, ScaleMode.ScaleToFit, true); if (id == "") Coin(disc); }
+        if (sampling) SampleNotes(disc);
         string title = fullTitle, style = "";
         if (id != "") Split(fullTitle, out title, out style);
         var tr = new Rect(r.x + 6f, r.y + r.height * 0.52f, r.width - 12f, r.height * 0.26f);
@@ -403,6 +407,26 @@ public class MusicStorePanel : MonoBehaviour
             float x = mouth.x - k * g.width * 0.45f + (t % 2 == 0 ? 4f : -4f), y = mouth.y - k * g.height * 0.25f;
             GUI.color = new Color(1f, 0.84f, 0.42f, 1f - k);
             float sz = g.width * 0.13f;
+            GUI.DrawTexture(new Rect(x - sz * 0.5f, y - sz * 0.5f, sz, sz), noteArt, ScaleMode.ScaleToFit, true);
+        }
+        GUI.color = was;
+    }
+
+    // felt notes rising out of a sampled record, one pose a beat: they wobble up and fade, leaning a little right
+    void SampleNotes(Rect disc)
+    {
+        if (noteArt == null) { Sprite n = ArtLibrary.Get("Music/Icon_Note"); noteArt = n != null ? n.texture : Texture2D.blackTexture; }
+        if (noteArt == Texture2D.blackTexture) return;
+        int beat = Mathf.FloorToInt(Time.unscaledTime * StopMotion.Pose);
+        Color was = GUI.color;
+        for (int i = 0; i < 3; i++)
+        {
+            int t = (beat + i * 4) % 12;
+            float k = t / 12f;
+            float x = disc.center.x + (i - 1) * disc.width * 0.22f + k * disc.width * 0.18f + (t % 2 == 0 ? 3f : -3f);
+            float y = disc.y + disc.height * 0.15f - k * disc.height * 0.75f;
+            GUI.color = new Color(1f, 0.84f, 0.42f, 1f - k * k);
+            float sz = disc.width * (0.32f + 0.06f * (t % 2));
             GUI.DrawTexture(new Rect(x - sz * 0.5f, y - sz * 0.5f, sz, sz), noteArt, ScaleMode.ScaleToFit, true);
         }
         GUI.color = was;

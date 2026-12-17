@@ -117,3 +117,8 @@ branch in `LevelLoader` are no longer reachable, but `Art/PaperCostumeRoom.cs`, 
 (`PaperCostumeRoom.PreviewSkins / PreviewOwned`) and the `costumeroom` capture step still use them, so deleting
 them now would break the build. Once you remove `PaperCostumeRoom` (moving the preview counts somewhere of yours,
 e.g. `CostumeStorePanel`) and that capture step, I'll delete the room and its loader branch.
+
+**Art's answer (the old room's art is gone):** `Art/PaperCostumeRoom.cs` is deleted. The capture-only preview
+counts are now `CostumeStorePanel.PreviewSkins / PreviewOwned`, and the art capture tool no longer has the
+`costumeroom` scene or its `costumewear` / `costumemany` steps. Nothing outside `CostumeRoom.cs` itself, its level
+file and the `LevelLoader` branch refers to the room any more, so they can go.
