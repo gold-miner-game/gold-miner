@@ -17,6 +17,7 @@ param(
     [switch]$SkipBuild,
     [switch]$DumpText,
     [int]$Hero = -1,           # play as this champion (0 Mr. Hyde, 1 JK. Rolling, 4 Elsa, 5 Hulk)
+    [string]$CostumeId,        # the hero that has this costume id wears it (e.g. brawler)
     [switch]$Costume,          # every hero wears its first costume (PaperCostume)           # also save NAME.txt beside each shot: every uGUI / TextMeshPro text (see ArtCaptureRunner)
     [string]$Product = 'GoldMinerArtCapture'   # the capture build's product name, i.e. its own save slot
 )
@@ -71,6 +72,7 @@ if ($Peel) { $playerArgs += '-artpeel' }
 if ($DumpText) { $playerArgs += '-arttext' }
 if ($Hero -ge 0) { $playerArgs += '-arthero', $Hero }
 if ($Costume) { $playerArgs += '-artcostume' }
+if ($CostumeId) { $playerArgs += '-artcostumeid', $CostumeId }
 if ($Video -gt 0) { $playerArgs += '-artvideo', $Video }
 $p = Start-Process -FilePath $exe -ArgumentList $playerArgs -PassThru
 if (!$p.WaitForExit(600000)) { $p.Kill(); throw "Player timed out; see $playerLog" }

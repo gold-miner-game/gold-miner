@@ -36,6 +36,11 @@ public static class PaperCostume
         public bool lamp;                       // a hat with a lamp that lights while the skill is on (glow + sparkle)
         public Vector2 glint = new Vector2(float.NaN, float.NaN);   // or just a sparkle here on the hat (shares of its size from its middle), while the skill is on
         public bool flap;                       // its hanging piece is tied cloth: it flutters from a fixed top edge
+        public float glintSize;                 // the glint's width as a share of the hero's box (0: 0.75 of the hat's width, as the Viking's)
+        public string follow;
+        public string[] cut = new string[0];    // the hero's own parts the sketch redraws whose colour gameplay sets every frame (Hulk's horns): masked out, not see-through
+        public bool redrawBody;                 // its Face pieces redraw the body (the tabby's stripes): the hero's own body is masked out (its colour,
+                                                // shadow and the cooldown fill above it keep working) and the pieces take its place in the drawing order                   // its Eye piece is a mark on the hero's own eye (a sparkle): it rides on this part, looking where it looks
         public Costume(string hero, string id, params Piece[] pieces) { this.hero = hero; this.id = id; this.pieces = pieces; }
     }
 
@@ -66,6 +71,7 @@ public static class PaperCostume
             new Piece("Costumes/Penguin_Eye", -0.198f, 0.355f, 0.180f, 0.110f, Role.Eye),
             new Piece("Costumes/Penguin_Hat", 0.329f, 0.926f, 0.618f, 0.451f, Role.Hat))
             { hide = new[] { "Eye", "Gold Eye Ring", "Eye Catchlight" } },
+        // batch 2 (_claude_scratch/costumes/items_more.py + calib_more.py), pieces named <Hero>_<id>_<Role>
     };
 
     const string Key = "Costume.";
@@ -80,9 +86,27 @@ public static class PaperCostume
         }
     }
 
+    // "-artcostumeid <id>" (capture.ps1 -CostumeId): the art capture tool dresses the hero that has this costume in it
+    static string testId;
+    static string TestId
+    {
+        get
+        {
+            if (testId == null)
+            {
+                testId = "";
+                string[] args = System.Environment.GetCommandLineArgs();
+                int i = System.Array.IndexOf(args, "-artcostumeid");
+                if (i >= 0 && i + 1 < args.Length) testId = args[i + 1];
+            }
+            return testId;
+        }
+    }
+
     // The costume this hero wears ("" for none)
     public static string Worn(string hero)
     {
+        if (TestId.Length > 0) foreach (Costume c in All) if (c.hero == hero && c.id == TestId) return c.id;
         string first = "";
         foreach (Costume c in All) if (c.hero == hero) { first = c.id; break; }
         return PlayerPrefs.GetString(Key + hero, TestAll ? first : "");
@@ -140,7 +164,7 @@ public static class PaperCostume
         // PaperPuppet lists the parts, so its eye outputs keep the see-through colour as their truth
         var hidden = new System.Collections.Generic.List<SpriteRenderer>();
         foreach (SpriteRenderer r in root.GetComponentsInChildren<SpriteRenderer>(true))
-            if (System.Array.IndexOf(costume.hide, r.name) >= 0) { hidden.Add(r); Color c = r.color; c.a = 0f; r.color = c; }
+            if (Hidden(r.transform, root, costume.hide)) { hidden.Add(r); Color c = r.color; c.a = 0f; r.color = c; }
 
         var holder = new GameObject("Costume").transform;
         holder.SetParent(drawing, false);
@@ -149,6 +173,24 @@ public static class PaperCostume
         Transform visor = null; Vector3 visorDrop = Vector3.zero;
         float hatHeight = 0f;
         int n = 0;
+        // a redrawn body: the hero's own body is cut away by a mask of its own shape (never by colour: gameplay
+        // sets its colour every frame, and its shadow follows that colour), and the new body takes its place
+        SpriteRenderer ownBody = null;
+        if (costume.redrawBody)
+        {
+            PlayerCharacter pc = root.GetComponent<PlayerCharacter>();
+            ownBody = pc != null && pc.body != null ? pc.body : null;
+            if (ownBody == null)
+                foreach (SpriteRenderer b in root.GetComponentsInChildren<SpriteRenderer>(true)) if (b.name == "Body") { ownBody = b; break; }
+            if (ownBody == null) ownBody = root.GetComponent<SpriteRenderer>();   // a portrait copy of Mr. Hyde: his body is the root's own sprite
+            CutOut(ownBody);
+        }
+        foreach (SpriteRenderer r in root.GetComponentsInChildren<SpriteRenderer>(true))
+            if (System.Array.IndexOf(costume.cut, r.name) >= 0) CutOut(r);
+        var bodyPieces = new System.Collections.Generic.List<SpriteRenderer>();
+        bool hasHat = false;
+        foreach (Piece piece in costume.pieces) if (piece.role == Role.Hat) hasHat = true;
+        bool glintPlaced = false;
         foreach (Piece piece in costume.pieces)
         {
             Sprite art = ArtLibrary.Get(piece.art);
@@ -184,12 +226,19 @@ public static class PaperCostume
             var r = go.AddComponent<SpriteRenderer>();
             r.sprite = art;
             r.sortingLayerID = layer;
-            r.sortingOrder = top + 1 + n;
+            bool newBody = ownBody != null && piece.role == Role.Face && bodyPieces.Count == 0;   // the first face piece is the body; later ones sit on top
+            r.sortingOrder = newBody ? ownBody.sortingOrder : top + 1 + n;   // a new body draws where the old one did: under the cooldown fill, ears and eyes
+            if (newBody) bodyPieces.Add(r);
             n++;
             if (piece.role == Role.Eye) eyeMarks.Add(r);
+            if (piece.role == Role.Eye && !string.IsNullOrEmpty(costume.follow))
+                foreach (SpriteRenderer own in root.GetComponentsInChildren<SpriteRenderer>(true))
+                    if (own.name == costume.follow) { go.transform.SetParent(own.transform, true); break; }
             if (piece.role == Role.Visor) visor = go.transform;
             bool glints = !float.IsNaN(costume.glint.x);
-            if (piece.role == Role.Hat && (costume.lamp || glints) && ArtLibrary.Get("Fx/Sparkle") != null)
+            // the glint rides on the hat, or with no hat on the first face piece (the tabby's star)
+            bool glintHere = piece.role == Role.Hat || (glints && !hasHat && piece.role == Role.Face && !glintPlaced);
+            if (glintHere && (costume.lamp || glints) && ArtLibrary.Get("Fx/Sparkle") != null)
             {
                 // the lamp: a warm glow behind a paper sparkle, at the helmet's lamp, hidden until the skill lights it.
                 // A glint: the sparkle alone, smaller, at its spot on the hat
@@ -211,21 +260,32 @@ public static class PaperCostume
                 var glow = new GameObject("Costume Lamp");
                 glow.transform.SetParent(pivot, false);
                 glow.transform.localPosition = at;
-                float gs = w * (glints ? 0.75f : 1.9f) / Mathf.Max(0.0001f, star.bounds.size.x);
+                float gs = (glints && costume.glintSize > 0f ? costume.glintSize * box.width : w * (glints ? 0.75f : 1.9f)) / Mathf.Max(0.0001f, star.bounds.size.x);
                 glow.transform.localScale = new Vector3(gs, gs, 1f);
                 var g = glow.AddComponent<SpriteRenderer>();
                 g.sprite = star; g.sortingLayerID = layer; g.sortingOrder = top + 1 + n++;
                 g.color = new Color(1f, 1f, 0.82f, 0f);
                 lamp = glow.transform;
+                glintPlaced = true;
             }
         }
         // only a playing hero performs (a shop card's copy stands still)
         PlayerCharacter player = root.GetComponent<PlayerCharacter>();
-        if ((player != null || showcase) && (hat != null || swing != null || eyeMarks.Count > 0 || lamp != null))
+        if ((player != null || showcase) && (hat != null || swing != null || eyeMarks.Count > 0 || lamp != null || bodyPieces.Count > 0))
         {
             var motion = holder.gameObject.AddComponent<PaperCostumeMotion>();
+            if (bodyPieces.Count > 0) { motion.tintFrom = ownBody; motion.tintTo = bodyPieces.ToArray(); }
             motion.hat = hat; motion.swing = swing; motion.lamp = lamp; motion.lampGlow = lampGlow; motion.flap = costume.flap; motion.hatHeight = hatHeight; motion.hero = hero;
-            if (eyeMarks.Count > 0) { motion.eyeMarks = eyeMarks.ToArray(); motion.ownEyes = hidden.ToArray(); }
+            if (eyeMarks.Count > 0)
+            {
+                // only the hero's own eye parts come back when hurt (a hidden scarf stays hidden)
+                motion.eyeMarks = eyeMarks.ToArray();
+                motion.ownEyes = hidden.FindAll(r => r.name.Contains("Eye") || r.name == "Catchlight").ToArray();
+                // the cat's tired eyes (after a roll) are a cue the player reads: a redrawn eye steps aside for them
+                var tired = new System.Collections.Generic.List<GameObject>();
+                foreach (Transform t in root.GetComponentsInChildren<Transform>(true)) if (t.name.StartsWith("TiredEye")) tired.Add(t.gameObject);
+                motion.tiredEyes = tired.ToArray();
+            }
             if (visor != null) { motion.visor = visor; motion.visorDrop = visorDrop; }
             motion.showcase = showcase;
             motion.Init(player, drawing, box.width);
@@ -268,6 +328,28 @@ public static class PaperCostume
         }
         box = new Rect(min, max - min);
         return any && box.width > 0f && box.height > 0f;
+    }
+
+    // Hide a hero part by a mask of its own shape (its colour, set by gameplay, and its shadow keep working)
+    static void CutOut(SpriteRenderer part)
+    {
+        if (part == null || part.sprite == null || part.transform.Find("Costume Mask") != null) return;
+        var cut = new GameObject("Costume Mask");
+        cut.transform.SetParent(part.transform, false);
+        var mask = cut.AddComponent<SpriteMask>();
+        mask.sprite = part.sprite;
+        mask.isCustomRangeActive = true;   // cuts this part's sorting order only
+        mask.frontSortingLayerID = mask.backSortingLayerID = part.sortingLayerID;
+        mask.frontSortingOrder = part.sortingOrder;
+        mask.backSortingOrder = part.sortingOrder - 1;
+        part.maskInteraction = SpriteMaskInteraction.VisibleOutsideMask;
+    }
+
+    // a part the costume redraws, or a piece of one (Elsa's scarf is drawn by its caps and middle)
+    static bool Hidden(Transform t, Transform root, string[] hide)
+    {
+        for (; t != null && t != root; t = t.parent) if (System.Array.IndexOf(hide, t.name) >= 0) return true;
+        return false;
     }
 
     static bool Skip(Transform t, Transform root)

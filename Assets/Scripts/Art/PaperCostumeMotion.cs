@@ -16,6 +16,9 @@ public class PaperCostumeMotion : MonoBehaviour
     public float hatHeight;              // the hat's height in the drawing's units, for the hop
     public string hero;
     public SpriteRenderer[] eyeMarks, ownEyes;   // a redrawn eye (Elsa's happy eye) and the hero's own eye parts under it
+    public SpriteRenderer tintFrom;      // a redrawn body takes the hero's own body tint (blocking blue...), every frame
+    public SpriteRenderer[] tintTo;
+    public GameObject[] tiredEyes;       // the cat's tired eyes: while they show, the redrawn eyes step aside
     public Transform visor;          // goggles on the hat: down over the eyes while the skill is on
     public Vector3 visorDrop;        // from their place on the hat to over the eyes
     public bool showcase;            // a shop's display copy (no player): it performs on a loop, a few steps, the skill, a hop
@@ -34,8 +37,12 @@ public class PaperCostumeMotion : MonoBehaviour
     float lampOnAt = -10f;
     Vector3 lampScale, glowScale;
 
+    Color tintRest = Color.white;
+    static float Ratio(float now, float rest) => rest > 0.01f ? Mathf.Clamp(now / rest, 0f, 1.5f) : 1f;
+
     public void Init(PlayerCharacter p, Transform drawingRoot, float width)
     {
+        if (tintFrom != null) tintRest = tintFrom.color;
         player = p; drawing = drawingRoot; boxWidth = Mathf.Max(0.0001f, width);
         lastAt = drawing.position;
         if (visor != null) visorRest = visor.localPosition;
@@ -46,6 +53,13 @@ public class PaperCostumeMotion : MonoBehaviour
     void LateUpdate()
     {
         if ((player == null && !showcase) || drawing == null) return;
+        if (tintFrom != null && tintTo != null)
+        {
+            // only the change from the body's resting colour (its felt colour is its tint; the new body has its own)
+            Color now = tintFrom.color;
+            Color k = new Color(Ratio(now.r, tintRest.r), Ratio(now.g, tintRest.g), Ratio(now.b, tintRest.b), 1f);
+            foreach (SpriteRenderer t in tintTo) if (t != null) { k.a = t.color.a; t.color = k; }
+        }
         // the showcase loop (5 s): two seconds of walking on the spot, the skill from 2.5 s to 4 s, a hat hop at 4.2 s
         float loop = Now % 5f;
         if (showcase && loop >= 4.2f && Now - hitAt > 1f) hitAt = Now;
@@ -129,7 +143,9 @@ public class PaperCostumeMotion : MonoBehaviour
         {
             // hurt: the happy eye steps aside and her own eye shows, squeezing shut with the puppet's flinch
             bool hurt = Now - hitAt < 1.1f;
-            foreach (SpriteRenderer m in eyeMarks) if (m != null) { Color c = m.color; c.a = hurt ? 0f : 1f; m.color = c; }
+            bool tired = false;
+            if (tiredEyes != null) foreach (GameObject t in tiredEyes) if (t != null && t.activeInHierarchy) tired = true;
+            foreach (SpriteRenderer m in eyeMarks) if (m != null) { Color c = m.color; c.a = hurt || tired ? 0f : 1f; m.color = c; }
             if (ownEyes != null) foreach (SpriteRenderer e in ownEyes) if (e != null) { Color c = e.color; c.a = hurt ? 1f : 0f; e.color = c; }
         }
 
