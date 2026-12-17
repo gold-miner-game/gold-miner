@@ -34,6 +34,28 @@ shows (`skins2/v3_tank.png`). The run's hit pictures were shot 2.5 s after the h
 was missed; re-shot at the hit moment, the hats, helmet and plates do fly off (`skins2/v2_*.png`). The dark sliver
 under the Storyteller's ear while walking is the plain cat's own ear tip (`skins2/v3_plaincat.png`), not the skin.
 
+## Each skin's own effect (2026-12-17)
+
+The first run gave every new skin only the shared sparkle and hat hop. Each now has an effect of its own, made from
+something it wears (cut out of its piece, turning about its own pivot; `PaperCostume.Role` Tail..Dangle):
+
+| Skin | Its effect |
+|---|---|
+| Brawler | the breath puff is gone until he snorts: now and then, and every few beats in the charge, drifting off |
+| Tabby | the striped tail flicks now and then, wags with her steps, streams out in the roll, bristles on a hit |
+| Storyteller | the quill feather springs with each step, bends back in the roll, flails when the beret is knocked off |
+| Knight | the red plume springs with his steps; while he braces, the shield comes up in front of his face |
+| Tank | the two brass plates clatter out of step as he walks, shake in the charge, fly off on a hit |
+| Gentleman | on a hit the monocle pops out and swings upside down from its chain, then pops back; he tips his top hat while bracing |
+| Princess | the snowflake scarf flutters as she walks and blows back with her breath |
+| Ice Mage | blue frost flakes drift down from her hood's icicles: a few now and then, a steady fall while she breathes |
+
+Also fixed: the Tabby's stripes, star, mouth and tail stay on top of the cooldown's blue fill (before, she turned into a
+plain blue blob while tired). The shop opens on the hero you picked even before your first battle of a session (it
+showed Mr. Hyde), and its stage hop stays below the skin's name. The JK. Rolling skins were checked frame by frame
+through the roll (`_claude_scratch/skins3/fxv_tabby.png`, `skins2/rv_storyteller.png`); every effect in
+`_claude_scratch/skins3/fx_<skin>.png` (walk, skill, hit rows).
+
 ## What could not match, and why
 
 - **Tabby, Gentleman, Ice Mage are whole redraws.** Their sketches change the body itself (stripes and taller ears,

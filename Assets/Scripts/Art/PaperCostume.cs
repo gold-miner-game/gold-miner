@@ -18,15 +18,24 @@ public static class PaperCostume
 {
     // Where a piece sits on the hero's drawing: at = (-1..1, -1..1) across its outline box (left..right,
     // bottom..top, as the prefab faces); width / height = shares of the box's width and height
-    public enum Role { Face, Hat, Swing, Eye, Visor }   // face marks sit still; a hat hops from its brim; a swing hangs from its top;
-                                                 // an eye the sketch redraws steps aside when the hero is hurt, so its own flinching eye shows;
-                                                 // a visor (goggles) rides on the hat and slides down over the eyes in the skill
+    public enum Role { Face, Hat, Swing, Eye, Visor, Tail, Puff, Plume, Shield, Rattle, Dangle }
+    // face marks sit still; a hat hops from its brim; a swing hangs from its top;
+    // an eye the sketch redraws steps aside when the hero is hurt, so its own flinching eye shows;
+    // a visor (goggles) rides on the hat and slides down over the eyes in the skill.
+    // Each skin's own effect, each turning about its pivot (PaperCostumeMotion says how they move):
+    //   Tail    a tail behind the body: flicks now and then, wags with the steps, streams out in the roll, bristles on a hit
+    //   Puff    a breath puff: unseen until the hero snorts (every few seconds, every few beats in the skill), then drifts off
+    //   Plume   a plume or feather on the hat: springs with the steps, flails on a hit, bends back in the skill
+    //   Shield  a shield: comes up in front of the face while the hero braces
+    //   Rattle  a plate on the head: clatters with the steps, shakes in the charge, flies off on a hit like a hat
+    //   Dangle  a monocle: pops out on a hit and swings upside down from its chain, then pops back
 
     public struct Piece
     {
         public string art; public Vector2 at; public float width, height; public Role role;
-        public Piece(string art, float x, float y, float width, float height, Role role = Role.Face)
-        { this.art = art; at = new Vector2(x, y); this.width = width; this.height = height; this.role = role; }
+        public Vector2 pivot;   // where a moving piece turns, as shares of its picture from its left / top (0.5, 0.5 by default)
+        public Piece(string art, float x, float y, float width, float height, Role role = Role.Face, float pivotX = 0.5f, float pivotY = 0.5f)
+        { this.art = art; at = new Vector2(x, y); this.width = width; this.height = height; this.role = role; pivot = new Vector2(pivotX, pivotY); }
     }
 
     public sealed class Costume
@@ -41,6 +50,10 @@ public static class PaperCostume
         public string[] cut = new string[0];    // the hero's own parts the sketch redraws whose colour gameplay sets every frame (Hulk's horns): masked out, not see-through
         public bool redrawBody;                 // its Face pieces redraw the body (the tabby's stripes): the hero's own body is masked out (its colour,
                                                 // shadow and the cooldown fill above it keep working) and the pieces take its place in the drawing order                   // its Eye piece is a mark on the hero's own eye (a sparkle): it rides on this part, looking where it looks
+        public Vector2 glintAt = new Vector2(float.NaN, float.NaN);   // a glint at this point of the box (-1..1) instead of on the hat
+        public bool tipHat;                     // the hat is raised and tipped while the hero braces (a gentleman's greeting)
+        public Vector2 shieldTo;                // where a Shield piece's middle goes while bracing (-1..1 across the box)
+        public Vector2 snowFrom = new Vector2(float.NaN, float.NaN), snowTo;   // frost flakes drift down from this line (-1..1): now and then, and all through the skill
         public Costume(string hero, string id, params Piece[] pieces) { this.hero = hero; this.id = id; this.pieces = pieces; }
     }
 
@@ -73,39 +86,47 @@ public static class PaperCostume
             { hide = new[] { "Eye", "Gold Eye Ring", "Eye Catchlight" } },
         // batch 2 (_claude_scratch/costumes/items_more.py + calib_more.py), pieces named <Hero>_<id>_<Role>
         new Costume(Rhino, "brawler",
-            new Piece("Costumes/Rhino_brawler_Face", -0.280f, -0.396f, 0.893f, 0.323f),   // breath puff, blush
+            new Piece("Costumes/Rhino_brawler_Face", 0.473f, -0.197f, 0.140f, 0.119f),   // the blush
+            new Piece("Costumes/Rhino_brawler_Puff", -1.002f, -0.510f, 0.171f, 0.204f, Role.Puff, 0.99f, 0.5f),   // his snort: only now and then, often in the charge
             new Piece("Costumes/Rhino_brawler_Plaster", -0.902f, 0.594f, 0.141f, 0.208f),   // the tape plaster, over his horn's tip as the sketch has it (the horn in game is a touch longer)
             new Piece("Costumes/Rhino_brawler_Hat", 0.352f, 0.539f, 0.663f, 0.346f, Role.Hat))
             { glint = new Vector2(-0.04f, 0.13f), glintSize = 0.25f },   // the headband's lightning bolt flashes in the charge
         new Costume(Penguin, "princess",
             new Piece("Costumes/Penguin_princess_Eye", -0.168f, 0.243f, 0.069f, 0.075f, Role.Eye),
-            new Piece("Costumes/Penguin_princess_Face", 0.122f, -0.457f, 0.703f, 0.531f),
+            new Piece("Costumes/Penguin_princess_Face", -0.050f, -0.035f, 0.158f, 0.106f),   // the light-blue blush
+            new Piece("Costumes/Penguin_princess_Scarf", 0.122f, -0.625f, 0.700f, 0.360f, Role.Swing),   // the snowflake scarf flutters as she walks and blows back with her breath
             new Piece("Costumes/Penguin_princess_Hat", 0.213f, 0.942f, 0.347f, 0.275f, Role.Hat))
-            { hide = new[] { "Scarf Front", "Scarf End", "Scarf Fold" }, follow = "Eye", glint = new Vector2(-0.2f, 0.35f), glintSize = 0.2f },   // her pale scarf replaces her own; the tiara's tall crystal glints with her breath
+            { hide = new[] { "Scarf Front", "Scarf End", "Scarf Fold" }, follow = "Eye", flap = true, glint = new Vector2(-0.2f, 0.35f), glintSize = 0.2f },   // her pale scarf replaces her own; the tiara's tall crystal glints with her breath
         new Costume(Pig, "knight",
-            new Piece("Costumes/Pig_knight_Face", -0.441f, -0.648f, 0.710f, 0.413f),   // the round shield and the frown
-            new Piece("Costumes/Pig_knight_Hat", 0.048f, 0.682f, 0.958f, 0.474f, Role.Hat))
-            { glint = new Vector2(0.18f, 0.12f), glintSize = 0.25f },   // the helmet's steel catches the light while he braces
+            new Piece("Costumes/Pig_knight_Face", 0.061f, -0.609f, 0.205f, 0.052f),   // the frown
+            new Piece("Costumes/Pig_knight_Shield", -0.699f, -0.648f, 0.449f, 0.410f, Role.Shield),   // the round shield: up in front of his face while he braces
+            new Piece("Costumes/Pig_knight_Hat", 0.048f, 0.634f, 0.958f, 0.423f, Role.Hat),
+            new Piece("Costumes/Pig_knight_Plume", 0.179f, 1.028f, 0.202f, 0.128f, Role.Plume, 0.198f, 0.987f))   // the helmet's red plume springs from its base
+            { shieldTo = new Vector2(-0.08f, -0.3f), glint = new Vector2(0.18f, 0.12f), glintSize = 0.25f },   // the helmet's steel catches the light while he braces
         new Costume(Cat, "storyteller",
             new Piece("Costumes/Cat_storyteller_Eye", 0.098f, -0.361f, 0.502f, 0.189f, Role.Eye),   // the sketch's own eyes, where its glasses frame them
             new Piece("Costumes/Cat_storyteller_Face", 0.083f, -0.382f, 0.732f, 0.408f),   // round gold glasses, lilac blush, pink nose
-            new Piece("Costumes/Cat_storyteller_Hat", 0.025f, 0.493f, 0.878f, 0.375f, Role.Hat))   // the beret and the feather tucked by her ear
+            new Piece("Costumes/Cat_storyteller_Hat", 0.459f, 0.452f, 0.441f, 0.334f, Role.Hat),   // the beret
+            new Piece("Costumes/Cat_storyteller_Feather", -0.664f, 0.590f, 0.189f, 0.278f, Role.Plume, 0.727f, 0.992f))   // the quill tucked by her ear bends with each step
             { hide = new[] { "EyeL", "EyeR", "Catchlight" }, glint = new Vector2(0.1f, 0.12f), glintSize = 0.2f },   // the beret's gold star glints in the roll
         new Costume(Rhino, "tank",
             new Piece("Costumes/Rhino_tank_Eye", 0.324f, 0.204f, 0.191f, 0.229f, Role.Eye),   // the angry eye under its brow
             new Piece("Costumes/Rhino_tank_Face", -0.394f, 0.008f, 0.595f, 0.757f),   // red armour on both horns, the white tooth
-            new Piece("Costumes/Rhino_tank_Hat", 0.191f, 0.651f, 0.406f, 0.183f, Role.Hat))   // the brass plates rattle off on a hit
-            { hide = new[] { "Eye", "Eye Catchlight" }, cut = new[] { "Large Horn", "Small Horn" }, glint = new Vector2(-1.42f, 0.25f), glintSize = 0.3f },   // the armoured horn's tip glints in the charge
+            new Piece("Costumes/Rhino_tank_PlateL", -0.065f, 0.634f, 0.148f, 0.162f, Role.Rattle, 0.529f, 0.989f),   // the brass plates clatter with his steps
+            new Piece("Costumes/Rhino_tank_PlateR", 0.434f, 0.667f, 0.161f, 0.164f, Role.Rattle, 0.465f, 0.989f))    // and fly off on a hit
+            { hide = new[] { "Eye", "Eye Catchlight" }, cut = new[] { "Large Horn", "Small Horn" }, glintAt = new Vector2(-0.962f, 0.742f), glintSize = 0.3f },   // the armoured horn's tip glints in the charge
         new Costume(Cat, "tabby",
-            new Piece("Costumes/Cat_tabby_Face", 0.019f, 0.095f, 0.999f, 1.125f),   // her whole striped felt (ears, star, open mouth, tail curl), under her eyes
+            new Piece("Costumes/Cat_tabby_Face", 0.019f, 0.095f, 0.999f, 1.125f),   // her whole striped felt (ears, star, open mouth), under her eyes
+            new Piece("Costumes/Cat_tabby_Marks", 0.019f, 0.095f, 0.999f, 1.125f),   // her stripes, star and mouth again, over the cooldown's blue fill
+            new Piece("Costumes/Cat_tabby_Tail", -0.369f, -0.652f, 0.607f, 0.378f, Role.Tail, 0.05f, 0.06f),   // the striped tail curled round her, turning at its root
             new Piece("Costumes/Cat_tabby_Eye", 0.253f, -0.213f, 0.447f, 0.199f, Role.Eye))   // the sketch's eyes, where its face has them
             { hide = new[] { "EarL", "EarR", "EyeL", "EyeR" }, redrawBody = true, glint = new Vector2(0.346f, 0.014f), glintSize = 0.2f },   // the gold star glints in the roll
         new Costume(Pig, "gentleman",
             new Piece("Costumes/Pig_gentleman_Body", 0.033f, 0.002f, 1.004f, 1.021f),   // his whole redrawn felt: two-tone face, ears, snout, tooth
             new Piece("Costumes/Pig_gentleman_Eye", 0.068f, 0.115f, 0.497f, 0.171f, Role.Eye),   // the round eye and the half-closed one
-            new Piece("Costumes/Pig_gentleman_Face", -0.330f, 0.011f, 0.304f, 0.327f),   // the gold monocle on its chain
+            new Piece("Costumes/Pig_gentleman_Face", -0.330f, 0.011f, 0.301f, 0.325f, Role.Dangle, 0.265f, 0.996f),   // the gold monocle on its chain: pops out on a hit
             new Piece("Costumes/Pig_gentleman_Hat", 0.756f, 0.797f, 0.348f, 0.296f, Role.Hat))
-            { hide = new[] { "EarL", "EarR", "Snout", "NostrilL", "NostrilR", "EyeL", "EyeR" }, redrawBody = true,
+            { hide = new[] { "EarL", "EarR", "Snout", "NostrilL", "NostrilR", "EyeL", "EyeR" }, redrawBody = true, tipHat = true,
               glint = new Vector2(-1.27f, -0.93f), glintSize = 0.15f },   // the monocle flashes while he braces
         new Costume(Penguin, "icemage",
             new Piece("Costumes/Penguin_icemage_Body", -0.006f, -0.041f, 1.014f, 1.111f),   // her whole redrawn felt: the hood and its icicles, beak, collar
@@ -113,7 +134,8 @@ public static class PaperCostume
             new Piece("Costumes/Penguin_icemage_Face", 0.328f, -0.607f, 0.074f, 0.124f))   // the ice gem at the collar
             { hide = new[] { "White Bib", "Mouth Interior", "Orange Head Patch", "Lower Beak", "Upper Beak", "Blue Tongue",
                              "Gold Eye Ring", "Eye", "Eye Catchlight", "Scarf Front", "Scarf End", "Scarf Fold" }, redrawBody = true,
-              glint = new Vector2(0.165f, -0.255f), glintSize = 0.18f },   // the gem flares with her breath
+              glint = new Vector2(0.165f, -0.255f), glintSize = 0.18f,   // the gem flares with her breath
+              snowFrom = new Vector2(-0.444f, 0.419f), snowTo = new Vector2(0.292f, 0.223f) },   // frost falls from her hood's icicles
     };
 
     const string Key = "Costume.";
@@ -215,6 +237,7 @@ public static class PaperCostume
         Transform visor = null; Vector3 visorDrop = Vector3.zero;
         float hatHeight = 0f;
         int n = 0;
+        var movers = new List<PaperCostumeMotion.Mover>();
         // a redrawn body: the hero's own body is cut away by a mask of its own shape (never by colour: gameplay
         // sets its colour every frame, and its shadow follows that colour), and the new body takes its place
         SpriteRenderer ownBody = null;
@@ -261,6 +284,21 @@ public static class PaperCostume
                     if (e.name == "EyeL" || e.name == "EyeR") { eyes += drawing.InverseTransformPoint(e.bounds.center); found++; }
                 if (found > 0) visorDrop = eyes / found - hat.localPosition - local;
             }
+            bool moves = piece.role >= Role.Tail;
+            if (moves)
+            {
+                // a skin's own moving piece turns about its pivot; a plume rides on the hat (it hops with it)
+                Vector3 at = centre + new Vector3((piece.pivot.x - 0.5f) * w, (0.5f - piece.pivot.y) * h, 0f);
+                Transform parent = piece.role == Role.Plume && hat != null ? hat : holder;
+                pivot = new GameObject("Costume " + piece.role).transform;
+                pivot.SetParent(parent, false);
+                pivot.localPosition = at - (parent == hat ? hat.localPosition : Vector3.zero);
+                local = centre - at;
+                Vector3 shift = Vector3.zero;
+                if (piece.role == Role.Shield)
+                    shift = new Vector3(box.center.x + costume.shieldTo.x * box.width * 0.5f, box.center.y + costume.shieldTo.y * box.height * 0.5f, 0f) - centre;
+                movers.Add(new PaperCostumeMotion.Mover { t = pivot, role = piece.role, rest = pivot.localPosition, shift = shift, size = h, width = w, index = movers.Count });
+            }
             var go = new GameObject("Costume " + n);
             go.transform.SetParent(pivot, false);
             go.transform.localPosition = local;
@@ -270,6 +308,8 @@ public static class PaperCostume
             r.sortingLayerID = layer;
             bool newBody = ownBody != null && piece.role == Role.Face && bodyPieces.Count == 0;   // the first face piece is the body; later ones sit on top
             r.sortingOrder = newBody ? ownBody.sortingOrder : top + 1 + n;   // a new body draws where the old one did: under the cooldown fill, ears and eyes
+            if (moves) movers[movers.Count - 1].r = r;
+            if (piece.role == Role.Puff) { Color pc = r.color; pc.a = 0f; r.color = pc; }   // unseen until a snort
             if (newBody) bodyPieces.Add(r);
             n++;
             if (piece.role == Role.Eye) eyeMarks.Add(r);
@@ -311,9 +351,37 @@ public static class PaperCostume
                 glintPlaced = true;
             }
         }
+        Sprite sparkle = ArtLibrary.Get("Fx/Sparkle");
+        if (lamp == null && !float.IsNaN(costume.glintAt.x) && sparkle != null)
+        {
+            // a glint at a point of the box (the tank's armoured horn tip, which has no hat to ride on)
+            var glow = new GameObject("Costume Lamp");
+            glow.transform.SetParent(holder, false);
+            glow.transform.localPosition = new Vector3(box.center.x + costume.glintAt.x * box.width * 0.5f, box.center.y + costume.glintAt.y * box.height * 0.5f, 0f);
+            float gs = Mathf.Max(0.05f, costume.glintSize) * box.width / Mathf.Max(0.0001f, sparkle.bounds.size.x);
+            glow.transform.localScale = new Vector3(gs, gs, 1f);
+            var g = glow.AddComponent<SpriteRenderer>();
+            g.sprite = sparkle; g.sortingLayerID = layer; g.sortingOrder = top + 1 + n++;
+            g.color = new Color(1f, 1f, 0.82f, 0f);
+            lamp = glow.transform;
+        }
+        // frost flakes (the ice mage's hood): a few paper sparkles, pale blue, that drift down from the icicles
+        var flakes = new List<SpriteRenderer>();
+        if (!float.IsNaN(costume.snowFrom.x) && sparkle != null)
+            for (int i = 0; i < 5; i++)
+            {
+                var f = new GameObject("Costume Frost " + i);
+                f.transform.SetParent(holder, false);
+                float fs = box.width * 0.2f / Mathf.Max(0.0001f, sparkle.bounds.size.x);
+                f.transform.localScale = new Vector3(fs, fs, 1f);
+                var fr = f.AddComponent<SpriteRenderer>();
+                fr.sprite = sparkle; fr.sortingLayerID = layer; fr.sortingOrder = top + 1 + n++;
+                fr.color = new Color(0.35f, 0.68f, 1f, 0f);   // a deep ice blue: it reads on her cream face and on the dark
+                flakes.Add(fr);
+            }
         // only a playing hero performs (a shop card's copy stands still)
         PlayerCharacter player = root.GetComponent<PlayerCharacter>();
-        if ((player != null || showcase) && (hat != null || swing != null || eyeMarks.Count > 0 || lamp != null || bodyPieces.Count > 0))
+        if ((player != null || showcase) && (hat != null || swing != null || eyeMarks.Count > 0 || lamp != null || bodyPieces.Count > 0 || movers.Count > 0 || flakes.Count > 0))
         {
             var motion = holder.gameObject.AddComponent<PaperCostumeMotion>();
             if (bodyPieces.Count > 0) { motion.tintFrom = ownBody; motion.tintTo = bodyPieces.ToArray(); }
@@ -330,6 +398,15 @@ public static class PaperCostume
                 motion.tiredEyes = tired.ToArray();
             }
             if (visor != null) { motion.visor = visor; motion.visorDrop = visorDrop; }
+            motion.movers = movers.ToArray();
+            motion.tipHat = costume.tipHat;
+            if (flakes.Count > 0)
+            {
+                motion.flakes = flakes.ToArray();
+                motion.snowFrom = new Vector3(box.center.x + costume.snowFrom.x * box.width * 0.5f, box.center.y + costume.snowFrom.y * box.height * 0.5f, 0f);
+                motion.snowTo = new Vector3(box.center.x + costume.snowTo.x * box.width * 0.5f, box.center.y + costume.snowTo.y * box.height * 0.5f, 0f);
+                motion.snowFall = box.height * 0.45f;
+            }
             motion.showcase = showcase;
             motion.Init(player, drawing, box.width);
         }

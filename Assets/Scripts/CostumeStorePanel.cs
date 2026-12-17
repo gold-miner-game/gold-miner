@@ -53,7 +53,11 @@ public class CostumeStorePanel : MonoBehaviour
     // the hero you play now, and its drawing to dress on the stage
     void Awake()
     {
-        int champion = ChampionSpawner.Chosen >= 0 ? ChampionSpawner.Chosen : ChampionSpawner.MrHyde;
+        // the live pick, else the saved one (Chosen is wiped at every launch and only refilled before a battle,
+        // so a shop opened on the map first would otherwise always show Mr. Hyde), as GameFlow reads it
+        int champion = ChampionSpawner.Chosen;
+        if (champion < 0 && ProgressStore.HasPickedCharacter && int.TryParse(ProgressStore.SelectedCharacter, out int saved)) champion = saved;
+        if (champion < 0 || !CharacterUnlocks.IsUnlocked(champion)) champion = ChampionSpawner.MrHyde;
         ChampionSpawner spawner = FindFirstObjectByType<ChampionSpawner>();
         if (spawner != null && spawner.champions != null && champion < spawner.champions.Length) prefab = spawner.champions[champion];
         hero = prefab != null ? PaperCostume.HeroOf(prefab.GetComponent<PlayerCharacter>()) : null;

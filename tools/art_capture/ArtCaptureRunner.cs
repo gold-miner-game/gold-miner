@@ -59,6 +59,7 @@ public class ArtCaptureRunner : MonoBehaviour
             {
                 if (hero > 1) ProgressStore.MarkCompleted("character_" + hero);
                 ChampionSpawner.Chosen = hero;
+                ProgressStore.SelectedCharacter = hero.ToString();   // the save too: the game re-seeds Chosen from it
             }
         }
         if (string.IsNullOrEmpty(dir)) return;

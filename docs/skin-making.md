@@ -39,6 +39,17 @@ Every piece has a role (`PaperCostume.Role`), chosen by what the real thing woul
 | `Swing` | a braid, a scarf, a bandana, anything hanging | hangs from its top; a braid swings from one point, tied cloth (`flap = true`) flutters from a fixed top edge and never rotates |
 | `Eye` | an eye the sketch redraws (Elsa's happy eye) | steps aside when hurt, so the hero's own flinching eye shows |
 | `Visor` | goggles on a hat | rides on the hat, slides down over the eyes during the skill |
+| `Tail` | a tail | flicks now and then, wags with steps, streams out in the skill (turns at its root: `pivotX/Y`) |
+| `Puff` | breath, steam | unseen until a snort; often in the skill |
+| `Plume` | a feather or plume on a hat | rides the hat, springs with steps, flails on a hit |
+| `Shield` | a shield | comes up to `shieldTo` while bracing |
+| `Rattle` | loose plates | clatter with steps, shake in the skill, fly off on a hit |
+| `Dangle` | a monocle, a pendant | pops out on a hit and swings from its chain |
+
+**Give every skin an effect of its own**, made from what it wears (a tail acts like a tail, a puff is a snort, not a
+dress). The shared sparkle and hat hop are not enough. Cut the moving part into its own piece
+(`_claude_scratch/skins3/split.py` prints its new place and pivot), and check it in the walk, skill and hit frames.
+`snowFrom/snowTo` adds falling frost, `tipHat` a raised hat while bracing, `glintAt` a glint with no hat to ride on.
 
 Extras on the costume: `hide` (the hero's own parts the sketch redraws, made see-through: Hyde's snout, Elsa's
 eye), `lamp` (a hat lamp that blazes in the skill), `glint` (a sparkle point, Hulk's horn), `flap`.

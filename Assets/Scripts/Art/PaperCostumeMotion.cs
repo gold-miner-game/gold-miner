@@ -23,6 +23,20 @@ public class PaperCostumeMotion : MonoBehaviour
     public Vector3 visorDrop;        // from their place on the hat to over the eyes
     public bool showcase;            // a shop's display copy (no player): it performs on a loop, a few steps, the skill, a hop
     float Now => showcase ? Time.unscaledTime : Time.time;   // a shop screen pauses the map: the showcase keeps real time
+
+    // a skin's own moving piece (PaperCostume.Role Tail..Dangle): its pivot, where it rests, how big it is
+    public class Mover
+    {
+        public Transform t; public PaperCostume.Role role; public Vector3 rest, shift; public float size, width; public int index;
+        public SpriteRenderer r; public Vector3 scale = Vector3.one; public float up;
+    }
+    public Mover[] movers;
+    public bool tipHat;                  // the hat is raised and tipped while the hero braces
+    public SpriteRenderer[] flakes;      // frost flakes drifting down from snowFrom..snowTo
+    public Vector3 snowFrom, snowTo;
+    public float snowFall;
+    static readonly float[] hopLift = { 0.9f, 1.6f, 2.0f, 2.1f, 1.7f, 0.9f, 0f, 0f, 0f };
+    static readonly float[] hopSpin = { 12f, -6f, 16f, -10f, 10f, -6f, 0f, 0f, 0f };
     Vector3 visorRest; float visorDown;
 
     PlayerCharacter player;
@@ -94,6 +108,7 @@ public class PaperCostumeMotion : MonoBehaviour
                 // step, and springs back past rest when the hero stops
                 float target = Mathf.Clamp01(Mathf.Abs(speed) * 0.5f);
                 if (skill && hero == PaperCostume.Cat) target = 1.6f;   // her roll: the scarf streams right out
+                if (skill && hero == PaperCostume.Penguin) target = 1.1f;   // her breath: the scarf blows back
                 swingSpeed += (target - swingAngle) * 0.55f;
                 swingSpeed *= 0.55f;
                 swingAngle += swingSpeed;
@@ -124,7 +139,9 @@ public class PaperCostumeMotion : MonoBehaviour
             float[] squashY = { 1.1f, 1.06f, 1f, 1f, 1f, 1.04f, 0.72f, 0.9f, 1f };
             float[] spin = { 12f, -6f, 16f, -10f, 10f, -6f, 0f, 0f, 0f };
             float y = 0f, sy = 1f, tilt = 0f;
-            if (pose >= 0 && pose < lift.Length) { y = lift[pose] * hatHeight; sy = squashY[pose]; tilt = spin[pose]; }
+            // on the shop's stage a lower hop, so the hat never flies into the skin's name above
+            if (pose >= 0 && pose < lift.Length) { y = lift[pose] * hatHeight * (showcase ? 0.3f : 1f); sy = squashY[pose]; tilt = spin[pose]; }
+            else if (skill && tipHat) { y = 0.35f * hatHeight; tilt = 18f; }   // raised and tipped while he braces: "good day"
             else if (walking) y = (gait % 2f < 1f ? 0.04f : 0f) * hatHeight;
             if (skill && hero == PaperCostume.Penguin) tilt -= 16f;   // jolted back by the breath's recoil (her back is +x as drawn)
             hat.localPosition = new Vector3(hat.localPosition.x, BaseY + y, 0f);
@@ -164,6 +181,98 @@ public class PaperCostumeMotion : MonoBehaviour
             {
                 Color g = glowLight.color; g.a = strength * (beat ? 0.85f : 0.65f); glowLight.color = g;
                 lampGlow.localScale = glowScale * (beat ? 1.1f : 1f);
+            }
+        }
+
+        Perform(walking, skill);
+    }
+
+    // each skin's own effect, one pose a beat (see PaperCostume.Role)
+    void Perform(bool walking, bool skill)
+    {
+        int b = Mathf.FloorToInt(Now * StopMotion.Pose);           // the beat (real time in the shop, game time in play)
+        float since = Now - hitAt;
+        int hit = Mathf.FloorToInt(since * StopMotion.Pose);       // pictures since the last hit
+        bool tired = player is CatController cat && cat.IsTired;
+        bool step = gait % 2f < 1f;
+        if (movers != null)
+            foreach (Mover m in movers)
+            {
+                if (m.t == null) continue;
+                float a = 0f; Vector3 p = m.rest; float s = 1f;
+                switch (m.role)
+                {
+                    case PaperCostume.Role.Tail:
+                        // turning at its root, never up into her body: the tip swings out and back
+                        if (skill) a = b % 2 == 0 ? -13f : -16f;                          // the roll: streaming out
+                        else if (hit >= 0 && hit < 6) a = -12f;                             // bristling
+                        else if (tired) a = 0f;                                             // lying still, resting
+                        else if (walking) a = step ? -8f : 0f;                              // a wag a step
+                        else { int k = b % 26; a = k < 4 ? new[] { -6f, -13f, -9f, -3f }[k] : 0f; }   // a flick now and then
+                        break;
+                    case PaperCostume.Role.Puff:
+                    {
+                        // a snort: the puff blows out of the nose, swells and drifts off, then is gone
+                        int every = skill ? 3 : 22;
+                        int k = (b + 7) % every;
+                        float[] grow = { 0.55f, 0.9f, 1.1f, 1.2f }, fade = { 1f, 1f, 0.65f, 0.3f }, off = { 0f, 0.3f, 0.6f, 0.9f };
+                        bool on = k < 4;
+                        if (m.r != null) { Color c = m.r.color; c.a = on ? fade[k] : 0f; m.r.color = c; }
+                        if (on) { s = grow[k]; p += new Vector3(-off[k] * m.width, off[k] * 0.3f * m.size, 0f); }
+                        break;
+                    }
+                    case PaperCostume.Role.Plume:
+                        // springs from its base: flails on a hit, bends with the steps, pinned back in the skill
+                        if (hit >= 0 && hit < 6) a = new[] { 18f, -14f, 12f, -8f, 5f, -2f }[hit];
+                        else if (skill) a = hero == PaperCostume.Cat ? 24f : -10f;
+                        else if (walking) a = step ? 9f : -5f;
+                        else { int k = b % 20; a = k < 3 ? new[] { 4f, 6f, 2f }[k] : 0f; }
+                        break;
+                    case PaperCostume.Role.Shield:
+                        // up in front of the face in two pictures while he braces, down in two after
+                        m.up = Mathf.MoveTowards(m.up, skill ? 1f : 0f, 0.5f);
+                        p += m.shift * m.up; s = 1f + 0.1f * m.up; a = -8f * m.up;
+                        break;
+                    case PaperCostume.Role.Rattle:
+                    {
+                        // knocked off with a hit like a hat; otherwise clattering, the two plates out of step
+                        bool odd = m.index % 2 == 1;
+                        if (hit >= 0 && hit < hopLift.Length && hopLift[hit] > 0f)
+                        { p += new Vector3(0f, hopLift[hit] * m.size * (showcase ? 0.6f : 1.2f), 0f); a = hopSpin[hit] * (odd ? -1.4f : 1.4f); }
+                        else if (skill) a = (b % 2 == 0) != odd ? 12f : -10f;
+                        else if (walking) a = step != odd ? 7f : -4f;
+                        break;
+                    }
+                    case PaperCostume.Role.Dangle:
+                        // popped out by a hit: it falls and swings upside down from its chain, then pops back
+                        if (since >= 0f && since < 1.6f) a = new[] { 35f, 95f, 160f, 205f, 170f, 192f, 176f, 184f, 180f }[Mathf.Min(hit, 8)];
+                        else if (since >= 1.6f && since < 2f) a = new[] { 120f, 50f, 10f, 0f }[Mathf.Min(3, Mathf.FloorToInt((since - 1.6f) * StopMotion.Pose))];
+                        else if (walking) a = step ? 3f : -2f;
+                        break;
+                }
+                m.t.localPosition = p;
+                m.t.localRotation = Quaternion.Euler(0f, 0f, a);
+                m.t.localScale = new Vector3(s, s, 1f);
+            }
+
+        if (flakes != null)
+        {
+            // frost: five flakes, two beats apart, fall from the icicles over eight beats, swaying, then fade;
+            // a short flurry now and then, a steady fall all through her breath
+            int cycle = skill ? 10 : 36;
+            float[] along = { 0.15f, 0.62f, 0.38f, 0.85f, 0.5f };
+            for (int i = 0; i < flakes.Length; i++)
+            {
+                SpriteRenderer f = flakes[i];
+                if (f == null) continue;
+                int age = ((b - i * 2) % cycle + cycle) % cycle;
+                bool on = age < 8;
+                Color c = f.color; c.a = on ? (age < 5 ? 1f : (8 - age) / 4f) : 0f; f.color = c;
+                if (!on) continue;
+                Vector3 from = Vector3.Lerp(snowFrom, snowTo, along[i % along.Length]);
+                float sway = (age % 2 == 0 ? 1f : -1f) * snowFall * 0.06f;
+                f.transform.localPosition = from + new Vector3(sway, -snowFall * age / 8f, 0f);
+                f.transform.localRotation = Quaternion.Euler(0f, 0f, age * 25f);
             }
         }
     }
