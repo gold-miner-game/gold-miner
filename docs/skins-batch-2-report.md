@@ -42,9 +42,9 @@ something it wears (cut out of its piece, turning about its own pivot; `PaperCos
 | Skin | Its effect |
 |---|---|
 | Brawler | the breath puff is gone until he snorts: now and then, and every few beats in the charge, drifting off |
-| Tabby | the striped tail flicks now and then, wags with her steps, streams out in the roll, bristles on a hit |
+| Tabby | the tail stays wrapped round her; its tip twitches now and then, bobs with her steps, curls up in the roll, springs up on a hit (a sitting cat's tail never swings out to the front) |
 | Storyteller | the quill feather springs with each step, bends back in the roll, flails when the beret is knocked off |
-| Knight | the red plume springs with his steps; while he braces, the shield comes up in front of his face |
+| Knight | the red plume springs with his steps; while he braces, the shield grows over his whole body, his helmet peeking over |
 | Tank | the two brass plates clatter out of step as he walks, shake in the charge, fly off on a hit |
 | Gentleman | on a hit the monocle pops out and swings upside down from its chain, then pops back; he tips his top hat while bracing |
 | Princess | the snowflake scarf flutters as she walks and blows back with her breath |
