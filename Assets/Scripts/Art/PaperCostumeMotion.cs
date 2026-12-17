@@ -28,7 +28,7 @@ public class PaperCostumeMotion : MonoBehaviour
     public class Mover
     {
         public Transform t; public PaperCostume.Role role; public Vector3 rest, shift; public float size, width; public int index;
-        public SpriteRenderer r; public Vector3 scale = Vector3.one; public float up;
+        public SpriteRenderer r; public Vector3 scale = Vector3.one; public float up, grow = 1.1f;
     }
     public Mover[] movers;
     public bool tipHat;                  // the hat is raised and tipped while the hero braces
@@ -203,12 +203,12 @@ public class PaperCostumeMotion : MonoBehaviour
                 switch (m.role)
                 {
                     case PaperCostume.Role.Tail:
-                        // turning at its root, never up into her body: the tip swings out and back
-                        if (skill) a = b % 2 == 0 ? -13f : -16f;                          // the roll: streaming out
-                        else if (hit >= 0 && hit < 6) a = -12f;                             // bristling
+                        // the tip of a tail wrapped round her: it lifts and twitches at its joint, the rest stays put
+                        if (skill) a = b % 2 == 0 ? 22f : 28f;                            // the roll: curled up tight
+                        else if (hit >= 0 && hit < 6) a = new[] { 30f, 34f, 26f, 18f, 10f, 4f }[hit];   // startled: it springs up
                         else if (tired) a = 0f;                                             // lying still, resting
-                        else if (walking) a = step ? -8f : 0f;                              // a wag a step
-                        else { int k = b % 26; a = k < 4 ? new[] { -6f, -13f, -9f, -3f }[k] : 0f; }   // a flick now and then
+                        else if (walking) a = step ? 12f : 3f;                              // bobbing with her steps
+                        else { int k = b % 26; a = k < 5 ? new[] { 8f, 18f, 10f, 16f, 5f }[k] : 0f; }   // a twitch now and then
                         break;
                     case PaperCostume.Role.Puff:
                     {
@@ -229,9 +229,9 @@ public class PaperCostumeMotion : MonoBehaviour
                         else { int k = b % 20; a = k < 3 ? new[] { 4f, 6f, 2f }[k] : 0f; }
                         break;
                     case PaperCostume.Role.Shield:
-                        // up in front of the face in two pictures while he braces, down in two after
-                        m.up = Mathf.MoveTowards(m.up, skill ? 1f : 0f, 0.5f);
-                        p += m.shift * m.up; s = 1f + 0.1f * m.up; a = -8f * m.up;
+                        // up and over him in three pictures while he braces (he hides behind it, his helmet peeking over), down in three after
+                        m.up = Mathf.MoveTowards(m.up, skill ? 1f : 0f, 0.34f);
+                        p += m.shift * m.up; s = 1f + (m.grow - 1f) * m.up; a = -6f * m.up;
                         break;
                     case PaperCostume.Role.Rattle:
                     {
