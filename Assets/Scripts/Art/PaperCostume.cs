@@ -96,6 +96,10 @@ public static class PaperCostume
             new Piece("Costumes/Rhino_tank_Face", -0.394f, 0.008f, 0.595f, 0.757f),   // red armour on both horns, the white tooth
             new Piece("Costumes/Rhino_tank_Hat", 0.191f, 0.651f, 0.406f, 0.183f, Role.Hat))   // the brass plates rattle off on a hit
             { hide = new[] { "Eye", "Eye Catchlight" }, cut = new[] { "Large Horn", "Small Horn" }, glint = new Vector2(-1.42f, 0.25f), glintSize = 0.3f },   // the armoured horn's tip glints in the charge
+        new Costume(Cat, "tabby",
+            new Piece("Costumes/Cat_tabby_Face", 0.019f, 0.095f, 0.999f, 1.125f),   // her whole striped felt (ears, star, open mouth, tail curl), under her eyes
+            new Piece("Costumes/Cat_tabby_Eye", 0.253f, -0.213f, 0.447f, 0.199f, Role.Eye))   // the sketch's eyes, where its face has them
+            { hide = new[] { "EarL", "EarR", "EyeL", "EyeR" }, redrawBody = true, glint = new Vector2(0.346f, 0.014f), glintSize = 0.2f },   // the gold star glints in the roll
     };
 
     const string Key = "Costume.";
