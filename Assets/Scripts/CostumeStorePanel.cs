@@ -91,7 +91,11 @@ public class CostumeStorePanel : MonoBehaviour
 
     struct Skin { public string id, look, name; public int price; public bool owned, worn; }
 
-    // this hero's skins (and, for captures, pretend extra ones: PaperCostumeRoom.PreviewSkins)
+    // capture only: pretend the hero has this many more skins (copies of the real one), the first `PreviewOwned`
+    // of them owned, to see the screen with many skins
+    public static int PreviewSkins, PreviewOwned;
+
+    // this hero's skins (and, for captures, pretend extra ones: PreviewSkins)
     List<Skin> Skins()
     {
         var list = new List<Skin>();
@@ -100,8 +104,8 @@ public class CostumeStorePanel : MonoBehaviour
             if (o.hero == hero)
                 list.Add(new Skin { id = o.id, look = o.id, name = o.costumeName, price = o.price, owned = CostumeShop.Owns(o.hero, o.id), worn = CostumeShop.IsWorn(o.hero, o.id) });
         if (list.Count > 0)
-            for (int i = 0; i < PaperCostumeRoom.PreviewSkins; i++)
-                list.Add(new Skin { id = list[0].id + "~" + i, look = list[0].look, name = list[0].name, price = list[0].price + 500 * (i + 1), owned = i < PaperCostumeRoom.PreviewOwned });
+            for (int i = 0; i < PreviewSkins; i++)
+                list.Add(new Skin { id = list[0].id + "~" + i, look = list[0].look, name = list[0].name, price = list[0].price + 500 * (i + 1), owned = i < PreviewOwned });
         return list;
     }
 

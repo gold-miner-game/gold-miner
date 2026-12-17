@@ -103,14 +103,6 @@ public class ArtCaptureRunner : MonoBehaviour
                 LevelLoader.AdvanceNow = false;
                 SceneManager.LoadScene("Game");
             }
-            else if (scene == "costumeroom")
-            {
-                // the costume shop's room (CostumeRoom), opened like GameFlow's Costume Shop node
-                LevelLoader.Requested = CostumeRoom.RoomLevel;
-                LevelLoader.WaitToAdvance = true;
-                LevelLoader.AdvanceNow = false;
-                SceneManager.LoadScene(LevelLayout.SceneFor(CostumeRoom.RoomLevel));
-            }
             else if (Resources.Load<TextAsset>("Levels/" + scene) is TextAsset file)
             {
                 // a level: opened exactly like GameFlow opens its map node (its file handed to the loader, then its
@@ -147,7 +139,7 @@ public class ArtCaptureRunner : MonoBehaviour
                 MethodInfo start = typeof(MainMenu).GetMethod("StartGame", BindingFlags.Instance | BindingFlags.NonPublic);
                 if (menu != null && start != null) start.Invoke(menu, null);
             }
-            string loaded = parts[0] == "camp" ? "Game" : parts[0] == "costumeroom" ? LevelLayout.SceneFor(CostumeRoom.RoomLevel) : parts[0];   // the camp and the costume room are levels in a game scene
+            string loaded = parts[0] == "camp" ? "Game" : parts[0];   // the camp is a level in the game scene
             // "NAME:walk": hold the real right-arrow key (Input System) while saving frames at 30 a second, to
             // see whether moving pieces step on the stop-motion beat or glide.
             bool walk = action == "walk" || action == "walkleft";   // walkleft: the left-arrow key (is her look mirrored right?)
@@ -263,8 +255,8 @@ public class ArtCaptureRunner : MonoBehaviour
                 CostumeStorePanel.Show(null, null);
                 break;
             case "costumepanelmany":   // the same as if the hero had 8 skins, 2 owned (A / D arrows and dots)
-                PaperCostumeRoom.PreviewSkins = 7;
-                PaperCostumeRoom.PreviewOwned = 2;
+                CostumeStorePanel.PreviewSkins = 7;
+                CostumeStorePanel.PreviewOwned = 2;
                 CostumeStorePanel.Show(null, null);
                 break;
             case "costumepanelworn":   // the costume screen after buying: the skin owned and worn, the puff on the stage
@@ -277,8 +269,8 @@ public class ArtCaptureRunner : MonoBehaviour
                 break;
             case "costumepanelswitch":   // 8 skins, switching to the next one (it steps onto the stage from its side)
                 {
-                    PaperCostumeRoom.PreviewSkins = 7;
-                    PaperCostumeRoom.PreviewOwned = 2;
+                    CostumeStorePanel.PreviewSkins = 7;
+                    CostumeStorePanel.PreviewOwned = 2;
                     var panel = CostumeStorePanel.Show(null, null);
                     typeof(CostumeStorePanel).GetMethod("Switch", Private)?.Invoke(panel, new object[] { 1, 8 });
                 }
@@ -289,19 +281,6 @@ public class ArtCaptureRunner : MonoBehaviour
                     var sw = typeof(CostumeStorePanel).GetMethod("Switch", Private);
                     sw?.Invoke(panel, new object[] { 1, 3 }); sw?.Invoke(panel, new object[] { 1, 3 });
                 }
-                break;
-            case "costumewear":   // the costume room: buy the skin on offer and put it on at the booth (the hero changes on the spot)
-                if (CostumeRoom.Active != null && CostumeRoom.Active.Offer.HasValue)
-                {
-                    CostumeShop.Offer o = CostumeRoom.Active.Offer.Value;
-                    var owned = typeof(CostumeShop).GetProperty("Owned", BindingFlags.NonPublic | BindingFlags.Static)?.GetValue(null) as System.Collections.Generic.HashSet<string>;
-                    owned?.Add(o.hero + "/" + o.id);
-                    CostumeRoom.Active.Use(CostumeRoom.Spot.Booth);
-                }
-                break;
-            case "costumemany":   // the costume room as if the hero had 8 skins, 5 owned: 3 for sale on the cabinet, all owned on rails
-                PaperCostumeRoom.PreviewSkins = 7;
-                PaperCostumeRoom.PreviewOwned = 5;
                 break;
             case "musicmine":   // the music store with most records owned (all but three): your records all on the plank
                 {
