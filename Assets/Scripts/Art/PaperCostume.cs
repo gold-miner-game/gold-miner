@@ -72,6 +72,11 @@ public static class PaperCostume
             new Piece("Costumes/Penguin_Hat", 0.329f, 0.926f, 0.618f, 0.451f, Role.Hat))
             { hide = new[] { "Eye", "Gold Eye Ring", "Eye Catchlight" } },
         // batch 2 (_claude_scratch/costumes/items_more.py + calib_more.py), pieces named <Hero>_<id>_<Role>
+        new Costume(Rhino, "brawler",
+            new Piece("Costumes/Rhino_brawler_Face", -0.280f, -0.396f, 0.893f, 0.323f),   // breath puff, blush
+            new Piece("Costumes/Rhino_brawler_Plaster", -0.902f, 0.594f, 0.141f, 0.208f),   // the tape plaster, over his horn's tip as the sketch has it (the horn in game is a touch longer)
+            new Piece("Costumes/Rhino_brawler_Hat", 0.352f, 0.539f, 0.663f, 0.346f, Role.Hat))
+            { glint = new Vector2(-0.04f, 0.13f), glintSize = 0.25f },   // the headband's lightning bolt flashes in the charge
     };
 
     const string Key = "Costume.";
