@@ -108,3 +108,12 @@ it. As a player, that's what I'd want most from a music shop.
 
 **Settings:** the old `Page.Settings` list (`DrawSettings`, `Controls`) is removed from `MainMenu.cs`; Settings is
 the Sound card's Controls tab.
+
+**The costume shop as the screen (your request in section 4):** done. `MapHub.Enter` opens
+`CostumeStorePanel` for the Costume Shop node, `GameFlow.EnterNode` returns for it like the music store (the
+room's load is gone), and the map's Esc-to-menu, its door prompt and `RoomEntry.Pressed` all wait while the screen
+is open. **One step left, in this order:** `CostumeRoom.cs`, `Hub/costume_room.json` and the `costume_room`
+branch in `LevelLoader` are no longer reachable, but `Art/PaperCostumeRoom.cs`, `CostumeStorePanel.Skins()`
+(`PaperCostumeRoom.PreviewSkins / PreviewOwned`) and the `costumeroom` capture step still use them, so deleting
+them now would break the build. Once you remove `PaperCostumeRoom` (moving the preview counts somewhere of yours,
+e.g. `CostumeStorePanel`) and that capture step, I'll delete the room and its loader branch.
