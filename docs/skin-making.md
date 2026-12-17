@@ -39,7 +39,7 @@ Every piece has a role (`PaperCostume.Role`), chosen by what the real thing woul
 | `Swing` | a braid, a scarf, a bandana, anything hanging | hangs from its top; a braid swings from one point, tied cloth (`flap = true`) flutters from a fixed top edge and never rotates |
 | `Eye` | an eye the sketch redraws (Elsa's happy eye) | steps aside when hurt, so the hero's own flinching eye shows |
 | `Visor` | goggles on a hat | rides on the hat, slides down over the eyes during the skill |
-| `Tail` | a tail | drawn on a mesh that bends: curls smoothly toward the tip (now and then, with steps, in the skill, on a hit). Never swing a tail stiffly or cut it into jointed pieces: it looks broken |
+| `Tail` | a tail | drawn on a mesh that bends: only its free end curls, smoothly, into a hook big enough to see at game size (check zoomed-in game shots, not the code). Now and then, with steps, in the skill, on a hit. Never swing a tail stiffly or cut it into jointed pieces: it looks broken |
 | `Puff` | breath, steam | unseen until a snort; often in the skill |
 | `Plume` | a feather or plume on a hat | rides the hat, springs with steps, flails on a hit |
 | `Shield` | a shield | comes up to `shieldTo` while bracing |

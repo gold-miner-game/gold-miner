@@ -42,7 +42,7 @@ something it wears (cut out of its piece, turning about its own pivot; `PaperCos
 | Skin | Its effect |
 |---|---|
 | Brawler | the breath puff is gone until he snorts: now and then, and every few beats in the charge, drifting off |
-| Tabby | the tail stays wrapped round her and bends like a tail: drawn on a mesh, it curls up smoothly from where it runs along her bottom, most at the tip (now and then, with her steps, tight in the roll, sharply on a hit). No stiff swing to the front, no jointed tip |
+| Tabby | the tail stays wrapped round her and bends like a tail: drawn on a mesh, its free end past her front paw curls up into a hook (a flick now and then, a bob with her steps, a hook in the roll, springing up on a hit, flat while resting). The first version curled the whole length by too little and could not be seen in game. No stiff swing to the front, no jointed tip |
 | Storyteller | the quill feather springs with each step, bends back in the roll, flails when the beret is knocked off |
 | Knight | the red plume springs with his steps; while he braces, the shield grows over his whole body, his helmet peeking over |
 | Tank | the two brass plates clatter out of step as he walks, shake in the charge, fly off on a hit |

@@ -208,11 +208,11 @@ public class PaperCostumeMotion : MonoBehaviour
                     {
                         // a tail wrapped round her bends along its length: still at the root, curling most at the tip
                         float c;
-                        if (skill) c = b % 2 == 0 ? 22f : 28f;                            // the roll: curled up tight
-                        else if (hit >= 0 && hit < 6) c = new[] { 30f, 34f, 26f, 18f, 10f, 4f }[hit];   // startled: it springs up
+                        if (skill) c = b % 2 == 0 ? 85f : 100f;                           // the roll: tip curled into a hook
+                        else if (hit >= 0 && hit < 7) c = new[] { 110f, 120f, 95f, 70f, 45f, 25f, 10f }[hit];   // startled: the tip springs up
                         else if (tired) c = 0f;                                             // lying still, resting
-                        else if (walking) c = step ? 12f : 3f;                              // bobbing with her steps
-                        else { int k = b % 26; c = k < 5 ? new[] { 8f, 18f, 10f, 16f, 5f }[k] : 0f; }   // a curl now and then
+                        else if (walking) c = step ? 45f : 20f;                             // the tip bobs with her steps
+                        else { int k = b % 26; c = k < 6 ? new[] { 30f, 70f, 45f, 75f, 35f, 10f }[k] : 0f; }   // a flick now and then
                         Bend(m, c);
                         break;
                     }
@@ -294,7 +294,10 @@ public class PaperCostumeMotion : MonoBehaviour
         if (m.bent == null) m.bent = new Vector3[m.baseVerts.Length];
         float minX = float.MaxValue, maxX = float.MinValue;
         foreach (Vector3 v in m.baseVerts) { minX = Mathf.Min(minX, v.x); maxX = Mathf.Max(maxX, v.x); }
-        float x0 = minX + (maxX - minX) * 0.25f;                  // where the tail turns to run along her bottom
+        float minY = float.MaxValue, maxY = float.MinValue;
+        foreach (Vector3 v in m.baseVerts) { minY = Mathf.Min(minY, v.y); maxY = Mathf.Max(maxY, v.y); }
+        float x0 = minX + (maxX - minX) * 0.55f;                  // the free end: the part past her front paw
+        float yc = minY + (maxY - minY) * 0.17f;                  // the middle of the felt band along her bottom
         float len = Mathf.Max(0.0001f, maxX - x0);
         float rad = degrees * Mathf.Deg2Rad;
         for (int i = 0; i < m.baseVerts.Length; i++)
@@ -302,15 +305,17 @@ public class PaperCostumeMotion : MonoBehaviour
             Vector3 v = m.baseVerts[i];
             float s = Mathf.Max(0f, v.x - x0);
             if (s <= 0f) { m.bent[i] = v; continue; }
-            // walk the bent line out to s: dx, dy are where that point of the line has moved to
-            const int steps = 10;
-            float ds = s / steps, dx = 0f, dy = 0f, phi = 0f;
+            // walk the bent middle line out to s, then set the point off it across the turned felt, so the band
+            // keeps its thickness however far it curls
+            const int steps = 12;
+            float ds = s / steps, cx = 0f, cy = 0f, phi = 0f;
             for (int k = 0; k < steps; k++)
             {
-                phi = rad * Mathf.Pow((k + 0.5f) * ds / len, 1.3f);
-                dx += (Mathf.Cos(phi) - 1f) * ds; dy += Mathf.Sin(phi) * ds;
+                phi = rad * Mathf.Pow((k + 0.5f) * ds / len, 1.6f);
+                cx += Mathf.Cos(phi) * ds; cy += Mathf.Sin(phi) * ds;
             }
-            m.bent[i] = new Vector3(v.x + dx, v.y + dy, v.z);
+            float off = v.y - yc;
+            m.bent[i] = new Vector3(x0 + cx - off * Mathf.Sin(phi), yc + cy + off * Mathf.Cos(phi), v.z);
         }
         m.mesh.vertices = m.bent;
         m.mesh.RecalculateBounds();
