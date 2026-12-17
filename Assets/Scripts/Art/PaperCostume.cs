@@ -86,6 +86,11 @@ public static class PaperCostume
             new Piece("Costumes/Pig_knight_Face", -0.441f, -0.648f, 0.710f, 0.413f),   // the round shield and the frown
             new Piece("Costumes/Pig_knight_Hat", 0.048f, 0.682f, 0.958f, 0.474f, Role.Hat))
             { glint = new Vector2(0.18f, 0.12f), glintSize = 0.25f },   // the helmet's steel catches the light while he braces
+        new Costume(Cat, "storyteller",
+            new Piece("Costumes/Cat_storyteller_Eye", 0.098f, -0.361f, 0.502f, 0.189f, Role.Eye),   // the sketch's own eyes, where its glasses frame them
+            new Piece("Costumes/Cat_storyteller_Face", 0.083f, -0.382f, 0.732f, 0.408f),   // round gold glasses, lilac blush, pink nose
+            new Piece("Costumes/Cat_storyteller_Hat", 0.025f, 0.493f, 0.878f, 0.375f, Role.Hat))   // the beret and the feather tucked by her ear
+            { hide = new[] { "EyeL", "EyeR", "Catchlight" }, glint = new Vector2(0.1f, 0.12f), glintSize = 0.2f },   // the beret's gold star glints in the roll
     };
 
     const string Key = "Costume.";
