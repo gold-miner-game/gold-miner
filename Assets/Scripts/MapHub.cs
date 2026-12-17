@@ -153,7 +153,7 @@ public class MapHub : MonoBehaviour
             Time.timeScale = 1f;
             GameFlow.Instance.OpenMenu();
         });
-        // Keyboard: Esc quits to the menu, unless a card on top (music store, sound) or a story has it
+        // Keyboard: Esc quits to the menu, unless a card on top (music store, costume shop, sound) or a story has it
         KeyHotkeys.Bind(quit, () => MusicStorePanel.Open == null && CostumeStorePanel.Open == null && !SoundPanel.IsOpen && !TutorialDialogue.Playing
                                     && focusRoot == null, Key.Escape);
         if (lastPortal == null) return;
@@ -408,10 +408,9 @@ public class MapHub : MonoBehaviour
 
     public void Enter(HubPortal portal)
     {
-        // The music store opens right here on the map; the player stays on its portal
+        // The music store and the costume shop open right here on the map; the player stays on their portal
         if (FilmScreen.Playing) return;
         MapNode node = portal.Node;
-        // The costume shop too: its stage screen opens over the map (CostumeStorePanel), not the old walkable room.
         // A shop's first visit (never left yet) opens with its film, then the shop
         if (node.type == NodeType.MusicStore || node.type == NodeType.CostumeStore)
         {

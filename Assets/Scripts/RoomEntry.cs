@@ -9,7 +9,7 @@ using UnityEngine.InputSystem;
 public static class RoomEntry
 {
     // Enter this frame, when nothing on top of the walking world wants it: the console, a card
-    // (music store, sound), a story or film, a skill summary, or the pause popup (time stopped)
+    // (music store, costume shop, sound), a story or film, a skill summary, or the pause popup (time stopped)
     public static bool Pressed
     {
         get

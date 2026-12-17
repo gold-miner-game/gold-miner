@@ -104,6 +104,13 @@ padding observed in Unity. The original source files are preserved. Their mix le
 `SoundCues`. `tools/audio/EnemySoundProbe.cs` runs the real survival scene in an isolated test
 project, records the game mix, and checks cue playback against missile and wall timings.
 
+`Assets/Editor/AudioGameplayProbe.cs` plays the real levels (as the saved hero, then J.K. Rolling and
+Hulk), the world map and the shops, and fails if a core cue is never heard. Run it on a copy of the
+project with `-batchmode` (an unfocused windowed Editor barely ticks). The stores draw in IMGUI, which
+batchmode never runs, so the gramophone cues and the listening sample are checked by a windowed run with
+`AUDIO_PROBE_ONLY=shops` and the copy's `runInBackground: 1`. The probe puts back the saved hero, the
+worn costume and the music pick it changes.
+
 Sound director pass (ElevenLabs SFX v3, flow "Gold Miner - SFX pass 1", nodes `* v2`; sources in
 `E:\Create with code\sound\elevenlabs\enemy_v2`). Launchers fire often, so these cues now rotate takes:
 
@@ -157,6 +164,7 @@ Sound director pass (ElevenLabs SFX v3, flow "Gold Miner - SFX pass 1", nodes `*
 | ui_click / ui_hover / ui_pause | menus and the pause popup |
 | buy / denied | the store and character unlocks |
 | record_lay / needle_drop | the music store's gramophone: the record laid on the turntable, then the needle's crackle just before the song (`MusicStorePanel` play beats Land / Drop-1) |
+| (listening sample) | the music store: a record for sale that stays in focus 0.6 s (hovered, else chosen on the shelf) plays 15 s from 30% into its song while the music steps aside (`SoundDirector.Preview`, called from `MusicStorePanel`); it fades out when the focus moves, a record is played, or the store closes |
 | costume_change | a costume bought, put on or taken off (`CostumeStorePanel.Act`, `CostumeRoom.TryOn`) |
 | door_creak | leaving the camp through its gate, or the costume room through its door |
 | pick_confirm + happy_<character> | a character is picked |
