@@ -100,6 +100,13 @@ public static class PaperCostume
             new Piece("Costumes/Cat_tabby_Face", 0.019f, 0.095f, 0.999f, 1.125f),   // her whole striped felt (ears, star, open mouth, tail curl), under her eyes
             new Piece("Costumes/Cat_tabby_Eye", 0.253f, -0.213f, 0.447f, 0.199f, Role.Eye))   // the sketch's eyes, where its face has them
             { hide = new[] { "EarL", "EarR", "EyeL", "EyeR" }, redrawBody = true, glint = new Vector2(0.346f, 0.014f), glintSize = 0.2f },   // the gold star glints in the roll
+        new Costume(Pig, "gentleman",
+            new Piece("Costumes/Pig_gentleman_Body", 0.033f, 0.002f, 1.004f, 1.021f),   // his whole redrawn felt: two-tone face, ears, snout, tooth
+            new Piece("Costumes/Pig_gentleman_Eye", 0.068f, 0.115f, 0.497f, 0.171f, Role.Eye),   // the round eye and the half-closed one
+            new Piece("Costumes/Pig_gentleman_Face", -0.330f, 0.011f, 0.304f, 0.327f),   // the gold monocle on its chain
+            new Piece("Costumes/Pig_gentleman_Hat", 0.756f, 0.797f, 0.348f, 0.296f, Role.Hat))
+            { hide = new[] { "EarL", "EarR", "Snout", "NostrilL", "NostrilR", "EyeL", "EyeR" }, redrawBody = true,
+              glint = new Vector2(-1.27f, -0.93f), glintSize = 0.15f },   // the monocle flashes while he braces
     };
 
     const string Key = "Costume.";
