@@ -120,7 +120,7 @@ public static class PaperCostume
         new Costume(Cat, "tabby",
             new Piece("Costumes/Cat_tabby_Face", 0.019f, 0.095f, 0.999f, 1.125f),   // her whole striped felt (ears, star, open mouth), under her eyes
             new Piece("Costumes/Cat_tabby_Marks", 0.019f, 0.095f, 0.999f, 1.125f),   // her stripes, star and mouth again, over the cooldown's blue fill
-            new Piece("Costumes/Cat_tabby_Tail", -0.369f, -0.652f, 0.607f, 0.378f, Role.Tail, 0.05f, 0.06f),   // the striped tail wrapped round her: it bends, curling up from its root
+            new Piece("Costumes/Cat_tabby_Tail", -0.369f, -0.652f, 0.607f, 0.378f, Role.Tail, 0.05f, 0.06f),   // the striped tail: wrapped round her at rest, out behind her when she walks, up when startled
             new Piece("Costumes/Cat_tabby_Eye", 0.253f, -0.213f, 0.447f, 0.199f, Role.Eye))   // the sketch's eyes, where its face has them
             { hide = new[] { "EarL", "EarR", "EyeL", "EyeR" }, redrawBody = true, glint = new Vector2(0.346f, 0.014f), glintSize = 0.2f },   // the gold star glints in the roll
         new Costume(Pig, "gentleman",
@@ -303,14 +303,24 @@ public static class PaperCostume
             }
             if (piece.role == Role.Tail)
             {
-                // a tail is felt that bends: the picture laid on a fine mesh, curled smoothly from its root (PaperCostumeMotion bends it)
+                // a tail is felt laid along a line that can take any pose (wrapped round her, out behind, up): the
+                // straight felt picture stretched along its middle line (PaperCostumeMotion poses it)
                 var felt = new GameObject("Costume " + n);
                 felt.transform.SetParent(pivot, false);
                 felt.transform.localPosition = local;
                 SpriteRenderer like = ownBody != null ? ownBody : root.GetComponentInChildren<SpriteRenderer>(true);
-                Mesh mesh = BendableMesh(felt, art, w, h, layer, top + 1 + n, like != null ? like.sharedMaterial : null);
+                int points = TailSpine.Length / 2;
+                Mesh mesh = SpineMesh(felt, art, points - 1, layer, top + 1 + n, like != null ? like.sharedMaterial : null, out MeshRenderer fr);
                 PaperCostumeMotion.Mover tm = movers[movers.Count - 1];
-                tm.mesh = mesh; tm.baseVerts = mesh.vertices; tm.root = -local;
+                tm.mesh = mesh; tm.felt = fr;
+                tm.front = top + 1 + n;
+                tm.back = (bodyPieces.Count > 0 ? bodyPieces[0].sortingOrder : ownBody != null ? ownBody.sortingOrder : top) - 1;
+                tm.spine = new Vector2[points];
+                for (int i = 0; i < points; i++)
+                    tm.spine[i] = new Vector2(-w * 0.5f + TailSpine[2 * i] * w, h * 0.5f - TailSpine[2 * i + 1] * h);
+                tm.halfWidth = h * TailHalfWidth;
+                tm.behindRoot = tm.spine[0] + new Vector2(0.13f * w, -0.12f * h);   // her back, low: where the tail leaves her when it is out
+                PaperCostumeMotion.LayTail(tm);
                 n++;
                 continue;
             }
@@ -480,36 +490,48 @@ public static class PaperCostume
         part.maskInteraction = SpriteMaskInteraction.VisibleOutsideMask;
     }
 
-    // A sprite's picture on a grid mesh (w x h in the parent's units, centred), drawn like a sprite in the same
-    // sorting order, so its points can be moved (a bending tail). Returns the mesh, its points at rest
-    static Mesh BendableMesh(GameObject go, Sprite art, float w, float h, int layer, int order, Material like)
+    // the tabby's tail: its middle line from root to tip as fractions of its old curved picture (x right, y down), and
+    // half its felt's width as a share of that picture's height. The felt itself is drawn straight
+    // (Costumes/Cat_tabby_Tail, root at the left) and laid along this line, so at rest it is the sketch's tail
+    static readonly float[] TailSpine = {
+        0.0264f, -0.1559f, 0.0238f, -0.0964f, 0.0211f, -0.0369f, 0.0189f, 0.0226f, 0.0185f, 0.0823f, 0.0201f, 0.1420f,
+        0.0239f, 0.2011f, 0.0300f, 0.2595f, 0.0385f, 0.3164f, 0.0493f, 0.3716f, 0.0623f, 0.4245f, 0.0776f, 0.4748f,
+        0.0949f, 0.5219f, 0.1141f, 0.5658f, 0.1349f, 0.6061f, 0.1572f, 0.6429f, 0.1806f, 0.6760f, 0.2051f, 0.7057f,
+        0.2305f, 0.7320f, 0.2565f, 0.7553f, 0.2830f, 0.7758f, 0.3100f, 0.7936f, 0.3372f, 0.8090f, 0.3648f, 0.8223f,
+        0.3925f, 0.8335f, 0.4204f, 0.8429f, 0.4484f, 0.8506f, 0.4765f, 0.8567f, 0.5046f, 0.8613f, 0.5328f, 0.8643f,
+        0.5610f, 0.8659f, 0.5893f, 0.8661f, 0.6175f, 0.8649f, 0.6457f, 0.8624f, 0.6739f, 0.8585f, 0.7020f, 0.8534f,
+        0.7301f, 0.8470f, 0.7581f, 0.8394f, 0.7860f, 0.8306f, 0.8139f, 0.8206f, 0.8416f, 0.8094f, 0.8692f, 0.7969f,
+        0.8967f, 0.7833f, 0.9241f, 0.7685f, 0.9513f, 0.7525f, 0.9783f, 0.7352f, 1.0051f, 0.7167f, 1.0319f, 0.6979f,
+        1.0587f, 0.6791f };
+    const float TailHalfWidth = 24.5f / 147f;
+
+    // a straight picture on a strip mesh (`segments` along, 2 across), drawn like a sprite in the same sorting order, so
+    // it can be laid along any line (a tail). Its points are set by PaperCostumeMotion.LayTail
+    static Mesh SpineMesh(GameObject go, Sprite art, int segments, int layer, int order, Material like, out MeshRenderer mr)
     {
-        const int cols = 24, rows = 6;
         Rect tr = art.textureRect; Texture2D tex = art.texture;
-        var verts = new Vector3[(cols + 1) * (rows + 1)];
+        var verts = new Vector3[(segments + 1) * 3];
         var uv = new Vector2[verts.Length];
         var colors = new Color[verts.Length];
-        for (int j = 0; j <= rows; j++)
-            for (int i = 0; i <= cols; i++)
+        for (int i = 0; i <= segments; i++)
+            for (int j = 0; j < 3; j++)
             {
-                int k = j * (cols + 1) + i;
-                float u = i / (float)cols, v = j / (float)rows;
-                verts[k] = new Vector3(-w * 0.5f + w * u, -h * 0.5f + h * v, 0f);
-                uv[k] = new Vector2((tr.x + tr.width * u) / tex.width, (tr.y + tr.height * v) / tex.height);
+                int k = i * 3 + j;
+                uv[k] = new Vector2((tr.x + tr.width * i / segments) / tex.width, (tr.y + tr.height * j * 0.5f) / tex.height);
                 colors[k] = Color.white;
             }
-        var tris = new int[cols * rows * 6];
-        for (int j = 0, t = 0; j < rows; j++)
-            for (int i = 0; i < cols; i++)
+        var tris = new int[segments * 2 * 6];
+        for (int i = 0, t = 0; i < segments; i++)
+            for (int j = 0; j < 2; j++)
             {
-                int a = j * (cols + 1) + i, b = a + 1, c = a + cols + 1, d = c + 1;
-                tris[t++] = a; tris[t++] = c; tris[t++] = b; tris[t++] = b; tris[t++] = c; tris[t++] = d;
+                int a = i * 3 + j, b = a + 1, c = a + 3, d = c + 1;
+                tris[t++] = a; tris[t++] = b; tris[t++] = c; tris[t++] = b; tris[t++] = d; tris[t++] = c;
             }
         var mesh = new Mesh { name = "Costume felt" };
         mesh.vertices = verts; mesh.uv = uv; mesh.colors = colors; mesh.triangles = tris;
-        mesh.RecalculateBounds();
+        mesh.MarkDynamic();
         go.AddComponent<MeshFilter>().sharedMesh = mesh;
-        var mr = go.AddComponent<MeshRenderer>();
+        mr = go.AddComponent<MeshRenderer>();
         if (like != null) mr.sharedMaterial = like;
         mr.sortingLayerID = layer; mr.sortingOrder = order;
         var block = new MaterialPropertyBlock();

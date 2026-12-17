@@ -29,8 +29,12 @@ public class PaperCostumeMotion : MonoBehaviour
     {
         public Transform t; public PaperCostume.Role role; public Vector3 rest, shift; public float size, width; public int index;
         public SpriteRenderer r; public Vector3 scale = Vector3.one; public float up, grow = 1.1f;
-        public Mesh mesh; public Vector3[] baseVerts, bent; public Vector3 root;   // a bending tail: its felt mesh, at rest, and its root
-        public float curl = float.NaN;
+        // a tail: its felt strip, drawn in front of her (wrapped) or behind her (out); its middle line at rest, where it
+        // leaves her when out, half its width; and the pose it is in
+        public Mesh mesh; public MeshRenderer felt; public int front, back;
+        public Vector2[] spine; public Vector2 behindRoot; public float halfWidth;
+        public float[] length, heading; public Vector3[] verts;
+        public int pose = -1, beat = int.MinValue, still = 99;
     }
     public Mover[] movers;
     public bool tipHat;                  // the hat is raised and tipped while the hero braces
@@ -205,17 +209,8 @@ public class PaperCostumeMotion : MonoBehaviour
                 switch (m.role)
                 {
                     case PaperCostume.Role.Tail:
-                    {
-                        // a tail wrapped round her bends along its length: still at the root, curling most at the tip
-                        float c;
-                        if (skill) c = b % 2 == 0 ? 85f : 100f;                           // the roll: tip curled into a hook
-                        else if (hit >= 0 && hit < 7) c = new[] { 110f, 120f, 95f, 70f, 45f, 25f, 10f }[hit];   // startled: the tip springs up
-                        else if (tired) c = 0f;                                             // lying still, resting
-                        else if (walking) c = step ? 45f : 20f;                             // the tip bobs with her steps
-                        else { int k = b % 26; c = k < 6 ? new[] { 30f, 70f, 45f, 75f, 35f, 10f }[k] : 0f; }   // a flick now and then
-                        Bend(m, c);
+                        PoseTail(m, b, hit, skill, tired, walking);
                         break;
-                    }
                     case PaperCostume.Role.Puff:
                     {
                         // a snort: the puff blows out of the nose, swells and drifts off, then is gone
@@ -283,41 +278,87 @@ public class PaperCostumeMotion : MonoBehaviour
         }
     }
 
-    // curl a tail's felt along its length, like a real tail: the part wrapped up her side stays put, and from where
-    // the tail runs flat along her bottom it bends more and more towards the tip (`degrees` there). Each point
-    // follows the bent line: its place along the tail is walked out step by step with the turning angle, so the
-    // felt curves smoothly and never kinks
-    static void Bend(Mover m, float degrees)
+    // a tail's poses. Wrapped: round her front, as the sketch has it, the tip flicking now and then (and curled into a
+    // hook while she rolls). Up: when she walks it comes out behind her and stands in a soft question mark, swaying
+    // with her steps, until she has sat a moment. Startled: on a hit it shoots straight up behind her, bristling.
+    // Between wrapped and out it passes one picture laid along the floor behind her, the way a cat unwraps its tail
+    const int Wrapped = 0, Floor = 1, Up = 2, Startled = 3;
+    void PoseTail(Mover m, int b, int hit, bool skill, bool tired, bool walking)
     {
-        if (m.mesh == null || m.baseVerts == null || degrees == m.curl) return;
-        m.curl = degrees;
-        if (m.bent == null) m.bent = new Vector3[m.baseVerts.Length];
-        float minX = float.MaxValue, maxX = float.MinValue;
-        foreach (Vector3 v in m.baseVerts) { minX = Mathf.Min(minX, v.x); maxX = Mathf.Max(maxX, v.x); }
-        float minY = float.MaxValue, maxY = float.MinValue;
-        foreach (Vector3 v in m.baseVerts) { minY = Mathf.Min(minY, v.y); maxY = Mathf.Max(maxY, v.y); }
-        float x0 = minX + (maxX - minX) * 0.55f;                  // the free end: the part past her front paw
-        float yc = minY + (maxY - minY) * 0.17f;                  // the middle of the felt band along her bottom
-        float len = Mathf.Max(0.0001f, maxX - x0);
-        float rad = degrees * Mathf.Deg2Rad;
-        for (int i = 0; i < m.baseVerts.Length; i++)
+        if (m.mesh == null || b == m.beat) return;               // one pose a beat, like the rest of the puppet
+        m.beat = b;
+        m.still = walking ? 0 : m.still + 1;
+        int want; float flick = 0f;
+        if (skill) { want = Wrapped; flick = b % 2 == 0 ? 85f : 100f; }
+        else if (hit >= 0 && hit < 8) want = Startled;
+        else if (tired) want = Wrapped;
+        else if (m.still < 5) want = Up;
+        else { want = Wrapped; int k = b % 26; flick = k < 6 ? new[] { 30f, 70f, 45f, 75f, 35f, 10f }[k] : 0f; }
+        int show = want;
+        if (m.pose >= 0 && m.pose != Floor && (m.pose == Wrapped) != (want == Wrapped) && want != Startled) show = Floor;
+        m.pose = show;
+        if (m.felt != null) m.felt.sortingOrder = show == Wrapped ? m.front : m.back;
+
+        int n = m.length.Length;
+        var head = new float[n];
+        for (int i = 0; i < n; i++)
         {
-            Vector3 v = m.baseVerts[i];
-            float s = Mathf.Max(0f, v.x - x0);
-            if (s <= 0f) { m.bent[i] = v; continue; }
-            // walk the bent middle line out to s, then set the point off it across the turned felt, so the band
-            // keeps its thickness however far it curls
-            const int steps = 12;
-            float ds = s / steps, cx = 0f, cy = 0f, phi = 0f;
-            for (int k = 0; k < steps; k++)
+            float s = (i + 0.5f) / n;
+            switch (show)
             {
-                phi = rad * Mathf.Pow((k + 0.5f) * ds / len, 1.6f);
-                cx += Mathf.Cos(phi) * ds; cy += Mathf.Sin(phi) * ds;
+                case Wrapped: head[i] = m.heading[i] + flick * Mathf.Pow(Mathf.Max(0f, (s - 0.55f) / 0.45f), 1.6f); break;
+                case Floor: head[i] = 183f - 75f * Mathf.Pow(Mathf.Clamp01((s - 0.55f) / 0.45f), 1.5f); break;
+                case Up:
+                    head[i] = 195f - 155f * Mathf.Pow(s, 1.15f) + (m.still == 0 ? 10f : 4f) * Mathf.Sin(b * 0.9f - 3f * s) * s;
+                    break;
+                default:
+                    float e = Mathf.SmoothStep(0f, 1f, s / 0.35f);
+                    head[i] = 150f - 45f * e + 12f * Mathf.Sin(b * 2.1f) * Mathf.Clamp01((s - 0.6f) / 0.4f);
+                    break;
             }
-            float off = v.y - yc;
-            m.bent[i] = new Vector3(x0 + cx - off * Mathf.Sin(phi), yc + cy + off * Mathf.Cos(phi), v.z);
         }
-        m.mesh.vertices = m.bent;
+        float wide = show == Startled ? (hit < 3 ? 1.35f : 1.2f) : 1f;   // bristling
+        Lay(m, show == Wrapped ? m.spine[0] : m.behindRoot, head, wide);
+    }
+
+    // measure a tail's line at rest and lay it there
+    public static void LayTail(Mover m)
+    {
+        int n = m.spine.Length - 1;
+        m.length = new float[n]; m.heading = new float[n];
+        float last = 0f;
+        for (int i = 0; i < n; i++)
+        {
+            Vector2 d = m.spine[i + 1] - m.spine[i];
+            m.length[i] = d.magnitude;
+            float a = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
+            if (i > 0) a = last + Mathf.DeltaAngle(last, a);     // no jumps of 360
+            m.heading[i] = last = a;
+        }
+        Lay(m, m.spine[0], m.heading, 1f);
+    }
+
+    // walk the line out from its root, segment by segment at the given headings, and set the felt across it
+    static void Lay(Mover m, Vector2 root, float[] head, float wide)
+    {
+        int n = head.Length;
+        var pts = new Vector2[n + 1];
+        pts[0] = root;
+        for (int i = 0; i < n; i++)
+        {
+            float a = head[i] * Mathf.Deg2Rad;
+            pts[i + 1] = pts[i] + m.length[i] * new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+        }
+        if (m.verts == null) m.verts = new Vector3[(n + 1) * 3];
+        float hw = m.halfWidth * wide;
+        for (int i = 0; i <= n; i++)
+        {
+            Vector2 t = pts[Mathf.Min(n, i + 1)] - pts[Mathf.Max(0, i - 1)];
+            t = t.sqrMagnitude > 1e-12f ? t.normalized : Vector2.right;
+            Vector2 left = new Vector2(-t.y, t.x);
+            for (int j = 0; j < 3; j++) m.verts[i * 3 + j] = pts[i] + (j - 1) * hw * left;
+        }
+        m.mesh.vertices = m.verts;
         m.mesh.RecalculateBounds();
     }
 

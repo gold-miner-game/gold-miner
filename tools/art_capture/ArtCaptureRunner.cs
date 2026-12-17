@@ -150,11 +150,11 @@ public class ArtCaptureRunner : MonoBehaviour
             string loaded = parts[0] == "camp" ? "Game" : parts[0] == "costumeroom" ? LevelLayout.SceneFor(CostumeRoom.RoomLevel) : parts[0];   // the camp and the costume room are levels in a game scene
             // "NAME:walk": hold the real right-arrow key (Input System) while saving frames at 30 a second, to
             // see whether moving pieces step on the stop-motion beat or glide.
-            bool walk = action == "walk";
+            bool walk = action == "walk" || action == "walkleft";   // walkleft: the left-arrow key (is her look mirrored right?)
             if (walk && UnityEngine.InputSystem.Keyboard.current == null) UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
             if (walk && UnityEngine.InputSystem.Keyboard.current != null)
                 UnityEngine.InputSystem.InputSystem.QueueStateEvent(UnityEngine.InputSystem.Keyboard.current,
-                    new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.RightArrow));
+                    new UnityEngine.InputSystem.LowLevel.KeyboardState(action == "walkleft" ? UnityEngine.InputSystem.Key.LeftArrow : UnityEngine.InputSystem.Key.RightArrow));
             for (int f = 0; f < frames; f++)
             {
                 float next = Time.realtimeSinceStartup + (walk ? 1f / 30f : 1f / StopMotion.Pose);
@@ -225,7 +225,7 @@ public class ArtCaptureRunner : MonoBehaviour
                 var portal = FindFirstObjectByType<HubPortal>();
                 if (hub != null && portal != null) hub.FocusPortal(portal);
                 break;
-            case "walk": break;   // handled while saving frames
+            case "walk": case "walkleft": break;   // handled while saving frames
             case "radio":       // back to the radio, skip a song, open the Sound card (back / next enabled, a fresh tag)
                 MusicLibrary.Select(null);
                 SoundDirector.NextSong();
