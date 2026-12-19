@@ -163,7 +163,8 @@ typed Bandits, so the level designer should replay it once this is in.
 
 **Art, ready when the rule lands (mine):** the grapple's claws close round the pig. The pig is dragged with
 its heels dug in and a dust trail. The Bandit hauls the chain hand over hand. The chain snaps with a cut-paper
-pop on a J cut, the unpick (the knot loosening loop by loop while J is held), and the pincushion with its needle count. Gameplay only needs to expose the hooked player and the haul's start and end
+pop on a J cut, the unpick (the knot loosening loop by loop while J is held), and the pincushion with its needle count. For the disguise: a felt decoy of each pickup it can copy (stitched edge,
+thread end, no boil), the sew-in puff, and the blink back to the trap. Gameplay only needs to expose the hooked player and the haul's start and end
 (for example `Hook.HauledPlayer`).
 
 ## Gameplay's answers (2026-12-19)
@@ -232,7 +233,21 @@ traps can.
   snare round it: a ring of red stitch about 1 unit across, pinned by the needle. Dodging the shot leaves you a trap
   to step round. It keeps at most about 3 traps (the oldest comes undone). It aims its shots across the chokes on
   the way to the gold (`MapAnalysis`), so its misses land where you will walk.
-- **Traps are always visible and never block.** You can walk round one; it is never a wall.
+- **Traps never block.** You can walk round one; it is never a wall.
+- **Disguise (the user's idea):** a planted trap sews itself into a **decoy of a pickup that this level has** (a
+  diamond, a heart, a gold nugget), so the player can't be sure which pickups are safe, or when to stop and unpick.
+  It stays fair because it is learnable:
+  - **You can watch it happen.** The needle lands as a plain trap and sews itself into the decoy over about 0.5 s
+    (a puff of thread). A player who saw the miss knows where the decoy is.
+  - **It blinks.** Every few seconds (about 3 s, out of step with the other decoys) it flickers back to the needle trap
+    two or three times. Watch a pickup for a moment and you will see it.
+  - **It is sewn, not cut.** A real pickup is cut paper and boils with the stop-motion light. A decoy is felt with a
+    running stitch round its edge and a red thread end peeking out underneath, and it doesn't boil. It can be read up
+    close, never from across the field.
+  - **No score:** decoys are not treasure. They never count toward the level's gold or a win, and every real
+    pickup stays winnable.
+  - **Testing costs time:** holding J on a real pickup does nothing, so unpicking a "maybe" costs the same 0.8 s of
+    standing still as a real trap. Stepping on a decoy springs it like any trap.
 - **Destroying a trap (J has no cooldown, so the cost is time, not the key):**
   - **Hold J to unpick it.** A hook rope is taut and moving, so a tap snips it. A trap is a knot: the pig stands
     still beside it, within cut reach (`Hook.cutReach`), and holds J for about 0.8 s. The thread snaps and the
