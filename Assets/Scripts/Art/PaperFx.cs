@@ -49,7 +49,6 @@ public class PaperFx : MonoBehaviour
     readonly HashSet<int> eaten = new HashSet<int>();   // treasure the player ate (not reeled in)
     Sprite flake, disc, ring, sparkle;
     int shownFrame = -1;
-    float nextCatch;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Install()
@@ -69,7 +68,6 @@ public class PaperFx : MonoBehaviour
         disc = ArtLibrary.Get("Fx/SoftShadow");
         ring = ArtLibrary.Get("Fx/Ring");
         sparkle = ArtLibrary.Get("Fx/Sparkle");
-        nextCatch = Time.time + 2f;
     }
 
     void OnEaten(Treasure treasure)
@@ -220,26 +218,42 @@ public class PaperFx : MonoBehaviour
         }
     }
 
-    // One treasure at a time catches the light, every 2.5-4.5 s: a deliberate accent, not sparkle noise.
+    // The collectible shimmer: every treasure and heart on the floor catches the light on its own clock, every
+    // 2-3.5 s from a random start, so each one keeps saying "pick me up" in both modes, never all at once. Frozen
+    // pieces and pieces in a claw don't; a Needle decoy never does (it isn't a collectible).
+    readonly Dictionary<int, float> nextGlint = new Dictionary<int, float>();
+    readonly List<SpriteRenderer> glinters = new List<SpriteRenderer>();
+    float nextGlintScan;
+
     void CatchLight()
     {
-        if (sparkle == null || Time.time < nextCatch || Treasure.Active.Count == 0) return;
-        nextCatch = Time.time + ArtLibrary.Range(2.5f, 4.5f);
-        Camera cam = Camera.main;
-        for (int tries = 0; tries < 6; tries++)
+        if (sparkle == null) return;
+        if (Time.time >= nextGlintScan)
         {
-            Treasure t = Treasure.Active[ArtLibrary.Range(0, Treasure.Active.Count)];
-            if (t == null || t.IsFrozen) continue;
-            SpriteRenderer look = t.GetComponent<SpriteRenderer>();
-            if (look == null || !look.isVisible) continue;
+            nextGlintScan = Time.time + 0.5f;
+            glinters.Clear();
+            foreach (Treasure t in Treasure.Active)
+                if (t != null && !t.IsFrozen && !Treasure.OnHooks.Contains(t)) { var r = t.GetComponent<SpriteRenderer>(); if (r != null) glinters.Add(r); }
+            foreach (LifePickup l in FindObjectsByType<LifePickup>(FindObjectsSortMode.None))
+                if (l != null) { var r = l.GetComponent<SpriteRenderer>(); if (r != null) glinters.Add(r); }
+        }
+        Camera cam = Camera.main;
+        foreach (SpriteRenderer look in glinters)
+        {
+            if (look == null || !look.enabled || !look.isVisible) continue;
+            int id = look.GetInstanceID();
+            if (!nextGlint.TryGetValue(id, out float due)) { nextGlint[id] = Time.time + ArtLibrary.Range(0.2f, 3f); continue; }
+            if (Time.time < due) continue;
+            nextGlint[id] = Time.time + ArtLibrary.Range(2f, 3.5f);
             if (cam != null && !cam.pixelRect.Contains(cam.WorldToScreenPoint(look.bounds.center))) continue;
             Bounds b = look.bounds;
             Vector3 at = b.center + new Vector3(b.extents.x * ArtLibrary.Range(-0.45f, 0.2f), b.extents.y * ArtLibrary.Range(0.1f, 0.5f), 0f);
-            Color tint = t.type == TreasureType.Diamond ? new Color(0.88f, 0.97f, 1f) : new Color(1f, 0.97f, 0.82f);
+            Treasure tr = look.GetComponent<Treasure>();
+            Color tint = tr != null && tr.type == TreasureType.Diamond ? new Color(0.88f, 0.97f, 1f)
+                       : tr == null ? new Color(1f, 0.9f, 0.92f) : new Color(1f, 0.97f, 0.82f);
             Bit c = Spawn(Kind.Catch, sparkle, at, Vector3.zero, 0f, CatchPoses.Length / StopMotion.Pose, b.size.y * 0.6f, 0f, tint, look.sortingOrder + 1);
             c.angle = ArtLibrary.Range(0, 2) * 45f;
             Pose(c);
-            return;
         }
     }
 }
