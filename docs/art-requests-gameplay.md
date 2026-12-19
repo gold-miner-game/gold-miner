@@ -122,3 +122,18 @@ e.g. `CostumeStorePanel`) and that capture step, I'll delete the room and its lo
 counts are now `CostumeStorePanel.PreviewSkins / PreviewOwned`, and the art capture tool no longer has the
 `costumeroom` scene or its `costumewear` / `costumemany` steps. Nothing outside `CostumeRoom.cs` itself, its level
 file and the `LevelLoader` branch refers to the room any more, so they can go.
+
+## Settings card: General tab (art, 2026-12-18)
+
+The Settings card (`Art/SoundPanel.cs`) now has three tabs: General | Sound | Controls. Language lives in
+General (a `< value >` picker, with Display mode, V-Sync, Screen shake and the Stop-motion look), so the
+card no longer draws a separate Language button.
+
+- `MainMenu.cs` (gameplay): its own `Page.Language` list is no longer reachable from Settings and can go,
+  with `DrawLanguages`. `ShowSettings` can stay as it is: the card opens on General when the menu opens it.
+  A language picked on the menu reloads the menu scene when the card closes (as `DrawLanguages` did).
+- `GameplayCamera.Shake` (gameplay file, two lines): the amplitude is scaled by
+  `GeneralSettings.ShakeScale` (0 when the player turns Screen shake off). Camera only; nothing else moves.
+- New keys in every `menu.json`: `menu.general`, `menu.display_mode`, `menu.fullscreen`, `menu.windowed`,
+  `menu.vsync`, `menu.screen_shake`, `menu.stop_motion`, `menu.on`, `menu.off`. Localization may want to
+  review the translations.

@@ -77,5 +77,14 @@
   "menu.or_arrow_keys": "или стрелки",
   "menu.hold_for_held_skills": "удерживайте для длительных умений",
   "menu.shop_lists": "Музыкальный магазин, Магазин костюмов",
-  "menu.pause_menu_keys": "Звук, Перезапустить раунд, Выход"
+  "menu.pause_menu_keys": "Звук, Перезапустить раунд, Выход",
+  "menu.general": "Общие",
+  "menu.display_mode": "Режим экрана",
+  "menu.fullscreen": "Полный экран",
+  "menu.windowed": "В окне",
+  "menu.vsync": "Вертикальная синхронизация",
+  "menu.screen_shake": "Тряска экрана",
+  "menu.on": "Вкл.",
+  "menu.off": "Выкл.",
+  "menu.stop_motion": "Эффект стоп-моушн"
 }

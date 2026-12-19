@@ -77,5 +77,14 @@
   "menu.or_arrow_keys": "або стрілки",
   "menu.hold_for_held_skills": "утримуйте для тривалих умінь",
   "menu.shop_lists": "Музична крамниця, Крамниця костюмів",
-  "menu.pause_menu_keys": "Звук, Почати раунд знову, Вийти"
+  "menu.pause_menu_keys": "Звук, Почати раунд знову, Вийти",
+  "menu.general": "Загальні",
+  "menu.display_mode": "Режим екрана",
+  "menu.fullscreen": "Повний екран",
+  "menu.windowed": "У вікні",
+  "menu.vsync": "Вертикальна синхронізація",
+  "menu.screen_shake": "Тремтіння екрана",
+  "menu.on": "Увімк.",
+  "menu.off": "Вимк.",
+  "menu.stop_motion": "Ефект стоп-моушн"
 }

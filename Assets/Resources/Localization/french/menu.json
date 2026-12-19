@@ -77,5 +77,14 @@
   "menu.or_arrow_keys": "ou les flèches",
   "menu.hold_for_held_skills": "maintenir pour les compétences continues",
   "menu.shop_lists": "Boutique de musique, Boutique de costumes",
-  "menu.pause_menu_keys": "Audio, Recommencer le tour, Quitter"
+  "menu.pause_menu_keys": "Audio, Recommencer le tour, Quitter",
+  "menu.general": "Général",
+  "menu.display_mode": "Mode d'affichage",
+  "menu.fullscreen": "Plein écran",
+  "menu.windowed": "Fenêtré",
+  "menu.vsync": "Synchro verticale",
+  "menu.screen_shake": "Tremblement de l'écran",
+  "menu.on": "Activé",
+  "menu.off": "Désactivé",
+  "menu.stop_motion": "Effet image par image"
 }

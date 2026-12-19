@@ -77,5 +77,14 @@
   "menu.or_arrow_keys": "或方向鍵",
   "menu.hold_for_held_skills": "持續型技能需按住",
   "menu.shop_lists": "音樂商店, 換裝商店",
-  "menu.pause_menu_keys": "聲音, 重新開始本局, 退出"
+  "menu.pause_menu_keys": "聲音, 重新開始本局, 退出",
+  "menu.general": "一般",
+  "menu.display_mode": "顯示模式",
+  "menu.fullscreen": "全螢幕",
+  "menu.windowed": "視窗",
+  "menu.vsync": "垂直同步",
+  "menu.screen_shake": "畫面震動",
+  "menu.on": "開",
+  "menu.off": "關",
+  "menu.stop_motion": "定格動畫效果"
 }

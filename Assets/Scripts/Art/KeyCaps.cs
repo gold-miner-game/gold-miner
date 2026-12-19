@@ -27,6 +27,26 @@ public static class KeyCaps
         return pressed;
     }
 
+    // How wide Draw lays `label` out at this height (so a key list can be lined up on an edge)
+    public static float Width(string label, GUIStyle style, float height)
+    {
+        if (!Has(label)) return style.CalcSize(new GUIContent(label)).x;
+        var text = new GUIStyle(style) { wordWrap = false, padding = new RectOffset(0, 0, 0, 0) };
+        Cap(text.fontSize > 0 ? text.fontSize : 18, text.font);
+        float total = -8f;
+        int at = 0;
+        foreach (Match m in Token.Matches(label))
+        {
+            string before = label.Substring(at, m.Index - at).Trim();
+            if (before.Length > 0) total += text.CalcSize(new GUIContent(before)).x + 8f;
+            total += Mathf.Max(cap.CalcSize(new GUIContent(m.Groups[1].Value)).x, height * 0.62f) + 8f;
+            at = m.Index + m.Length;
+        }
+        string after = label.Substring(at).Trim();
+        if (after.Length > 0) total += text.CalcSize(new GUIContent(after)).x + 8f;
+        return total;
+    }
+
     // Draws `label` centred in `rect` with each [Key] as a paper cap, in `style`'s font and current colour
     public static void Draw(Rect rect, string label, GUIStyle style)
     {

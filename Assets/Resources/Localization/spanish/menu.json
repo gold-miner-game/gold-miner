@@ -77,5 +77,14 @@
   "menu.or_arrow_keys": "o las flechas",
   "menu.hold_for_held_skills": "mantén para habilidades continuas",
   "menu.shop_lists": "Tienda de música, Tienda de trajes",
-  "menu.pause_menu_keys": "Sonido, Reiniciar la ronda, Salir"
+  "menu.pause_menu_keys": "Sonido, Reiniciar la ronda, Salir",
+  "menu.general": "General",
+  "menu.display_mode": "Modo de pantalla",
+  "menu.fullscreen": "Pantalla completa",
+  "menu.windowed": "Ventana",
+  "menu.vsync": "Sincronización vertical",
+  "menu.screen_shake": "Vibración de pantalla",
+  "menu.on": "Sí",
+  "menu.off": "No",
+  "menu.stop_motion": "Efecto stop-motion"
 }

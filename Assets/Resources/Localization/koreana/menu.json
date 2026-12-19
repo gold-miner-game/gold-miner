@@ -77,5 +77,14 @@
   "menu.or_arrow_keys": "또는 방향키",
   "menu.hold_for_held_skills": "지속형 스킬은 길게 누르기",
   "menu.shop_lists": "음악 상점, 의상 상점",
-  "menu.pause_menu_keys": "사운드, 라운드 다시 시작, 종료"
+  "menu.pause_menu_keys": "사운드, 라운드 다시 시작, 종료",
+  "menu.general": "일반",
+  "menu.display_mode": "화면 모드",
+  "menu.fullscreen": "전체 화면",
+  "menu.windowed": "창 모드",
+  "menu.vsync": "수직 동기화",
+  "menu.screen_shake": "화면 흔들림",
+  "menu.on": "켬",
+  "menu.off": "끔",
+  "menu.stop_motion": "스톱모션 효과"
 }

@@ -77,5 +77,14 @@
   "menu.or_arrow_keys": "oder Pfeiltasten",
   "menu.hold_for_held_skills": "bei Dauerfähigkeiten halten",
   "menu.shop_lists": "Musikladen, Kostümladen",
-  "menu.pause_menu_keys": "Ton, Die Runde neu starten, Beenden"
+  "menu.pause_menu_keys": "Ton, Die Runde neu starten, Beenden",
+  "menu.general": "Allgemein",
+  "menu.display_mode": "Anzeigemodus",
+  "menu.fullscreen": "Vollbild",
+  "menu.windowed": "Fenster",
+  "menu.vsync": "V-Sync",
+  "menu.screen_shake": "Bildschirmwackeln",
+  "menu.on": "An",
+  "menu.off": "Aus",
+  "menu.stop_motion": "Stop-Motion-Look"
 }

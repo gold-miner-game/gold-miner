@@ -90,6 +90,8 @@ public class GameplayCamera : MonoBehaviour
     // nothing in the arena does, so gameplay is the same with or without it
     public static void Shake(float duration = 0.15f, float amplitude = 0.14f)
     {
+        amplitude *= GeneralSettings.ShakeScale;   // Settings > General > Screen shake (camera only)
+        if (amplitude <= 0f) return;
         Camera main = Camera.main;
         if (main == null) return;
         GameplayCamera fit = main.GetComponent<GameplayCamera>();

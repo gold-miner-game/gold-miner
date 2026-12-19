@@ -77,5 +77,14 @@
   "menu.or_arrow_keys": "lub strzałki",
   "menu.hold_for_held_skills": "przytrzymaj przy umiejętnościach ciągłych",
   "menu.shop_lists": "Sklep muzyczny, Sklep z kostiumami",
-  "menu.pause_menu_keys": "Dźwięk, Rozpocznij rundę od nowa, Wyjdź"
+  "menu.pause_menu_keys": "Dźwięk, Rozpocznij rundę od nowa, Wyjdź",
+  "menu.general": "Ogólne",
+  "menu.display_mode": "Tryb wyświetlania",
+  "menu.fullscreen": "Pełny ekran",
+  "menu.windowed": "Okno",
+  "menu.vsync": "Synchronizacja pionowa",
+  "menu.screen_shake": "Wstrząsy ekranu",
+  "menu.on": "Wł.",
+  "menu.off": "Wył.",
+  "menu.stop_motion": "Efekt poklatkowy"
 }

@@ -77,5 +77,14 @@
   "menu.or_arrow_keys": "または矢印キー",
   "menu.hold_for_held_skills": "持続型スキルは長押し",
   "menu.shop_lists": "音楽ショップ, 衣装ショップ",
-  "menu.pause_menu_keys": "サウンド, ラウンドをやり直す, 終了"
+  "menu.pause_menu_keys": "サウンド, ラウンドをやり直す, 終了",
+  "menu.general": "一般",
+  "menu.display_mode": "表示モード",
+  "menu.fullscreen": "フルスクリーン",
+  "menu.windowed": "ウィンドウ",
+  "menu.vsync": "垂直同期",
+  "menu.screen_shake": "画面の揺れ",
+  "menu.on": "オン",
+  "menu.off": "オフ",
+  "menu.stop_motion": "ストップモーション風"
 }

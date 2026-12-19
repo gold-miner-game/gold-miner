@@ -77,5 +77,14 @@
   "menu.or_arrow_keys": "o le frecce",
   "menu.hold_for_held_skills": "tieni premuto per abilità continue",
   "menu.shop_lists": "Negozio di musica, Negozio di costumi",
-  "menu.pause_menu_keys": "Audio, Ricomincia il giro, Esci"
+  "menu.pause_menu_keys": "Audio, Ricomincia il giro, Esci",
+  "menu.general": "Generali",
+  "menu.display_mode": "Modalità schermo",
+  "menu.fullscreen": "Schermo intero",
+  "menu.windowed": "Finestra",
+  "menu.vsync": "V-Sync",
+  "menu.screen_shake": "Vibrazione schermo",
+  "menu.on": "Sì",
+  "menu.off": "No",
+  "menu.stop_motion": "Effetto stop-motion"
 }

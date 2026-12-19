@@ -77,5 +77,14 @@
   "menu.or_arrow_keys": "ou as setas",
   "menu.hold_for_held_skills": "segure para habilidades contínuas",
   "menu.shop_lists": "Loja de música, Loja de roupas",
-  "menu.pause_menu_keys": "Áudio, Reiniciar a rodada, Sair"
+  "menu.pause_menu_keys": "Áudio, Reiniciar a rodada, Sair",
+  "menu.general": "Geral",
+  "menu.display_mode": "Modo de exibição",
+  "menu.fullscreen": "Tela cheia",
+  "menu.windowed": "Janela",
+  "menu.vsync": "Sincronização vertical",
+  "menu.screen_shake": "Tremor de tela",
+  "menu.on": "Ligado",
+  "menu.off": "Desligado",
+  "menu.stop_motion": "Efeito stop-motion"
 }

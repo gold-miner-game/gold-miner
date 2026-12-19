@@ -77,5 +77,14 @@
   "menu.or_arrow_keys": "veya yön tuşları",
   "menu.hold_for_held_skills": "sürekli yetenekler için basılı tut",
   "menu.shop_lists": "Müzik dükkânı, Kostüm dükkânı",
-  "menu.pause_menu_keys": "Ses, Turu yeniden başlat, Çıkış"
+  "menu.pause_menu_keys": "Ses, Turu yeniden başlat, Çıkış",
+  "menu.general": "Genel",
+  "menu.display_mode": "Ekran modu",
+  "menu.fullscreen": "Tam ekran",
+  "menu.windowed": "Pencere",
+  "menu.vsync": "Dikey eşitleme",
+  "menu.screen_shake": "Ekran sarsıntısı",
+  "menu.on": "Açık",
+  "menu.off": "Kapalı",
+  "menu.stop_motion": "Stop-motion görünümü"
 }

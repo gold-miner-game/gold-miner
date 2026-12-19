@@ -77,5 +77,14 @@
   "menu.language_current": "Language: {0}",
   "menu.select_language": "Select language",
   "menu.language_hint": "Changes apply immediately. Your choice is saved for all save slots.",
-  "menu.automatic_language": "Automatic (Steam / system)"
+  "menu.automatic_language": "Automatic (Steam / system)",
+  "menu.general": "General",
+  "menu.display_mode": "Display mode",
+  "menu.fullscreen": "Fullscreen",
+  "menu.windowed": "Windowed",
+  "menu.vsync": "V-Sync",
+  "menu.screen_shake": "Screen shake",
+  "menu.on": "On",
+  "menu.off": "Off",
+  "menu.stop_motion": "Stop-motion look"
 }

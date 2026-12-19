@@ -523,6 +523,29 @@ public class ArtCaptureRunner : MonoBehaviour
             case "controls":   // the Settings card on its Controls tab (what the menu's Settings opens)
                 SoundPanel.Show(null, null, SoundPanel.Tab.Controls);
                 break;
+            case "general":   // the Settings card on its General tab
+                SoundPanel.Show(null, null, SoundPanel.Tab.General);
+                break;
+            case "menusettings":   // the menu's own Settings (with its Language button), as the player opens it
+            case "languagepage":   // the menu's language list (Settings > Language)
+                var mm = FindFirstObjectByType<MainMenu>();
+                if (mm != null) typeof(MainMenu).GetMethod("ShowSettings", Private)?.Invoke(mm, null);
+                if (mm != null && action == "languagepage")
+                {
+                    SoundPanel.Close();
+                    FieldInfo mpage = typeof(MainMenu).GetField("page", Private);
+                    mpage?.SetValue(mm, Enum.Parse(mpage.FieldType, "Language"));
+                }
+                break;
+            case "controlsend":   // the Controls tab scrolled to its end (long languages)
+                SoundPanel.Show(null, null, SoundPanel.Tab.Controls);
+                var soundCard = FindFirstObjectByType<SoundPanel>();
+                typeof(SoundPanel).GetField("controlsScroll", Private)?.SetValue(soundCard, new Vector2(0f, 99999f));
+                break;
+            case "eng": case "german": case "russian": case "schinese":   // switch the capture build's language (kept for later entries)
+                Loc.SetLanguage(action);
+                break;
+            case "autolang": Loc.UseAutomaticLanguage(); break;
             case "confirm":    // menu pages: the old new-game confirm (if this menu still has it),
             case "newname":    // the New Game name entry,
             case "settings":   // the Settings key list
