@@ -3,8 +3,7 @@ using UnityEngine.InputSystem;
 // Owner: Butian (rooms and doors)
 // The one rule for going through a door: stand on it, then press Enter. Touching a door never takes
 // the player through by itself. Every door uses this: the world map's portals (HubPortal, so any
-// portal added to the WorldMap later gets it with no extra work), the camp's gate (CampHub) and the
-// costume room's counter, booth and door (CostumeRoom).
+// portal added to the WorldMap later gets it with no extra work) and the camp's gate (CampHub).
 // While a door is in reach its owner shows a hint built by Prompt ("[Enter] Enter Level 3").
 public static class RoomEntry
 {

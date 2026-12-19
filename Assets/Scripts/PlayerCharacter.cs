@@ -520,6 +520,14 @@ public abstract class PlayerCharacter : MonoBehaviour
             if (parts[i] != null) parts[i].enabled = partShown[i] && visible;
     }
 
+    // The Bandit's grapple has this player (Hook.HaulBy each frame while it reels them in): they're pulled, not
+    // walking. Physics still stops them at rocks and walls; J still cuts the rope
+    public Hook HauledBy { get; private set; }
+    Vector2 haulVelocity;
+    float haulSetAt;
+    public void HaulBy(Hook hook, Vector2 velocity) { HauledBy = hook; haulVelocity = velocity; haulSetAt = Time.time; }
+    public void EndHaul(Hook hook) { if (HauledBy != hook) return; HauledBy = null; haulVelocity = Vector2.zero; if (Body != null) Body.linearVelocity = Vector2.zero; }
+
     void FixedUpdate()
     {
         if (!IsPlaying)
@@ -527,6 +535,12 @@ public abstract class PlayerCharacter : MonoBehaviour
             // Round is over: stand still
             Body.linearVelocity = Vector2.zero;
             OnStopped();
+            return;
+        }
+        if (HauledBy != null && Time.time - haulSetAt > 0.1f) HauledBy = null;   // its hook went quiet: let go
+        if (HauledBy != null)
+        {
+            Body.linearVelocity = haulVelocity;
             return;
         }
 

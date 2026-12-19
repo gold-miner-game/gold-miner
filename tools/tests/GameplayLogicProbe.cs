@@ -60,10 +60,14 @@ public class GameplayLogicProbe : MonoBehaviour
             ("Profiles", Profiles), ("MaxHealth", MaxHealth), ("CharacterHp", CharacterHp), ("HookRule", HookRule),
             ("Elsa", Elsa), ("Survival", Survival), ("Console", Console), ("Hotkeys", Hotkeys), ("Rooms", Rooms), ("Costumes", Costumes),
             ("Arrivals", Arrivals), ("Parry", Parry), ("ChargeStun", ChargeStun),
+            ("MenuSettings", MenuSettings), ("BanditHaul", BanditHaul),
         };
         foreach (var step in steps)
         {
             if (only != null && Array.IndexOf(only.Split(','), step.name) < 0) continue;
+            // English text (the console's item names, labels): the automatic language follows this computer's
+            // system, and steps that clear the prefs clear a manual pick too
+            if (Loc.Language != "eng") Loc.SetLanguage("eng");
             Exception error = null;
             yield return Guard(step.run(), e => error = e);
             if (error != null) Check("step threw", false, error.GetType().Name + ": " + error.Message);
@@ -534,6 +538,165 @@ public class GameplayLogicProbe : MonoBehaviour
         yield return new WaitForSeconds(1f);
         Check("not braced: it hits as before", !reflected && gm.Lives == livesBefore - 1, livesBefore + " -> " + gm.Lives);
         Missile.Reflected -= seen;
+    }
+
+    // ---- Settings card: the menu opens it on General (where the language is); its old language page is gone ----
+    IEnumerator MenuSettings()
+    {
+        GameFlow.Instance.OpenMenu();
+        float until = Time.realtimeSinceStartup + 20f;
+        while (FindFirstObjectByType<MainMenu>() == null && Time.realtimeSinceStartup < until) yield return null;
+        yield return Frames(5);
+        MainMenu menu = FindFirstObjectByType<MainMenu>();
+        if (menu == null) { Check("the menu", false); yield break; }
+        Type page = typeof(MainMenu).GetNestedType("Page", Any);
+        Check("the menu's own language page is gone", page != null && Array.IndexOf(Enum.GetNames(page), "Language") < 0);
+        typeof(MainMenu).GetMethod("ShowSettings", Any).Invoke(menu, null);
+        yield return Frames(2);
+        SoundPanel card = FindFirstObjectByType<SoundPanel>();
+        object tab = card != null ? typeof(SoundPanel).GetField("tab", Any)?.GetValue(card) : null;
+        Check("Settings opens the card on General, from the menu", SoundPanel.IsOpen && tab != null && tab.ToString() == "General"
+              && (bool)typeof(SoundPanel).GetField("fromMenu", Any).GetValue(card), tab + "");
+        SoundPanel.Close();
+        yield return Frames(2);
+    }
+
+    // ---- The Bandit's grapple: it hits, then hauls the player in (up to 2.5 units), J cuts free ----
+    IEnumerator BanditHaul()
+    {
+        ProgressStore.SelectedCharacter = "0";
+        yield return Enter("battle_hold");
+        GameManager gm = GameManager.Instance;
+        PlayerCharacter player = FindFirstObjectByType<PlayerCharacter>();
+        if (gm == null || player == null) { Check("a round on level_hold", false); yield break; }
+        while (TutorialDialogue.Playing || FilmScreen.Playing) yield return null;
+        Hook bandit = null; int bandits = 0, others = 0;
+        foreach (Hook h in FindObjectsByType<Hook>(FindObjectsSortMode.None)) { if (h.hauls) { bandits++; bandit = h; } else others++; }
+        Check("level_hold's typed Bandits haul; its other hooks don't", bandits > 0, bandits + " hauling / " + others + " not");
+        var types = (System.Collections.IDictionary)typeof(LevelLoader).GetField("fixedMinerTypes", Any).GetValue(null);
+        Check("the Cat type doesn't haul", types.Contains("cat") && !(bool)types["cat"].GetType().GetField("Item4").GetValue(types["cat"]));
+        if (bandit == null) yield break;
+
+        // only our grapple: a copy of a Bandit's, with every miner and enemy stood down
+        Hook hook = Instantiate(bandit.gameObject).GetComponent<Hook>();
+        hook.transform.SetParent(null);
+        hook.StopShot();
+        hook.hauls = true;
+        foreach (MinerAI m in FindObjectsByType<MinerAI>(FindObjectsSortMode.None)) m.gameObject.SetActive(false);
+        foreach (SurvivalHookAI h in FindObjectsByType<SurvivalHookAI>(FindObjectsSortMode.None)) h.enabled = false;
+        foreach (RedEnemy e in FindObjectsByType<RedEnemy>(FindObjectsSortMode.None)) e.gameObject.SetActive(false);
+        PropertyInfo lives = typeof(GameManager).GetProperty("Lives");
+        lives.SetValue(gm, 3);
+        FieldInfo invincibleUntil = typeof(GameManager).GetField("invincibleUntil", Any);
+        Collider2D playerBody = player.GetComponent<Collider2D>();
+
+        // A free straight line (nothing solid within Reach) from where the player stands, the grapple fired back
+        // along it. level_hold is a tight maze: if there's none here, stand the player somewhere open that has one
+        const float Reach = 4.6f;
+        bool Solid(Collider2D c) => !c.isTrigger && c != playerBody && c.GetComponentInParent<Hook>() == null
+                                    && c.GetComponentInParent<PlayerCharacter>() == null;
+        Vector2 LineFrom(Vector2 at)
+        {
+            foreach (Collider2D c in Physics2D.OverlapCircleAll(at, 0.45f)) if (Solid(c)) return Vector2.zero;
+            foreach (Vector2 d in new[] { Vector2.right, Vector2.left, Vector2.up, Vector2.down })
+            {
+                bool clear = true;
+                foreach (RaycastHit2D hit in Physics2D.CircleCastAll(at, 0.45f, d, Reach + 0.5f)) if (Solid(hit.collider)) { clear = false; break; }
+                if (clear) return d;
+            }
+            return Vector2.zero;
+        }
+        Rigidbody2D playerRb = player.GetComponent<Rigidbody2D>();
+        Vector2 FreeLine()
+        {
+            Vector2 here = player.transform.position;
+            Vector2 d = LineFrom(here);
+            if (d != Vector2.zero) return d;
+            for (int ring = 1; ring <= 12; ring++)
+                for (int x = -ring; x <= ring; x++)
+                    for (int y = -ring; y <= ring; y++)
+                    {
+                        if (Mathf.Max(Mathf.Abs(x), Mathf.Abs(y)) != ring) continue;
+                        Vector2 at = here + new Vector2(x, y) * 0.5f;
+                        d = LineFrom(at);
+                        if (d == Vector2.zero) continue;
+                        if (playerRb != null) { playerRb.position = at; playerRb.linearVelocity = Vector2.zero; }
+                        player.transform.position = at;
+                        Physics2D.SyncTransforms();
+                        return d;
+                    }
+            return Vector2.zero;
+        }
+        Vector2 line = FreeLine();
+        Check("a clear line to shoot along", line != Vector2.zero);
+        if (line == Vector2.zero) yield break;
+
+        int started = 0, ended = 0; bool endedByCut = false;
+        System.Action<Hook, PlayerCharacter> onStart = (h, p) => { if (h == hook) started++; };
+        System.Action<Hook, PlayerCharacter, bool> onEnd = (h, p, c) => { if (h == hook) { ended++; endedByCut = c; } };
+        Hook.HaulStarted += onStart; Hook.HaulEnded += onEnd;
+
+        Vector2 from = (Vector2)player.transform.position + line * Reach;
+        Vector2 start = player.transform.position;
+        hook.Fire(from, -line, Reach + 1f, Color.red);
+        float until = Time.time + 3f;
+        while (started == 0 && Time.time < until) yield return null;
+        Check("the grapple hits: a life lost", gm.Lives == 2, "lives " + gm.Lives);
+        Check("and hooks the player", started == 1 && hook.HauledPlayer == player && player.HauledBy == hook);
+        invincibleUntil.SetValue(gm, 0f);
+        gm.PlayerHit();
+        Check("nothing else can hit while hauled", gm.Lives == 2, "lives " + gm.Lives);
+        until = Time.time + 3f;
+        while (ended == 0 && Time.time < until) yield return null;
+        float moved = Vector2.Distance(start, player.transform.position);
+        Vector2 toward = (Vector2)player.transform.position - start;
+        Check("hauled toward the Bandit, about 2.5 units", ended == 1 && !endedByCut && moved > 2.0f && moved <= 2.6f
+              && Vector2.Dot(toward, line) > 0f, moved.ToString("0.00"));
+        Check("then let go: walking again", player.HauledBy == null && hook.HauledPlayer == null);
+        Check("safe for a moment after", gm.IsProtected);
+        invincibleUntil.SetValue(gm, 0f);
+        gm.PlayerHit();
+        Check("a hit right after doesn't land", gm.Lives == 2, "lives " + gm.Lives);
+        yield return new WaitForSeconds(Hook.HaulSafeAfter + 0.1f);
+        Check("the safety wears off", !gm.IsProtected);
+        while (hook.IsBusy && Time.time < until + 5f) yield return null;
+
+        // J cuts free mid-haul
+        invincibleUntil.SetValue(gm, 0f);
+        line = FreeLine();
+        if (line == Vector2.zero) { Check("a second clear line", false); yield break; }
+        from = (Vector2)player.transform.position + line * Reach;
+        start = player.transform.position;
+        started = ended = 0;
+        hook.Fire(from, -line, Reach + 1f, Color.red);
+        until = Time.time + 3f;
+        while (started == 0 && Time.time < until) yield return null;
+        yield return null;
+        bool cutDone = Hook.TrySpaceCut(player);
+        yield return null;
+        Check("J cuts the rope mid-haul and frees the player", started == 1 && cutDone && ended == 1 && endedByCut && player.HauledBy == null,
+              "started " + started + ", cut " + cutDone + ", ended " + ended + "/" + endedByCut);
+        Vector2 freedAt = player.transform.position;
+        yield return new WaitForSeconds(0.3f);
+        Check("freed where they were (not pulled on)", Vector2.Distance(freedAt, player.transform.position) < 0.3f);
+
+        // The last life: the hit ends the round, no haul
+        while (hook.IsBusy && Time.time < until + 5f) yield return null;
+        yield return new WaitForSeconds(Hook.HaulSafeAfter + 0.1f);
+        invincibleUntil.SetValue(gm, 0f);
+        lives.SetValue(gm, 1);
+        line = FreeLine();
+        started = 0;
+        if (line != Vector2.zero)
+        {
+            hook.Fire((Vector2)player.transform.position + line * Reach, -line, Reach + 1f, Color.red);
+            until = Time.time + 3f;
+            while (gm.IsPlaying && Time.time < until) yield return null;
+            yield return Frames(3);
+            Check("on the last life the hit ends the round, with no haul", !gm.IsPlaying && started == 0, "playing " + gm.IsPlaying + ", hauls " + started);
+        }
+        Hook.HaulStarted -= onStart; Hook.HaulEnded -= onEnd;
+        Destroy(hook.gameObject);
     }
 
     // ---- Art requests 3: Hulk's charge knocks twice as far and stuns, with a cap ----
