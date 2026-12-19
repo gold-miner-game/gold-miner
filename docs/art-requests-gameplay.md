@@ -137,3 +137,31 @@ card no longer draws a separate Language button.
 - New keys in every `menu.json`: `menu.general`, `menu.display_mode`, `menu.fullscreen`, `menu.windowed`,
   `menu.vsync`, `menu.screen_shake`, `menu.stop_motion`, `menu.on`, `menu.off`. Localization may want to
   review the translations.
+
+## Proposal: the Bandit's grapple hauls the player in (design, 2026-12-19)
+
+**Why:** the two hook miners differ only in numbers today. A Bandit (`hookTypes: "bandit"`) is stopped by
+stone and shoots at 9.5; a Cat flies over stone at 8. A hit from either costs a life, so players can't tell
+them apart by what they do. The Bandit's hook is drawn as an iron grapple on a chain, a thing made to haul.
+Gold miners already pull loot home, so a Bandit that reels the pig in like a nugget reads at once.
+
+**The rule (the user's idea, with the limits it needs):**
+- A Bandit's outgoing grapple that hits the player hooks them instead of hurting them. It then reels them
+  toward the Bandit at its retract speed, for up to about 2.5 units, and lets go.
+- The haul stops early at a blocking rock or wall, and never pulls the player into the Bandit's own body.
+- **Way out:** the J rope cut works during the haul, and frees the player where they are. A block (K)
+  bounces the grapple as it does now. A rolling cat can't be hooked.
+- **Cost:** no life lost. The haul only costs ground (optional: the pig drops what it is carrying, which
+  fits a bandit).
+- **Safety (avoidable-attack rule):** the player is invulnerable during the haul and for about 0.5 s after
+  it, so another miner can't fire straight into a helpless pig.
+- **Scope:** the `"bandit"` type only. Map miners and Cats keep their damage hook.
+
+**What it touches:** `Hook.HandlePlayer` (hook instead of `PlayerHit` for the bandit type), the hook's
+retract (carry the player instead of treasure), and player movement while hooked. Only `level_hold` uses
+typed Bandits, so the level designer should replay it once this is in.
+
+**Art, ready when the rule lands (mine):** the grapple's claws close round the pig. The pig is dragged with
+its heels dug in and a dust trail. The Bandit hauls the chain hand over hand. The chain snaps with a cut-paper
+pop on a J cut. Gameplay only needs to expose the hooked player and the haul's start and end
+(for example `Hook.HauledPlayer`).
