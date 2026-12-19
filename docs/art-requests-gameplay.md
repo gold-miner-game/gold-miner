@@ -163,7 +163,7 @@ typed Bandits, so the level designer should replay it once this is in.
 
 **Art, ready when the rule lands (mine):** the grapple's claws close round the pig. The pig is dragged with
 its heels dug in and a dust trail. The Bandit hauls the chain hand over hand. The chain snaps with a cut-paper
-pop on a J cut. Gameplay only needs to expose the hooked player and the haul's start and end
+pop on a J cut, the unpick (the knot loosening loop by loop while J is held), and the pincushion with its needle count. Gameplay only needs to expose the hooked player and the haul's start and end
 (for example `Hook.HauledPlayer`).
 
 ## Gameplay's answers (2026-12-19)
@@ -225,24 +225,29 @@ traps can.
 - **It shoots needles like arrows.** From cover at range, it aims (a red stitch line marches out along the shot:
   the telegraph), then fires a needle trailing red thread in a straight line. A hit costs a life. It keeps its
   distance and backs away when the pig comes close; it is a hunter, not a fighter.
+- **Its ammo can be seen.** It carries about 3 needles in a pincushion on its wrist, drawn so the count reads.
+  Every trap on the floor is a needle it no longer holds. With an empty pincushion it can't shoot; it must walk to a
+  planted needle and pull it out (which removes that trap).
 - **A miss becomes a trap.** A needle that misses sticks in the floor where it lands, and its thread curls into a
   snare round it: a ring of red stitch about 1 unit across, pinned by the needle. Dodging the shot leaves you a trap
   to step round. It keeps at most about 3 traps (the oldest comes undone). It aims its shots across the chokes on
   the way to the gold (`MapAnalysis`), so its misses land where you will walk.
 - **Traps are always visible and never block.** You can walk round one; it is never a wall.
-- **Destroying a trap:**
-  - **J cuts it** (the shared rope cut: thread is rope) when you are within cut reach (`Hook.cutReach`), before or
-    after it springs. The thread snaps and the needle falls over. This is the main answer, and it costs only the
-    moment you stop to cut.
+- **Destroying a trap (J has no cooldown, so the cost is time, not the key):**
+  - **Hold J to unpick it.** A hook rope is taut and moving, so a tap snips it. A trap is a knot: the pig stands
+    still beside it, within cut reach (`Hook.cutReach`), and holds J for about 0.8 s. The thread snaps and the
+    needle falls over. Letting go or moving starts the unpick over.
   - **Any blast clears it** (a Launcher missile, as it clears rocks).
   - **A sprung trap is used up.**
 - **Stepping in snags you.** The thread pulls tight round the pig's feet. You stop for about 1.2 s and lose no life;
-  J frees you at once. While you are snagged, the Needle's next shot comes faster (a shorter aim): the trap
-  sets up the arrow. That shot is still telegraphed, so cutting free first always beats it.
+  holding J cuts you free in about 0.5 s. The Needle aims faster at a pig that stands still (snagged or unpicking):
+  the trap sets up the arrow. That shot is still telegraphed and slower than the 0.5 s cut, so cutting free first
+  always beats it.
+- **The player's strategy:** read the pincushion and unpick traps while it is empty; unpick behind a rock, out of its
+  sight (enemies don't see through walls); take another way in; or dodge so its misses land off your route.
 - **Avoidable (risk rule):** every shot is telegraphed, every trap is visible and can be cut, and a snag is short
   and can be cut. Other enemies' shots still need their own telegraph to land on a snagged pig.
-- **Its weak point:** low HP (2), and once it has used its needles it must walk to a planted one to pull it back up
-  (a trap it collects is gone), so pressure on it empties the field.
+- **Its weak point:** low HP (2), and an empty pincushion: while it walks to pull a needle back up it can't shoot.
 
 **Art (mine), mostly built:** the prefab's Windup pose becomes the aim, Stab becomes the throw (the star burst at
 the tip becomes the release), Stuck becomes tugging a planted needle back out, and Hit and Prowl stay. The
