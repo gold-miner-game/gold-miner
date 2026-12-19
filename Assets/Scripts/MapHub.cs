@@ -154,7 +154,7 @@ public class MapHub : MonoBehaviour
             GameFlow.Instance.OpenMenu();
         });
         // Keyboard: Esc quits to the menu, unless a card on top (music store, costume shop, sound) or a story has it
-        KeyHotkeys.Bind(quit, () => MusicStorePanel.Open == null && CostumeStorePanel.Open == null && !SoundPanel.IsOpen && !TutorialDialogue.Playing
+        KeyHotkeys.Bind(quit, () => MusicStorePanel.Open == null && CostumeStorePanel.Open == null && !SoundPanel.IsOpen && !EnemyArchive.IsOpen && !TutorialDialogue.Playing
                                     && focusRoot == null, Key.Escape);
         if (lastPortal == null) return;
         TutorialEvents.Fire(TutorialEvents.MapBackFrom(lastPortal));

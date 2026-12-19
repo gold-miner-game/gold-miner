@@ -1092,6 +1092,15 @@ public class HUDController : MonoBehaviour
                         () => pausePopup == null || !pausePopup.activeSelf);
     }
 
+    // Enemies: the art's Enemy Archive card (every enemy met so far, with a radar chart of its numbers)
+    void OpenArchiveFromPause()
+    {
+        if (pauseCard == null || EnemyArchive.IsOpen || SoundPanel.IsOpen) return;
+        pauseCard.gameObject.SetActive(false);
+        EnemyArchive.Show(() => { if (pauseCard != null) pauseCard.gameObject.SetActive(true); },
+                          () => pausePopup == null || !pausePopup.activeSelf);
+    }
+
     void BuildPausePopup()
     {
         HUDTheme theme = PopupTheme;
@@ -1108,7 +1117,7 @@ public class HUDController : MonoBehaviour
 
         const float width = 600f;
         const float buttonGap = 14f;
-        int buttons = hub ? 3 : 4;   // + Sound
+        int buttons = hub ? 4 : 5;   // + Sound, + Enemies (the art's Enemy Archive card)
         float buttonsHeight = buttons * PopupButtonHeight + (buttons - 1) * buttonGap;
         // Padding 44 / 40, title 52, sub 30, buttons, then (levels only) a divider and the controls
         float height = 44f + 52f + 12f + 30f + 24f + buttonsHeight + 40f;
@@ -1133,6 +1142,9 @@ public class HUDController : MonoBehaviour
         y -= PopupButtonHeight + buttonGap;
         KeyHotkeys.Bind(PopupButton(card, PopupStyle.Secondary, Loc.T("hud.sound"), Loc.T("hud.s"), size, new Vector2(0f, y), OpenSoundFromPause),
             UnityEngine.InputSystem.Key.S);
+        y -= PopupButtonHeight + buttonGap;
+        KeyHotkeys.Bind(PopupButton(card, PopupStyle.Secondary, Loc.T("hud.enemies"), Loc.T("hud.e"), size, new Vector2(0f, y), OpenArchiveFromPause),
+            UnityEngine.InputSystem.Key.E);
         if (!hub)
         {
             y -= PopupButtonHeight + buttonGap;

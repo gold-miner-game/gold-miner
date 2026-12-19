@@ -217,6 +217,7 @@ public class PaperSurvivalFoes : MonoBehaviour
         var f = new Foe { enemy = enemy, look = look, felt = felt, launcher = launcher, last = enemy.transform.position };
         if (PaperArrival.Allowed) f.arrival = new PaperArrival(enemy.transform, launcher ? PaperArrival.Style.Crate : PaperArrival.Style.Smoke);
         foes.Add(f);
+        EnemyArchive.Meet(launcher ? "launcher" : "builder");   // its archive page fills in
         Show(f, launcher ? lWalk : bWalk);
     }
 

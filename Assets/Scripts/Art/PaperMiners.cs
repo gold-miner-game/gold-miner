@@ -176,12 +176,14 @@ public class PaperMiners : MonoBehaviour
             bool dig = !onMap && !hook.IsBusy && pebbles != null;
             miners.Add(new Miner { hook = hook, rope = rope, body = body, ai = brain, hole = hole, look = Piece("Burrow Cat", duck), burrow = true, disc = disc,
                 introDone = !dig, introStart = miners.Count % 3, bump = dig ? Piece("Burrow Bump", pebbles) : null });
+            EnemyArchive.Meet("bandit");   // its archive page fills in
             return true;
         }
         bool intro = hatch != null && !onMap && !hook.IsBusy;
         miners.Add(new Miner { hook = hook, rope = rope, body = body, ai = brain, hole = hole, look = Piece("Miner", idle), paws = Piece("Miner Paws", idlePaws), frame = Piece("Mine Shaft", frameArt), reel = Piece("Winch Reel", reelArt),
             flapL = intro ? Piece("Hatch Flap", hatch) : null, flapR = intro ? Piece("Hatch Flap", hatch) : null,
             introStart = miners.Count % 3, introDone = !intro });   // a stagger for now; shafts open a pose apart, not in unison
+        EnemyArchive.Meet("miner");   // its archive page fills in
         return true;
     }
 

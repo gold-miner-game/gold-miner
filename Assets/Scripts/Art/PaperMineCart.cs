@@ -86,6 +86,7 @@ public class PaperMineCart : MonoBehaviour
         reel = Get(set + "Reel") ?? aim;
         hit = Get(set + "Hit") ?? aim;
         look.color = Color.white;   // painted felt and card, not a tinted disc
+        EnemyArchive.Meet(kind == Kind.Gold ? "gold_round" : "red_round");   // its archive page fills in
         Transform r = ai.hook != null ? ai.hook.transform.Find("Rope") : null;
         rope = r != null ? r.GetComponent<LineRenderer>() : null;
         Sprite wheel = Get("Miner/WinchReel");

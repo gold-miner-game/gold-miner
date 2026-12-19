@@ -57,6 +57,7 @@ public class PaperBrawler : MonoBehaviour
         look = GetComponent<SpriteRenderer>();
         if (square == null || look == null || !Load()) { enabled = false; return; }   // keeps the old felt block
         look.color = Color.white;   // painted felt, not a tinted block
+        EnemyArchive.Meet("brawler");   // its archive page fills in
         lastPosition = transform.position;
         Show(guard);
         if (PaperArrival.Allowed) arrival = new PaperArrival(transform, PaperArrival.Style.Gloves);

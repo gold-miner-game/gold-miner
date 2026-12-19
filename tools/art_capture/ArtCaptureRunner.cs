@@ -235,6 +235,26 @@ public class ArtCaptureRunner : MonoBehaviour
             case "sound":       // the papercraft Sound card (SoundPanel)
                 SoundPanel.Show();
                 break;
+            case "pausearchive":   // the pause popup's Enemies button: the Enemy Archive over the hidden pause card
+                EnemyArchive.RevealAll = true;
+                var hudArchive = FindFirstObjectByType<HUDController>();
+                if (hudArchive != null)
+                {
+                    typeof(HUDController).GetMethod("OpenPause", Private)?.Invoke(hudArchive, null);
+                    typeof(HUDController).GetMethod("OpenArchiveFromPause", Private)?.Invoke(hudArchive, null);
+                }
+                break;
+            case "archivelocked":   // the archive for a new player: every page not met yet but one
+                EnemyArchive.RevealAll = false;
+                foreach (var en in EnemyArchive.Roster) PlayerPrefs.DeleteKey("archive.seen." + en.id);
+                EnemyArchive.Meet("miner");
+                EnemyArchive.Show();
+                break;
+            case "archive_miner": case "archive_bandit": case "archive_red_round": case "archive_brawler":
+            case "archive_gold_round": case "archive_launcher": case "archive_builder":   // one archive page, every page met
+                EnemyArchive.RevealAll = true;
+                EnemyArchive.Show(null, null, action.Substring("archive_".Length));
+                break;
             case "pausesound":  // the pause popup's Sound button: the card over the hidden pause card
                 var hudForSound = FindFirstObjectByType<HUDController>();
                 if (hudForSound != null)
@@ -545,16 +565,9 @@ public class ArtCaptureRunner : MonoBehaviour
             case "general":   // the Settings card on its General tab
                 SoundPanel.Show(null, null, SoundPanel.Tab.General);
                 break;
-            case "menusettings":   // the menu's own Settings (with its Language button), as the player opens it
-            case "languagepage":   // the menu's language list (Settings > Language)
+            case "menusettings":   // the menu's own Settings, as the player opens it (General first, the language inside)
                 var mm = FindFirstObjectByType<MainMenu>();
                 if (mm != null) typeof(MainMenu).GetMethod("ShowSettings", Private)?.Invoke(mm, null);
-                if (mm != null && action == "languagepage")
-                {
-                    SoundPanel.Close();
-                    FieldInfo mpage = typeof(MainMenu).GetField("page", Private);
-                    mpage?.SetValue(mm, Enum.Parse(mpage.FieldType, "Language"));
-                }
                 break;
             case "controlsend":   // the Controls tab scrolled to its end (long languages)
                 SoundPanel.Show(null, null, SoundPanel.Tab.Controls);
