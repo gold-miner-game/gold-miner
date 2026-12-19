@@ -77,10 +77,10 @@ the loader's own `AddGoldRound`.
 
 ## Needle Meowmeow: the sprint-stab cat (look and prefab built, gameplay not written)
 
-> **Proposed redesign (2026-12-19):** a trapper that sews visible thread snares at chokes on the way to the gold,
-> and only sprints and stabs at a pig a snare has caught. This avoids repeating the Brawler's dash and the
-> Builder's walls. See "Proposal: the Needle Meowmeow as a trapper" in `docs/art-requests-gameplay.md`. The poses
-> below carry over (Windup becomes sewing); the snare art is added once gameplay builds it.
+> **Proposed redesign (2026-12-19):** a hunter. It shoots needles like arrows, trailing thread; a needle that misses
+> plants itself as a visible snare, which J cuts and blasts clear. No dash, so it never repeats the Brawler; its
+> traps can be destroyed and never block, so it never repeats the Builder. See "Proposal: the Needle Meowmeow as a
+> hunter" in `docs/art-requests-gameplay.md`. The poses below carry over (Windup becomes the aim, Stab the throw).
 
 ![needle sheet](images/roam-enemies/needle_design_sheet.png)
 
