@@ -3,8 +3,8 @@ using System.Reflection;
 using UnityEngine;
 
 // Art + UI: the Enemy Archive, a felt card like a game's bestiary. Left: an index of paper tabs, one per
-// enemy, each with its portrait. Right: the open page - the portrait, name, what it does, what a hit costs,
-// how to beat it, and a six-axis radar chart of its numbers, drawn as cut gold paper on a stitched web.
+// enemy, each with its portrait. Right: the open page - the portrait, name, its story (who it is in the Evil
+// Meowmeow's crew), one short tip, and a six-axis radar chart of its numbers, drawn as cut gold paper on a stitched web.
 //
 // The numbers are READ, never typed in here: each enemy has a reference level (the one it is played in
 // most) and its values come from that level's params, falling back to the same defaults EnemyFactory /
@@ -33,7 +33,6 @@ public class EnemyArchive : MonoBehaviour
         public Color accent;
         public float[] value = new float[6];
         public bool[] endless = new bool[6];   // drawn at the outer ring, labelled with the endless sign
-        public object[] args = new object[0];  // live numbers the description quotes ({0}, {1})
         // a portrait built from layers, as the game stacks them: (sprite, centre x, centre y, width), in units of
         // the portrait's own size (the Miner Cat: the shaft's timber frame, the cat, its paws, the winch beside it)
         public (string sprite, float x, float y, float w)[] layers;
@@ -104,27 +103,22 @@ public class EnemyArchive : MonoBehaviour
             0f, 0f, TypedHookSpeed("bandit", 9.5f), PerMinute(P(hold, "hunter_cooldown", 0.35f), banditTele),
             0f, banditTele, reachEndless: true, toughEndless: true);
 
-        Last.args = new object[] { Num(Hook.HaulDistance) };   // the haul after its hit (gameplay's Hook)
-
         // The walkers, as played in level_roam (Red Round, Brawler, Gold Round)
         LevelData roam = Level("level_roam");
         float roundTele = (P(roam, "telegraph_min", 1f) + P(roam, "telegraph_max", 1.8f)) * 0.5f;
         Add("red_round", "Enemies/CartRed_Aim", "level_roam", new Color(0.86f, 0.3f, 0.16f),
             P(roam, "round_speed", 1.2f), P(roam, "round_range", 7f), P(roam, "hook_extend", 12f) * gs,
             PerMinute(P(roam, "cooldown", 0.8f), roundTele), P(roam, "round_hp", 4f), roundTele);
-        Last.args = new object[] { Num(P(roam, "round_range", 7f)) };
 
         float windup = P(roam, "square_rush_windup", 0.4f);
         Add("brawler", "Enemies/Brawler_Guard", "level_roam", new Color(0.66f, 0.12f, 0.22f),
             P(roam, "square_speed", 2.64f), P(roam, "square_rush_range", 7f), P(roam, "square_rush_speed", 10f),
             PerMinute(P(roam, "square_rush_cooldown", 5f), windup), P(roam, "square_hp", 2f), windup);
-        Last.args = new object[] { Num(P(roam, "square_rush_range", 7f)), Num(windup), Num(P(roam, "square_rush_cooldown", 5f)) };
 
         float goldTele = (P(roam, "gold_telegraph_min", 0.6f) + P(roam, "gold_telegraph_max", 0.9f)) * 0.5f;
         Add("gold_round", "Enemies/CartGold_Aim", "level_roam", new Color(0.86f, 0.66f, 0.2f),
             P(roam, "gold_speed", 1.6f), P(roam, "gold_reach", 5f), P(roam, "gold_hook_extend", 12f) * gs,
             PerMinute(P(roam, "gold_cooldown", 1f), goldTele), P(roam, "gold_round_hp", 3f), goldTele);
-        Last.args = new object[] { Num(P(roam, "gold_reach", 5f)) };
 
         // Survival's late arrivals
         LevelData surv = Level("level_survival");
@@ -132,17 +126,14 @@ public class EnemyArchive : MonoBehaviour
         Add("launcher", "Enemies/Launcher_Aim", "level_survival", new Color(0.46f, 0.3f, 0.56f),
             P(surv, "launcher_speed", 2.2f), range, range / Mathf.Max(0.1f, flight),
             PerMinute(P(surv, "launcher_cooldown", 4f), 0f), P(surv, "launcher_hp", 2f), flight);
-        Last.args = new object[] { Num(P(surv, "launcher_cooldown", 4f)), Num(flight) };
 
         float bWind = P(surv, "builder_windup", 0.8f);
         Add("builder", "Enemies/Builder_Windup", "level_survival", new Color(0.36f, 0.52f, 0.3f),
             P(surv, "builder_speed", 2f), 12f /* Builder.buildRange (no level key) */, 0f,
             PerMinute(P(surv, "builder_build_every", 6f), bWind), P(surv, "builder_hp", 2f), bWind);
-        Last.args = new object[] { Num(P(surv, "builder_build_every", 6f)), Num(P(surv, "builder_wall_life", 10f)) };
     }
 
     static Entry Last => roster[roster.Count - 1];
-    static string Num(float v) => v.ToString("0.##");
 
     static void Add(string id, string portrait, string level, Color accent, float speed, float reach, float strike,
                     float tempo, float tough, float warning, bool reachEndless = false, bool toughEndless = false)
@@ -162,7 +153,7 @@ public class EnemyArchive : MonoBehaviour
     float openedAt;
     int styleRevision = -1;
     readonly Dictionary<string, Texture2D> charts = new Dictionary<string, Texture2D>();
-    GUIStyle card, paper, title, label, small, ink, inkSmall, inkHead, inkBody, tabName, tabNameOpen, axisLabel, axisValue, badge;
+    GUIStyle card, paper, title, label, small, ink, inkSmall, inkHead, inkBody, tabName, tabNameOpen, axisLabel, axisValue;
     static readonly Color Gold = new Color(1f, 0.84f, 0.42f), Cream = new Color(0.97f, 0.9f, 0.74f),
                           Ink = new Color(0.24f, 0.16f, 0.1f), Umber = new Color(0.48f, 0.34f, 0.22f);
 
@@ -303,21 +294,15 @@ public class EnemyArchive : MonoBehaviour
         }
         else
         {
-            string desc = Loc.F("enemies.desc_" + e.id, e.args);
+            // the page tells its story (the numbers are the chart's); one short tip under it
+            string desc = Loc.T("enemies.story_" + e.id);
             float dh = inkBody.CalcHeight(new GUIContent(desc), leftW);
             GUI.Label(new Rect(inner.x, y, leftW, dh), desc, inkBody);
-            y += dh + 14f;
-            // what a hit costs, on a small accent tag
-            string hit = Loc.T("enemies.hit_" + e.id);
-            var tag = new Rect(inner.x, y, leftW, badge.CalcHeight(new GUIContent(hit), leftW - 20f) + 12f);
-            GUI.color = new Color(e.accent.r, e.accent.g, e.accent.b, 0.85f);
-            GUI.DrawTexture(tag, Texture2D.whiteTexture);
+            y += dh + 22f;
+            GUI.color = new Color(Umber.r, Umber.g, Umber.b, 0.6f);
+            for (float sx = inner.x; sx < inner.x + leftW - 6f; sx += 12f) GUI.DrawTexture(new Rect(sx, y - 10f, 6f, 2f), Texture2D.whiteTexture);
             GUI.color = c;
-            // cream words on a dark tag, ink on a light one (the Gold Round's and the Miner's brass)
-            badge.normal.textColor = e.accent.r * 0.3f + e.accent.g * 0.59f + e.accent.b * 0.11f > 0.5f ? Ink : Cream;
-            GUI.Label(new Rect(tag.x + 10f, tag.y + 6f, tag.width - 20f, tag.height - 12f), hit, badge);
-            y = tag.yMax + 16f;
-            GUI.Label(new Rect(inner.x, y, leftW, 26f), Loc.T("enemies.how_label"), inkSmall);
+            GUI.Label(new Rect(inner.x, y, leftW, 26f), Loc.T("enemies.tip_label"), inkSmall);
             y += 26f;
             string how = Loc.T("enemies.how_" + e.id);
             GUI.Label(new Rect(inner.x, y, leftW, inkBody.CalcHeight(new GUIContent(how), leftW)), how, inkBody);
@@ -549,7 +534,5 @@ public class EnemyArchive : MonoBehaviour
         axisLabel = new GUIStyle(ink) { fontSize = 15, alignment = TextAnchor.LowerCenter, clipping = TextClipping.Overflow };
         axisLabel.normal.textColor = Umber;
         axisValue = new GUIStyle(ink) { fontSize = 19, fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperCenter, clipping = TextClipping.Overflow };
-        badge = new GUIStyle(label) { fontSize = 16, wordWrap = true, alignment = TextAnchor.MiddleLeft };
-        badge.normal.textColor = Cream;
     }
 }

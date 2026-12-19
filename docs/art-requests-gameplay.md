@@ -190,3 +190,23 @@ and `menu.language_hint` are no longer used by the game.
   Only `level_hold` uses typed Bandits, so the level designer may want to replay it.
 - **For the art:** `Hook.HauledPlayer` (the player being reeled in, else null), `PlayerCharacter.HauledBy`, and the static
   events `Hook.HaulStarted(hook, player)` and `Hook.HaulEnded(hook, player, cut)` (`cut` true when J freed them).
+
+## Enemy Archive (art, 2026-12-19)
+
+A bestiary card (`Art/EnemyArchive.cs`): an index of the seven enemies a player can meet (Miner Cat, Burrow Bandit,
+Red Round, Brawler Meowmeow, Gold Round, Launcher, Builder). Each page has its portrait, a short background story, one
+tip, and a six-axis radar chart (Speed, Reach, Strike speed, Attacks / min, Toughness, Warning). The chart's numbers are
+read from each enemy's reference level (level_carts, level_hold, level_roam, level_survival) and `LevelLoader`'s fixed
+miner types, so retuning a level updates the chart. A page stays a silhouette until the player has met that enemy.
+
+- **Pause popup (`HUDController`, gameplay file):** a new "Enemies" button (E) under Sound opens the card over the
+  hidden pause card, the same way Sound does (`OpenArchiveFromPause`). The popup now has one more button in both
+  levels and the hub.
+- **`MapHub` / `RoomEntry` (gameplay files, one condition each):** the map's Esc-to-menu and the door key also wait
+  while `EnemyArchive.IsOpen`, as they do for the Sound card.
+- **For localization (Penny):** new English keys in `eng/enemies.json`: `enemies.archive_title`, `met_count`, `pick`,
+  `not_met`, `not_met_hint`, `tip_label`, the six `axis_*`, and per enemy `name_*`, `story_*` and `how_*` (ids `miner`,
+  `bandit`, `red_round`, `brawler`, `gold_round`, `launcher`, `builder`). In `eng/hud.json`: `hud.enemies`, `hud.e`.
+  The other languages show English until they are translated. The Launcher and Builder already have names in
+  `levels.new_enemy_*`, which may be worth matching.
+- **Capture tool:** the `languagepage` step is gone (its menu page was removed), as gameplay asked.
