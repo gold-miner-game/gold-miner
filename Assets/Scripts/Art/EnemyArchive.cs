@@ -22,19 +22,23 @@ public class EnemyArchive : MonoBehaviour
     static EnemyArchive instance;
 
     // ---- the roster ---------------------------------------------------------------------------------
-    public enum Axis { Speed, Reach, Strike, Tempo, Tough, Warning }
-    static readonly float[] AxisMax = { 4f, 12f, 12f, 60f, 4f, 2f };   // the outer ring of every chart
-    static readonly string[] AxisKeys = { "enemies.axis_speed", "enemies.axis_reach", "enemies.axis_strike",
-                                          "enemies.axis_tempo", "enemies.axis_tough", "enemies.axis_warning" };
+    // Six spokes. Four every enemy shares, always in the same places (Speed top, Reach upper right, Warning bottom,
+    // Toughness upper left), so two charts compare at a glance; two that only this enemy has (lower right and
+    // lower left), each on its own scale, drawn as tags in the enemy's colour.
+    public class Stat
+    {
+        public string key, unit = "";
+        public float value, max;
+        public bool endless, unique, whole;   // endless: at the outer ring with the endless sign; whole: no decimals
+    }
 
     public class Entry
     {
         public string id, portrait, level;
         public Color accent;
-        public float[] value = new float[6];
-        public bool[] endless = new bool[6];   // drawn at the outer ring, labelled with the endless sign
+        public Stat[] axes = new Stat[6];
         // a portrait built from layers, as the game stacks them: (sprite, centre x, centre y, width), in units of
-        // the portrait's own size (the Miner Cat: the shaft's timber frame, the cat, its paws, the winch beside it)
+        // the portrait's own size (the Miner Cat: the shaft's timber frame, the claw, the cat, its paws, the winch)
         public (string sprite, float x, float y, float w)[] layers;
     }
 
@@ -81,6 +85,51 @@ public class EnemyArchive : MonoBehaviour
 
     static float PerMinute(float cooldown, float telegraph) => 60f / Mathf.Max(0.1f, cooldown + telegraph);
 
+    static Stat Shared(string key, float value, float max, string unit = "", bool endless = false, bool whole = false) =>
+        new Stat { key = "enemies.axis_" + key, value = value, max = max, unit = unit, endless = endless, whole = whole };
+    static Stat Own(string key, float value, float max, string unit = "", bool whole = false) =>
+        new Stat { key = "enemies.own_" + key, value = value, max = max, unit = unit, unique = true, whole = whole };
+
+    const string Hole = "@hole";
+    static Texture2D holeTex;
+    // the shaft's hole: a dark felt circle with a brown earth rim, soft at the edge
+    static Texture2D HoleTexture()
+    {
+        if (holeTex != null) return holeTex;
+        const int N = 128;
+        holeTex = new Texture2D(N, N, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        var px = new Color[N * N];
+        float R = N * 0.5f - 1f;
+        for (int y = 0; y < N; y++)
+            for (int x = 0; x < N; x++)
+            {
+                float d = new Vector2(x + 0.5f - N * 0.5f, y + 0.5f - N * 0.5f).magnitude;
+                Color rim = new Color(0.42f, 0.27f, 0.16f), deep = new Color(0.07f, 0.05f, 0.04f);
+                Color c = d > R * 0.86f ? rim : Color.Lerp(deep, new Color(0.16f, 0.1f, 0.07f), Mathf.Clamp01((d - R * 0.6f) / (R * 0.26f)));
+                c.a = Mathf.Clamp01(R - d + 0.5f);
+                px[y * N + x] = c;
+            }
+        holeTex.SetPixels(px);
+        holeTex.Apply();
+        return holeTex;
+    }
+
+    static Entry Add(string id, string portrait, string level, Color accent,
+                     float speed, float reach, float warning, float tough, Stat ownA, Stat ownB,
+                     bool reachEndless = false, bool toughEndless = false)
+    {
+        var e = new Entry { id = id, portrait = portrait, level = level, accent = accent };
+        // a hunter's reach of 0 (or past the field) means "the whole field"
+        e.axes[0] = Shared("speed", speed, 4f);
+        e.axes[1] = Shared("reach", reach, 12f, "", reachEndless && (reach <= 0f || reach >= 12f));
+        e.axes[2] = ownA;
+        e.axes[3] = Shared("warning", warning, 2f, "s");
+        e.axes[4] = ownB;
+        e.axes[5] = Shared("tough", tough, 4f, "", toughEndless, true);
+        roster.Add(e);
+        return e;
+    }
+
     static void Build()
     {
         roster = new List<Entry>();
@@ -89,61 +138,57 @@ public class EnemyArchive : MonoBehaviour
         // The miner cat as a hunter (level_carts: every cat there aims at the player). Fixed in its shaft.
         LevelData carts = Level("level_carts");
         float catTele = (P(carts, "hunter_telegraph_min", 0.3f) + P(carts, "hunter_telegraph_max", 0.45f)) * 0.5f;
-        Add("miner", "Miner/MinerGlare", "level_carts", new Color(0.78f, 0.58f, 0.24f),
-            0f, P(carts, "hunter_reach", 0f), TypedHookSpeed("cat", 8f), PerMinute(P(carts, "hunter_cooldown", 0.35f), catTele),
-            0f, catTele, reachEndless: true, toughEndless: true);
-        // PaperMiners' proportions: frame 1.25 x the miner size, the cat 0.95, the reel 0.55 at 0.78 to the side
-        Last.layers = new[] { ("Miner/WinchReel", -0.78f, 0.1f, 0.55f), ("Miner/ShaftFrame", 0f, 0f, 1.25f),
-                              ("Miner/MinerGlare", 0f, 0f, 0.95f), ("Miner/MinerGlare_paws", 0f, 0f, 0.95f) };
+        Entry miner = Add("miner", "Miner/MinerIdle", "level_carts", new Color(0.78f, 0.58f, 0.24f),
+            0f, P(carts, "hunter_reach", 0f), catTele, 0f,
+            Own("claw_speed", TypedHookSpeed("cat", 8f), 12f),
+            Own("shots", PerMinute(P(carts, "hunter_cooldown", 0.35f), catTele), 60f, "", true),
+            reachEndless: true, toughEndless: true);
+        // As the level draws it (PaperMiners): the timber frame 1.25 x the miner's size, the brass claw resting in
+        // the hole above the cat, the grey cat 0.95 wide sitting low with its paws over the frame's bottom edge,
+        // and the winch reel 0.5 wide beside the frame
+        // (the dark hole with its brown rim is painted here: in the level it is the shaft's own disc)
+        miner.layers = new[] { (Hole, 0f, 0.07f, 0.9f), ("Miner/ShaftFrame", 0f, 0f, 1.25f), ("Fx/ClawPlate", 0f, 0.12f, 0.16f),
+                               ("Miner/MinerIdle", 0f, -0.2f, 0.95f), ("Miner/WinchReel", 0.82f, 0f, 0.5f) };
 
-        // The Burrow Bandit (level_hold's hunters, hooks 0 and 3)
+        // The Burrow Bandit (level_hold's hunters, hooks 0 and 3); its haul is gameplay's Hook.HaulDistance
         LevelData hold = Level("level_hold");
         float banditTele = (P(hold, "hunter_telegraph_min", 0.3f) + P(hold, "hunter_telegraph_max", 0.45f)) * 0.5f;
         Add("bandit", "Burrow/Aim", "level_hold", new Color(0.62f, 0.22f, 0.18f),
-            0f, 0f, TypedHookSpeed("bandit", 9.5f), PerMinute(P(hold, "hunter_cooldown", 0.35f), banditTele),
-            0f, banditTele, reachEndless: true, toughEndless: true);
+            0f, 0f, banditTele, 0f,
+            Own("haul", Hook.HaulDistance, 4f),
+            Own("grapple_speed", TypedHookSpeed("bandit", 9.5f), 12f),
+            reachEndless: true, toughEndless: true);
 
         // The walkers, as played in level_roam (Red Round, Brawler, Gold Round)
         LevelData roam = Level("level_roam");
         float roundTele = (P(roam, "telegraph_min", 1f) + P(roam, "telegraph_max", 1.8f)) * 0.5f;
         Add("red_round", "Enemies/CartRed_Aim", "level_roam", new Color(0.86f, 0.3f, 0.16f),
-            P(roam, "round_speed", 1.2f), P(roam, "round_range", 7f), P(roam, "hook_extend", 12f) * gs,
-            PerMinute(P(roam, "cooldown", 0.8f), roundTele), P(roam, "round_hp", 4f), roundTele);
+            P(roam, "round_speed", 1.2f), P(roam, "round_range", 7f), roundTele, P(roam, "round_hp", 4f),
+            Own("hook_speed", P(roam, "hook_extend", 12f) * gs, 12f),
+            Own("keeps_away", P(roam, "round_keep", 4f), 8f));
 
-        float windup = P(roam, "square_rush_windup", 0.4f);
         Add("brawler", "Enemies/Brawler_Guard", "level_roam", new Color(0.66f, 0.12f, 0.22f),
-            P(roam, "square_speed", 2.64f), P(roam, "square_rush_range", 7f), P(roam, "square_rush_speed", 10f),
-            PerMinute(P(roam, "square_rush_cooldown", 5f), windup), P(roam, "square_hp", 2f), windup);
+            P(roam, "square_speed", 2.64f), P(roam, "square_rush_range", 7f), P(roam, "square_rush_windup", 0.4f), P(roam, "square_hp", 2f),
+            Own("dash_speed", P(roam, "square_rush_speed", 10f), 12f),
+            Own("dash_every", P(roam, "square_rush_cooldown", 5f), 8f, "s"));
 
         float goldTele = (P(roam, "gold_telegraph_min", 0.6f) + P(roam, "gold_telegraph_max", 0.9f)) * 0.5f;
         Add("gold_round", "Enemies/CartGold_Aim", "level_roam", new Color(0.86f, 0.66f, 0.2f),
-            P(roam, "gold_speed", 1.6f), P(roam, "gold_reach", 5f), P(roam, "gold_hook_extend", 12f) * gs,
-            PerMinute(P(roam, "gold_cooldown", 1f), goldTele), P(roam, "gold_round_hp", 3f), goldTele);
+            P(roam, "gold_speed", 1.6f), P(roam, "gold_reach", 5f), goldTele, P(roam, "gold_round_hp", 3f),
+            Own("grabs", PerMinute(P(roam, "gold_cooldown", 1f), goldTele), 120f, "", true),
+            Own("hook_speed", P(roam, "gold_hook_extend", 12f) * gs, 12f));
 
         // Survival's late arrivals
         LevelData surv = Level("level_survival");
-        float range = P(surv, "launcher_range", 11f), flight = P(surv, "launcher_flight", 1.2f);
         Add("launcher", "Enemies/Launcher_Aim", "level_survival", new Color(0.46f, 0.3f, 0.56f),
-            P(surv, "launcher_speed", 2.2f), range, range / Mathf.Max(0.1f, flight),
-            PerMinute(P(surv, "launcher_cooldown", 4f), 0f), P(surv, "launcher_hp", 2f), flight);
+            P(surv, "launcher_speed", 2.2f), P(surv, "launcher_range", 11f), P(surv, "launcher_flight", 1.2f), P(surv, "launcher_hp", 2f),
+            Own("blast", P(surv, "launcher_blast", 2f), 3f),
+            Own("missiles", PerMinute(P(surv, "launcher_cooldown", 4f), 0f), 30f, "", true));
 
-        float bWind = P(surv, "builder_windup", 0.8f);
         Add("builder", "Enemies/Builder_Windup", "level_survival", new Color(0.36f, 0.52f, 0.3f),
-            P(surv, "builder_speed", 2f), 12f /* Builder.buildRange (no level key) */, 0f,
-            PerMinute(P(surv, "builder_build_every", 6f), bWind), P(surv, "builder_hp", 2f), bWind);
-    }
-
-    static Entry Last => roster[roster.Count - 1];
-
-    static void Add(string id, string portrait, string level, Color accent, float speed, float reach, float strike,
-                    float tempo, float tough, float warning, bool reachEndless = false, bool toughEndless = false)
-    {
-        var e = new Entry { id = id, portrait = portrait, level = level, accent = accent };
-        e.value[0] = speed; e.value[1] = reach; e.value[2] = strike; e.value[3] = tempo; e.value[4] = tough; e.value[5] = warning;
-        // a hunter's reach of 0 (or past the field) means "the whole field"
-        if (reachEndless && (reach <= 0f || reach >= AxisMax[1])) e.endless[1] = true;
-        if (toughEndless) e.endless[4] = true;
-        roster.Add(e);
+            P(surv, "builder_speed", 2f), 12f /* Builder.buildRange (no level key) */, P(surv, "builder_windup", 0.8f), P(surv, "builder_hp", 2f),
+            Own("wall_length", P(surv, "builder_wall_length", 3f), 5f, "", true),
+            Own("wall_life", P(surv, "builder_wall_life", 10f), 15f, "s"));
     }
 
     // ---- the card -----------------------------------------------------------------------------------
@@ -153,12 +198,12 @@ public class EnemyArchive : MonoBehaviour
     float openedAt;
     int styleRevision = -1;
     readonly Dictionary<string, Texture2D> charts = new Dictionary<string, Texture2D>();
-    GUIStyle card, paper, title, label, small, ink, inkSmall, inkHead, inkBody, tabName, tabNameOpen, axisLabel, axisValue;
+    GUIStyle card, paper, title, label, small, ink, inkSmall, inkHead, inkBody, tabName, tabNameOpen, axisLabel, axisValue, ownLabel, hintStyle;
     static readonly Color Gold = new Color(1f, 0.84f, 0.42f), Cream = new Color(0.97f, 0.9f, 0.74f),
                           Ink = new Color(0.24f, 0.16f, 0.1f), Umber = new Color(0.48f, 0.34f, 0.22f);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() { instance = null; roster = null; RevealAll = false; }
+    static void ResetStatics() { instance = null; roster = null; RevealAll = false; holeTex = null; }
 
     public static void Show(System.Action onClose = null, System.Func<bool> closeWhen = null, string start = null)
     {
@@ -312,6 +357,7 @@ public class EnemyArchive : MonoBehaviour
         float side = Mathf.Min(inner.width - leftW - 24f, inner.height);
         var chartArea = new Rect(inner.xMax - side, inner.y + (inner.height - side) * 0.5f, side, side);
         Chart(chartArea, e, met);
+        if (met) OwnHint(chartArea);
     }
 
     void Portrait(Rect r, Entry e, bool met)
@@ -322,9 +368,9 @@ public class EnemyArchive : MonoBehaviour
             float minX = float.MaxValue, maxX = float.MinValue, minY = float.MaxValue, maxY = float.MinValue;
             foreach (var l in e.layers)
             {
-                Sprite ls = ArtLibrary.Get(l.sprite);
-                if (ls == null) continue;
-                float lh = l.w * ls.rect.height / ls.rect.width;
+                Sprite ls = l.sprite == Hole ? null : ArtLibrary.Get(l.sprite);
+                if (ls == null && l.sprite != Hole) continue;
+                float lh = ls != null ? l.w * ls.rect.height / ls.rect.width : l.w;
                 minX = Mathf.Min(minX, l.x - l.w * 0.5f); maxX = Mathf.Max(maxX, l.x + l.w * 0.5f);
                 minY = Mathf.Min(minY, l.y - lh * 0.5f); maxY = Mathf.Max(maxY, l.y + lh * 0.5f);
             }
@@ -333,6 +379,15 @@ public class EnemyArchive : MonoBehaviour
             Vector2 mid = r.center - new Vector2((minX + maxX) * 0.5f, -(minY + maxY) * 0.5f) * unit;
             foreach (var l in e.layers)
             {
+                if (l.sprite == Hole)
+                {
+                    float hw = l.w * unit;
+                    Color hc = GUI.color;
+                    if (!met) GUI.color = new Color(0.12f, 0.08f, 0.06f, 0.9f);
+                    GUI.DrawTexture(new Rect(mid.x + l.x * unit - hw * 0.5f, mid.y - l.y * unit - hw * 0.5f, hw, hw), HoleTexture(), ScaleMode.StretchToFill, true);
+                    GUI.color = hc;
+                    continue;
+                }
                 Sprite ls = ArtLibrary.Get(l.sprite);
                 if (ls == null) continue;
                 float w = l.w * unit, h = w * ls.rect.height / ls.rect.width;
@@ -377,14 +432,33 @@ public class EnemyArchive : MonoBehaviour
             // top and bottom names sit above / below their corner; the side ones stand clear of the web
             Vector2 at = centre + dir * (radius + (Mathf.Abs(dir.x) > 0.3f ? 52f : 30f));
             var lr = new Rect(at.x - 70f, at.y - 24f, 140f, 48f);
-            string name = Loc.T(AxisKeys[i]);
-            string val = !met ? "?" : Format((Axis)i, e);
-            GUI.Label(new Rect(lr.x, lr.y, lr.width, 24f), name, axisLabel);
+            Stat st = e.axes[i];
+            string name = Loc.T(st.key);
+            string val = !met ? "?" : Format(st);
+            if (st.unique && met)
+            {
+                // this enemy's own: a tag of its colour behind the name
+                float tw = Mathf.Min(lr.width + 20f, ownLabel.CalcSize(new GUIContent(name)).x + 18f);
+                var tagR = new Rect(lr.center.x - tw * 0.5f, lr.y, tw, 24f);
+                Color cc = GUI.color;
+                GUI.color = e.accent;
+                GUI.DrawTexture(tagR, Texture2D.whiteTexture);
+                GUI.color = cc;
+                ownLabel.normal.textColor = Luma(e.accent) > 0.5f ? Ink : Cream;
+                GUI.Label(tagR, name, ownLabel);
+            }
+            else GUI.Label(new Rect(lr.x, lr.y, lr.width, 24f), name, axisLabel);
             int vs = axisValue.fontSize;
             if (val == "\u221E") axisValue.fontSize = 30;   // the endless sign is small in the body face
             GUI.Label(new Rect(lr.x, lr.y + 22f, lr.width, 24f), val, axisValue);
             axisValue.fontSize = vs;
         }
+    }
+
+    // under the chart: what the coloured tags mean
+    void OwnHint(Rect chart)
+    {
+        GUI.Label(new Rect(chart.x - 40f, chart.yMax + 4f, chart.width + 80f, 22f), Loc.T("enemies.own_hint"), hintStyle);
     }
 
     static float LongestWord(string text, GUIStyle style)
@@ -394,19 +468,13 @@ public class EnemyArchive : MonoBehaviour
         return w;
     }
 
-    static string Format(Axis a, Entry e)
+    static string Format(Stat st)
     {
-        int i = (int)a;
-        if (e.endless[i]) return "\u221E";
-        float v = e.value[i];
-        switch (a)
-        {
-            case Axis.Tempo: return Mathf.RoundToInt(v).ToString();
-            case Axis.Tough: return Mathf.RoundToInt(v).ToString();
-            case Axis.Warning: return v.ToString("0.0#") + "s";
-            default: return v.ToString("0.#");
-        }
+        if (st.endless) return "\u221E";
+        return (st.whole ? Mathf.RoundToInt(st.value).ToString() : st.value.ToString(st.unit == "s" ? "0.0#" : "0.#")) + st.unit;
     }
+
+    static float Luma(Color c) => c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
 
     // CPU-drawn once per enemy: three stitched rings and the spokes in umber ink, then the enemy's shape
     // in its accent paper with a darker cut edge (a little shadow under it, like cut paper on a page)
@@ -423,7 +491,8 @@ public class EnemyArchive : MonoBehaviour
         if (e != null)
             for (int i = 0; i < 6; i++)
             {
-                float f = e.endless[i] ? 1f : Mathf.Clamp01(e.value[i] / AxisMax[i]);
+                Stat st = e.axes[i];
+                float f = st.endless ? 1f : Mathf.Clamp01(st.value / Mathf.Max(0.0001f, st.max));
                 shape[i] = V(i, Mathf.Max(0.06f, f));   // a hair of shape even at zero, so the corner reads
             }
         Vector2 shadowOff = new Vector2(3f, -4f);
@@ -445,7 +514,9 @@ public class EnemyArchive : MonoBehaviour
                 for (int i = 0; i < 6; i++)
                 {
                     float d = SegDistance(p, C, V(i, 1f));
-                    col = Over(col, new Color(Umber.r, Umber.g, Umber.b, 0.35f * Mathf.Clamp01(1.4f - d)));
+                    bool own = e != null && e.axes[i].unique;   // this enemy's own spokes: in its colour, a little heavier
+                    Color sc = own ? e.accent : Umber;
+                    col = Over(col, new Color(sc.r, sc.g, sc.b, (own ? 0.8f : 0.35f) * Mathf.Clamp01((own ? 2.2f : 1.4f) - d)));
                 }
                 if (e != null)
                 {
@@ -533,6 +604,9 @@ public class EnemyArchive : MonoBehaviour
         tabNameOpen.normal.textColor = Ink;
         axisLabel = new GUIStyle(ink) { fontSize = 15, alignment = TextAnchor.LowerCenter, clipping = TextClipping.Overflow };
         axisLabel.normal.textColor = Umber;
+        hintStyle = new GUIStyle(ink) { fontSize = 14, fontStyle = FontStyle.Italic, alignment = TextAnchor.MiddleCenter };
+        hintStyle.normal.textColor = Umber;
+        ownLabel = new GUIStyle(ink) { fontSize = 15, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, clipping = TextClipping.Overflow };
         axisValue = new GUIStyle(ink) { fontSize = 19, fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperCenter, clipping = TextClipping.Overflow };
     }
 }

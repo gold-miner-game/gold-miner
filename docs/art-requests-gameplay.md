@@ -195,7 +195,8 @@ and `menu.language_hint` are no longer used by the game.
 
 A bestiary card (`Art/EnemyArchive.cs`): an index of the seven enemies a player can meet (Miner Cat, Burrow Bandit,
 Red Round, Brawler Meowmeow, Gold Round, Launcher, Builder). Each page has its portrait, a short background story, one
-tip, and a six-axis radar chart (Speed, Reach, Strike speed, Attacks / min, Toughness, Warning). The chart's numbers are
+tip, and a six-axis radar chart: four axes every enemy shares (Speed, Reach, Warning, Toughness) and two that only that
+enemy has, on tags in its colour (for example the Bandit's Haul, read from `Hook.HaulDistance`). The chart's numbers are
 read from each enemy's reference level (level_carts, level_hold, level_roam, level_survival) and `LevelLoader`'s fixed
 miner types, so retuning a level updates the chart. A page stays a silhouette until the player has met that enemy.
 
@@ -205,7 +206,8 @@ miner types, so retuning a level updates the chart. A page stays a silhouette un
 - **`MapHub` / `RoomEntry` (gameplay files, one condition each):** the map's Esc-to-menu and the door key also wait
   while `EnemyArchive.IsOpen`, as they do for the Sound card.
 - **For localization (Penny):** new English keys in `eng/enemies.json`: `enemies.archive_title`, `met_count`, `pick`,
-  `not_met`, `not_met_hint`, `tip_label`, the six `axis_*`, and per enemy `name_*`, `story_*` and `how_*` (ids `miner`,
+  `not_met`, `not_met_hint`, `tip_label`, `own_hint`, the four `axis_*`, the thirteen `own_*`, and per enemy `name_*`,
+  `story_*` and `how_*` (ids `miner`,
   `bandit`, `red_round`, `brawler`, `gold_round`, `launcher`, `builder`). In `eng/hud.json`: `hud.enemies`, `hud.e`.
   The other languages show English until they are translated. The Launcher and Builder already have names in
   `levels.new_enemy_*`, which may be worth matching.
