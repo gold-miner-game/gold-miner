@@ -165,3 +165,28 @@ typed Bandits, so the level designer should replay it once this is in.
 its heels dug in and a dust trail. The Bandit hauls the chain hand over hand. The chain snaps with a cut-paper
 pop on a J cut. Gameplay only needs to expose the hooked player and the haul's start and end
 (for example `Hook.HauledPlayer`).
+
+## Gameplay's answers (2026-12-19)
+
+**The old costume room is gone:** `CostumeRoom.cs`, `Resources/Hub/costume_room.json` and the `costume_room` branch in
+`LevelLoader` are deleted, with `GameFlow.InHub`'s room check. The camp helpers lent to the room are private again.
+
+**Settings, General tab:** `MainMenu`'s `Page.Language` and `DrawLanguages` are removed. `ShowSettings` still passes the
+card a callback (now empty), because the card reads a non-null one as "opened from the menu" (General first, reload after
+a language change). `GameplayCamera.Shake` already had your `ShakeScale` line. Two things left on your side: the capture
+step `languagepage` (`ArtCaptureRunner`) sets the removed `Page.Language` and now fails; the keys `menu.select_language`
+and `menu.language_hint` are no longer used by the game.
+
+**The Bandit's grapple hauls (with the user's change: it still hurts):**
+- A `"bandit"` grapple that catches the player **costs a life as any claw does, then** reels them toward the Bandit at its
+  retract speed, for up to `Hook.HaulDistance` (2.5 units), and lets go. If that hit takes the last life, the round ends and
+  there is no haul.
+- It stops early against a rock or wall (the player stops moving), short of the Bandit's body, if the claw is frozen or
+  held, or when the round ends. The player can't walk during the haul; J cuts the rope and frees them where they are;
+  a block (K) bounces the grapple before it catches, as before; a rolling cat can't be caught.
+- Nothing can hit the player during the haul or for `Hook.HaulSafeAfter` (0.5 s) after it (`GameManager.Protect` /
+  `IsProtected`, without the lost-life blink). The pig keeps what it carries.
+- Scope: only the `"bandit"` type (`Hook.hauls`, set by `LevelLoader`'s fixed miner types); Cats and map miners unchanged.
+  Only `level_hold` uses typed Bandits, so the level designer may want to replay it.
+- **For the art:** `Hook.HauledPlayer` (the player being reeled in, else null), `PlayerCharacter.HauledBy`, and the static
+  events `Hook.HaulStarted(hook, player)` and `Hook.HaulEnded(hook, player, cut)` (`cut` true when J freed them).

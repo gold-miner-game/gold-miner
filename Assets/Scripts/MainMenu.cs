@@ -23,7 +23,7 @@ public class MainMenu : MonoBehaviour
     const float ButtonHeight = 54f;
     const float ButtonGap = 14f;
 
-    enum Page { Main, NewName, Continue, Replace, Language }
+    enum Page { Main, NewName, Continue, Replace }
     const string NameField = "PlayerName";
     string typedName = "";
     bool nameFocused;
@@ -67,7 +67,7 @@ public class MainMenu : MonoBehaviour
         }
         Keyboard keyboard = DeveloperConsole.CapturesInput ? null : Keyboard.current;
         if (keyboard == null || SoundPanel.IsOpen) return;   // keys belong to the Sound card while it is open
-        if (keyboard.escapeKey.wasPressedThisFrame && page != Page.Main) { if (page == Page.Language) ShowSettings(); else page = Page.Main; deleting = false; }
+        if (keyboard.escapeKey.wasPressedThisFrame && page != Page.Main) { page = Page.Main; deleting = false; }
         else if ((keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame) && page == Page.Main) MainChoice();
     }
 
@@ -147,8 +147,7 @@ public class MainMenu : MonoBehaviour
             }
             GUI.Label(new Rect(0, 120, w, 90), Loc.T("menu.oinky_oinky"), titleStyle);
         }
-        if (page != Page.Language)
-            GUI.Label(new Rect(0, logo != null ? 228f : 205f, w, 30), Loc.T("menu.eat_the_gold_dodge_the_hook"), taglineStyle);
+        GUI.Label(new Rect(0, logo != null ? 228f : 205f, w, 30), Loc.T("menu.eat_the_gold_dodge_the_hook"), taglineStyle);
 
         if (SoundPanel.IsOpen) return;   // the Sound card is on top: no menu button under it
         switch (page)
@@ -157,7 +156,6 @@ public class MainMenu : MonoBehaviour
             case Page.NewName: DrawNewName(w); break;
             case Page.Continue: DrawSlots(w, false); break;
             case Page.Replace: DrawSlots(w, true); break;
-            case Page.Language: DrawLanguages(w, h); break;
         }
 
         if (page == Page.Main)
@@ -191,7 +189,7 @@ public class MainMenu : MonoBehaviour
             y += ButtonHeight + ButtonGap;
         }
         if (DrawButton(new Rect(x, y, ButtonWidth, ButtonHeight), Loc.T("menu.settings_s"), false, null, KeyCode.S))
-            ShowSettings();   // the shared Settings card keeps its Sound and Controls tabs
+            ShowSettings();   // the shared Settings card: General (language and display), Sound, Controls
         y += ButtonHeight + ButtonGap;
         if (CanQuit && DrawButton(new Rect(x, y, ButtonWidth, ButtonHeight), Loc.T("menu.quit_q"), false, null, KeyCode.Q)) Application.Quit();
     }
@@ -300,40 +298,9 @@ public class MainMenu : MonoBehaviour
     void ShowSettings()
     {
         page = Page.Main;
-        SoundPanel.Show(null, null, SoundPanel.Tab.Controls, () => page = Page.Language);
-    }
-
-    void DrawLanguages(float w, float h)
-    {
-        Rect panel = new Rect((w - 900f) * 0.5f, 262f, 900f, Mathf.Min(h - 280f, 430f));
-        DrawPanel(panel);
-        GUI.Label(new Rect(panel.x + 20f, panel.y + 12f, panel.width - 40f, 30f), Loc.T("menu.select_language"), bodyStyle);
-        var automaticStyle = new GUIStyle(buttonStyle) { fontSize = 19 };
-        automaticStyle.normal.textColor = !Loc.HasManualLanguage ? Gold : Cream;
-        if (GUI.Button(new Rect(panel.x + 24f, panel.y + 44f, panel.width - 48f, 34f),
-            Loc.T("menu.automatic_language"), automaticStyle) && Loc.HasManualLanguage)
-        {
-            Loc.UseAutomaticLanguage();
-            UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
-            GUIUtility.ExitGUI();
-        }
-        float cellH = Mathf.Min(44f, (panel.height - 172f) / 5f);
-        for (int i = 0; i < GameLanguages.All.Length; i++)
-        {
-            var item = GameLanguages.All[i];
-            Rect cell = new Rect(panel.x + 24f + (i % 3) * 288f, panel.y + 88f + (i / 3) * cellH, 276f, cellH - 4f);
-            var style = new GUIStyle(buttonStyle) { font = LocalizationFonts.ForLanguage(item.Folder), fontSize = 19 };
-            style.normal.textColor = Loc.HasManualLanguage && item.Folder == Loc.Language ? Gold : Cream;
-            // Native names are deliberately not translated into the currently selected language.
-            if (GUI.Button(cell, item.NativeName, style) && (!Loc.HasManualLanguage || item.Folder != Loc.Language))
-            {
-                Loc.SetLanguage(item.Folder);
-                UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
-                GUIUtility.ExitGUI();
-            }
-        }
-        GUI.Label(new Rect(panel.x + 24f, panel.yMax - 82f, panel.width - 48f, 32f), Loc.T("menu.language_hint"), footStyle);
-        if (DrawButton(new Rect(panel.center.x - 150f, panel.yMax - 48f, 300f, 36f), Loc.T("menu.back_esc"), false)) ShowSettings();
+        // A language callback marks the card as opened from the menu: it opens on General, where the language is,
+        // and reloads the menu when it closes after a language change. The card never calls it
+        SoundPanel.Show(null, null, SoundPanel.Tab.Controls, () => { });
     }
 
     void Play()

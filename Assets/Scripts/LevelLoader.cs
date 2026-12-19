@@ -392,21 +392,12 @@ public class LevelLoader : MonoBehaviour
             camp.Build(level, list[current], player);
             return;
         }
-        // "costume_room": 1 is the costume shop's room (the Costume Shop node), built like the camp
-        if (IsCostumeRoom)
-        {
-            CostumeRoom room = GetComponent<CostumeRoom>();
-            if (room == null) room = gameObject.AddComponent<CostumeRoom>();
-            room.Build(level, list[current], player);
-            return;
-        }
         MapHub hub = GetComponent<MapHub>();
         if (hub == null) hub = gameObject.AddComponent<MapHub>();
         hub.Build(level, player, hex, grey, baked);
     }
 
     bool IsCamp => level != null && level.Param("camp", 0f) > 0.5f;
-    bool IsCostumeRoom => level != null && level.Param("costume_room", 0f) > 0.5f;
 
     // --- Attack mode ("attack": 1) ----------------------------------------------------------------
     // No gold: a sector arena_width x arena_height (default twice the screen each way) with wall
@@ -1229,11 +1220,12 @@ public class LevelLoader : MonoBehaviour
         ApplyFixedMinerTypes();
     }
 
-    static readonly Dictionary<string, (bool passRocks, float extend, float retract)> fixedMinerTypes =
-        new Dictionary<string, (bool passRocks, float extend, float retract)>
+    // hauls: the Bandit's grapple, after its hit, reels the player in (Hook.hauls)
+    static readonly Dictionary<string, (bool passRocks, float extend, float retract, bool hauls)> fixedMinerTypes =
+        new Dictionary<string, (bool passRocks, float extend, float retract, bool hauls)>
         {
-            { "bandit", (false, 9.5f, 9.5f) },
-            { "cat", (true, 8f, 8f) },
+            { "bandit", (false, 9.5f, 9.5f, true) },
+            { "cat", (true, 8f, 8f, false) },
         };
 
     // Type rules run last so level-wide and hunter settings cannot override them.
@@ -1250,6 +1242,7 @@ public class LevelLoader : MonoBehaviour
         hook.passRocks = rule.passRocks;
         hook.extendSpeed = rule.extend * gameSpeed;
         hook.retractSpeed = rule.retract * gameSpeed;
+        hook.hauls = rule.hauls;
     }
 
     // pig_hunter indices select player-only miners; setting any disables player aim for the rest.
@@ -1829,7 +1822,7 @@ public class LevelLoader : MonoBehaviour
             {
                 MazeHubState.ReadPrefsIfNeeded();
                 // the camp keeps its own layout: the world map's saved spot means nothing there
-                if (MazeHubState.HasSave && !IsCamp && !IsCostumeRoom) MazeHubState.ApplyToScene(null, player, GameManager.Instance);
+                if (MazeHubState.HasSave && !IsCamp) MazeHubState.ApplyToScene(null, player, GameManager.Instance);
                 else MazeHubState.ApplyDisplayMoney(GameManager.Instance);
             }
             // Restore only map HP; armed goods wait for the next battle.

@@ -24,6 +24,9 @@ public class Hook : MonoBehaviour
     [Tooltip("Rocks touched within this distance of the shot's start are ignored for the rest of the shot " +
              "(a maze miner's neighbouring walls). 0: every rock stops the hook (the world map's eye miners)")]
     public float wallGrace = 0.25f;
+    [Tooltip("The Bandit's grapple (set by LevelLoader for the \"bandit\" type): an outgoing claw that catches the " +
+             "player hurts them as any claw does, then hauls them toward the miner (docs/art-requests-gameplay.md)")]
+    public bool hauls;
 
     // The resolved rock rule chooses the artwork (docs/roam-enemies.md): a hook that a rock
     // here would stop is the Burrow Bandit's iron grapple on a chain; one that flies over rocks (or a
@@ -78,6 +81,22 @@ public class Hook : MonoBehaviour
 
     // The treasure this hook is pulling home, if any
     public Treasure Carried => carried;
+
+    // The Bandit's haul: after its hit, the player this grapple is reeling in now (null when none). For the art: the claws
+    // closed round the pig, the heels dug in. HaulStarted / HaulEnded mark its start and end (cut: freed by J)
+    public PlayerCharacter HauledPlayer => hauled;
+    public static event System.Action<Hook, PlayerCharacter> HaulStarted;
+    public static event System.Action<Hook, PlayerCharacter, bool> HaulEnded;
+    public const float HaulDistance = 2.5f;   // the most ground one haul takes
+    public const float HaulSafeAfter = 0.5f;  // no hit from anything for this long after a haul ends
+    const float HaulStopGap = 0.6f;           // stop this far (beyond the player's own size) from the miner
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() { HaulStarted = null; HaulEnded = null; }
+
+    PlayerCharacter hauled;
+    Vector2 haulFrom, haulLast;
+    float haulMovedAt;   // the last time the hauled player got anywhere (a rock or wall in the way: they don't)
 
     private enum State { Idle, Extending, Retracting }
     private State state = State.Idle;
@@ -152,6 +171,7 @@ public class Hook : MonoBehaviour
     void OnDisable()
     {
         Active.Remove(this);
+        if (Application.isPlaying) EndHaul(false);
 
         SpriteRenderer sprite = GetComponent<SpriteRenderer>();
         if (sprite != null) sprite.forceRenderingOff = false;
@@ -308,6 +328,7 @@ public class Hook : MonoBehaviour
     // End the current shot without delivering anything, so a new one can start.
     public void StopShot()
     {
+        EndHaul(false);
         chargeDeflected = false;
         if (carried != null) DropCarried();
         carried = null;
@@ -385,6 +406,8 @@ public class Hook : MonoBehaviour
             if (carried != null && (IsFrozen || carried.IsFrozen)) DropCarried();
             // When the round ends mid-shot, the hook still comes home but stops reacting
             bool roundOver = GameManager.Instance != null && !GameManager.Instance.IsPlaying;
+            // a frozen or held claw lets the hauled player go
+            if (hauled != null && (roundOver || IsFrozen || ControllerFrozen || IsStalled)) EndHaul(false);
 
             if ((!chargeDeflected && ControllerFrozen) || (IsStalled && !roundOver))
             {
@@ -432,6 +455,7 @@ public class Hook : MonoBehaviour
 
     void Retract(bool react)
     {
+        if (hauled != null && Haul(react)) return;
         Vector2 pos = transform.position;
         float remaining = Vector2.Distance(pos, origin);
         float step = Mathf.Min(retractSpeed * RetractMultiplier() * Time.deltaTime, remaining);
@@ -522,6 +546,7 @@ public class Hook : MonoBehaviour
                 AttackSwing.Show(by.transform, toward, Mathf.Max(radius + 0.45f, toward.magnitude + 0.3f), 0.12f, 90f);
             }
         }
+        EndHaul(true);
         cut = true;
         Sfx.Play("rope_cut", at);   // sound
         transform.position = at;
@@ -635,12 +660,61 @@ public class Hook : MonoBehaviour
         if (!hitsPig) return false;
         if (!touched.Add(col)) return false;
 
+        // The Bandit's grapple hurts like any claw (below), then also hooks the player and reels them in
+        bool haul = hauls && player.isActiveAndEnabled;
+
         // No color check: an outgoing claw with hitsPig hurts an unprotected player.
         // GameManager decides the outcome (lose a Life, or end the round).
         HitPlayer = true;
         Report("hit");
         if (GameManager.Instance != null) GameManager.Instance.PlayerHit();
+        // the hit first (the haul's protection would stop it); no haul once that hit ends the round
+        if (haul && (GameManager.Instance == null || GameManager.Instance.IsPlaying)) StartHaul(player);
         return true;
+    }
+
+    void StartHaul(PlayerCharacter player)
+    {
+        hauled = player;
+        haulFrom = haulLast = player.transform.position;
+        haulMovedAt = Time.time;
+        player.HaulBy(this, Vector2.zero);   // caught: no more walking from this moment
+        GameManager.Instance?.Protect(Time.time + HaulSafeAfter);
+        HaulStarted?.Invoke(this, player);
+    }
+
+    // One frame of the haul: the claw stays on the player, who is pulled toward the miner at the reel speed.
+    // Ends after HaulDistance, short of the miner's body, against a rock or wall (the player stops moving),
+    // or when the round ends. Returns false once it has ended, so the empty hook winds home from there
+    bool Haul(bool react)
+    {
+        Vector2 at = hauled.transform.position;
+        Collider2D body = hauled.GetComponent<Collider2D>();
+        float size = body != null ? Mathf.Max(body.bounds.extents.x, body.bounds.extents.y) : 0.3f;
+        Vector2 toMiner = origin - at;
+        if ((at - haulLast).sqrMagnitude > 0.02f * 0.02f) { haulLast = at; haulMovedAt = Time.time; }
+        bool stuck = Time.time - haulMovedAt > 0.15f;
+        float left = Mathf.Min(HaulDistance - Vector2.Distance(haulFrom, at), toMiner.magnitude - size - HaulStopGap);
+        if (!react || !hauled.isActiveAndEnabled || left <= 0.001f || stuck)
+        {
+            EndHaul(false);
+            return false;
+        }
+        GameManager.Instance?.Protect(Time.time + HaulSafeAfter);
+        hauled.HaulBy(this, toMiner.normalized * Mathf.Min(retractSpeed, left / Mathf.Max(Time.deltaTime, 0.0001f)));
+        transform.position = at;
+        traveled = Vector2.Distance(origin, at);
+        return true;
+    }
+
+    void EndHaul(bool cutFree)
+    {
+        if (hauled == null) return;
+        PlayerCharacter player = hauled;
+        hauled = null;
+        player.EndHaul(this);
+        GameManager.Instance?.Protect(Time.time + HaulSafeAfter);
+        HaulEnded?.Invoke(this, player, cutFree);
     }
 
     bool reported;
@@ -706,6 +780,7 @@ public class Hook : MonoBehaviour
     public void DeflectFromCharge(PlayerCharacter defender, Vector2 contact)
     {
         if (!IsBusy || cut || chargeDeflected) return;
+        EndHaul(false);
         bool hadTreasure = carried != null;
         DropCarried(); BreakClawIce();
         transform.position = contact;

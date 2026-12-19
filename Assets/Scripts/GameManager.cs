@@ -37,6 +37,10 @@ public class GameManager : MonoBehaviour
     public bool PlayerDied { get; private set; }
     public string EndReason { get; private set; }
     public bool IsInvincible => Time.time < invincibleUntil;
+    // No hit lands until this time, without the lost-life blink: the Bandit's haul (Hook.Protect callers)
+    public bool IsProtected => Time.time < protectedUntil;
+    float protectedUntil;
+    public void Protect(float until) { protectedUntil = Mathf.Max(protectedUntil, until); }
 
     // Maze world map: no countdown, and eating all gold must not end the round (gate does).
     public bool UseRoundTimer = true;
@@ -182,7 +186,7 @@ public class GameManager : MonoBehaviour
     public void PlayerHit(int damage, string reason)
     {
         if (damage <= 1 || MapHub.Active != null) { hitReason = reason; PlayerHit(); hitReason = null; return; }
-        if (!IsPlaying || IsInvincible) return;
+        if (!IsPlaying || IsInvincible || IsProtected) return;
         hitReason = reason;
         for (int i = 0; i < damage && IsPlaying; i++) { invincibleUntil = 0f; PlayerHit(); }
         hitReason = null;
@@ -191,7 +195,7 @@ public class GameManager : MonoBehaviour
 
     public void PlayerHit()
     {
-        if (!IsPlaying || IsInvincible) return;
+        if (!IsPlaying || IsInvincible || IsProtected) return;
 
         // A shield absorbs the hit for its full 5 seconds. The hook still stops.
         if (!LevelLoader.Tutorial && CrossLevelStatus.Active != null && CrossLevelStatus.Active.isShielded())
