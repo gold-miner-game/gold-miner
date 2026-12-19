@@ -46,3 +46,19 @@ Plays instead of the store's StoreIntro step. The store is usable when it ends.
 ## In game
 - Played full screen through `StreamingAssets` + `VideoPlayer` (WebGL needs a URL). Skippable after a moment.
 - Each film runs inside its existing TutorialStep, so "only first time", freezing and the events after it keep working.
+
+### Film 4: "Theme Song" (Music Store, first visit, 7 s)
+Plays when the player first enters the Music Store portal (`MapHub.Enter`, the store never left yet), then the store opens.
+
+| # | Shot | Sound / line |
+|---|---|---|
+| 1 | The record shop as in game (record cabinet with navy note paper, bunting, candles; the gold paper gramophone). Evil Meowmeow in a red bow tie drops the needle; notes puff from the horn; the pig sways. | Evil Meowmeow (smug): "Every hero needs a theme song... yours costs extra." |
+
+### Film 5: "Dress Rehearsal" (Costume Shop, first visit, 17 s)
+Plays when the player first enters the Costume Shop portal, then the stage screen opens.
+
+| # | Shot | Sound / line |
+|---|---|---|
+| 1 | The puppet theatre as in game (red felt curtains, sunburst, red podium). The pig in the Knight skin (helmet, red plume, shield) poses bravely. | Pig (hopeful): "Do I look brave?" |
+| 2 | J.K. Rolling in the Storyteller skin (purple beret, feather, gold glasses) takes the podium; the pig, nudged off, droops. | J.K. Rolling: "You look like a teapot. I look amazing." |
+| 3 | Evil Meowmeow pops up in front of the podium with a blank price tag, grin growing. | Evil Meowmeow: "Gorgeous! That'll be... all your gold." |

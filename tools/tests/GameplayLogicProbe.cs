@@ -409,6 +409,11 @@ public class GameplayLogicProbe : MonoBehaviour
         InputSystem.QueueStateEvent(keyboard, new KeyboardState());
         InputSystem.Update();
         yield return Frames(5);
+        // The first visit opens with the shop's film (FilmScreen), then the screen
+        Check("the first visit plays the costume shop's film first", FilmScreen.Playing && !CostumeStorePanel.IsOpen);
+        float filmUntil = Time.realtimeSinceStartup + 40f;
+        while (FilmScreen.Playing && Time.realtimeSinceStartup < filmUntil) yield return null;
+        yield return Frames(5);
         CostumeStorePanel panel = CostumeStorePanel.Open;
         Check("Enter opens the costume shop screen over the map", panel != null && MapHub.Active != null && Time.timeScale == 0f,
               "open " + (panel != null) + ", map " + (MapHub.Active != null) + ", timeScale " + Time.timeScale);

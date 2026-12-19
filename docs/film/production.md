@@ -65,3 +65,13 @@ Rejected takes: F1-S2 v1 (hook never slams), F1-S3 v1 (no crane, carts melted, p
 - The world map kept running under Film 1 (freeze was 0.1x, so ~3 s of play in a 32 s film: hooks could land). FilmScreen now holds Time.timeScale at 0 under the cover and the film, and TutorialStep.HeldScale gives 0 while a film plays.
 - Edit bug: trimming the same input twice in one ffmpeg 3.4 graph kept the second piece's start offset, pushing every shot after Film 1's S2 jump cut 2.75 s late (voices off their shots, end clipped). edit.py now cuts each segment to its own file first (-ss/-t on the input side).
 - Lines only while the speaker is on screen: F1 Meowmeow from S4+0.1 (S4 now 1.45x), pig S4+9.2, Rolling S5+0.45; F2 pig shortened to "Sorry, it's all I've got... still warm." inside S3 (1.12x).
+
+## Films 4 + 5: the two new shops (2026-12-17)
+- TapNow default project `4221e579-9f88-57e2-9281-59d0b71fbed6` (the old canvas is no longer reachable from this connection; references were re-uploaded from local copies).
+- References: real in-game shop screens (music store, costume stage), the Knight and Storyteller skin cards, Film 2/1 keyframes for Meowmeow, the pig and Rolling.
+- Keyframes nano-banana-pro 2K (2 each): S1 record shop (pick 2), S2 knight pig (pick 2), S3 Rolling beret (pick 1), S4 price tag (pick 2).
+- Video: Seedance 2.5 draft → 1080p final. Drafts f2194660 / c53cc26f / 9ebe6845 / 6be40e06; finals 1cb3cad3 / a53eb6f1 / 77a93e54 / 77be2ab3.
+- Voices elevenlabs-v3 (harry, will, sarah); score sonilo "Records and Rags" (26 s; Film 5 uses it from 8 s, the fanfare part).
+- Edit: `edit.py film4` (S1 at 1.15x) and `edit.py film5` (S4 at 1.2x). Files: `music_store_intro.mp4`, `costume_shop_intro.mp4`.
+- In game: `MapHub.Enter` plays the shop's film when its node is not completed yet, then opens the shop. The Costume Shop node now opens its stage screen (CostumeStorePanel) on the map, as the art hand-off asked, instead of the old walkable room.
+- Spend: 9,934 → 7,133 Tapies (2,801 used).
