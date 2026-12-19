@@ -44,13 +44,28 @@ public class PaperType : MonoBehaviour
     {
         Body = LocalizationFonts.UsesLocalizedFace ? LocalizationFonts.ForLanguage(Loc.Language)
             : Resources.Load<Font>("Art/Fonts/Fredoka-SemiBold");
-        Display = LocalizationFonts.UsesLocalizedFace ? Body : Resources.Load<Font>("Art/Fonts/LuckiestGuy-Regular");
+        // Titles: Luckiest Guy has Latin letters only, so each other script has its own chunky face
+        // (Resources/Art/Fonts/Display); the reading face only if that file is missing
+        Display = LocalizationFonts.UsesLocalizedFace ? Resources.Load<Font>("Art/Fonts/Display/" + DisplayFace(Loc.Language))
+            : Resources.Load<Font>("Art/Fonts/LuckiestGuy-Regular");
+        if (Display == null) Display = Body;
         if (Body != null) ownedLegacy.Add(Body);
         if (Display != null) ownedLegacy.Add(Display);
         bodyTmp = displayTmp = null;
         titleMaterial = null;
         titles.Clear();
         if (instance != null) { instance.done.Clear(); instance.pending.Clear(); instance.nextScan = 0f; }
+    }
+
+    static string DisplayFace(string language)
+    {
+        switch (language)
+        {
+            case "schinese": return "ZCOOLKuaiLe-Regular";
+            case "tchinese": case "japanese": return "MochiyPopOne-Regular";
+            case "koreana": return "BlackHanSans-Regular";
+            default: return "RussoOne-Regular";   // russian, ukrainian, turkish
+        }
     }
 
     static TMP_FontAsset Tmp(Font font, TMP_FontAsset fallback)

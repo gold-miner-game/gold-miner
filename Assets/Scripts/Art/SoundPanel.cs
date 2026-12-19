@@ -359,12 +359,12 @@ public class SoundPanel : MonoBehaviour
         return y + 4f;
     }
 
-    // The card's title. Latin languages have the chunky hand-cut display face (Luckiest Guy); the others
-    // (CJK, Cyrillic, Turkish) only have the plain reading face, so there the lettering is cut out of paper
-    // by hand: heavier strokes, a cream paper edge round each letter and a dark felt shadow under it.
+    // The card's title, in the language's chunky title face (PaperType.Display). Should that face be
+    // missing (only the plain reading face left), the lettering is cut out of paper by hand instead:
+    // heavier strokes, a cream paper edge round each letter and a dark felt shadow under it.
     void CutPaperTitle(Rect r, string text)
     {
-        if (!LocalizationFonts.UsesLocalizedFace) { GUI.Label(r, text, title); return; }
+        if (PaperType.Display != PaperType.Body) { GUI.Label(r, text, title); return; }   // a real title face: set like English
         if (Event.current.type != EventType.Repaint) return;
         Color was = title.normal.textColor;
         int size = title.fontSize;

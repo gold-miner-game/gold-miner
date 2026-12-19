@@ -1,0 +1,23 @@
+fileFormatVersion: 2
+guid: 9b8b9990bdb44b638bf5980a0b48ba66
+TrueTypeFontImporter:
+  externalObjects: {}
+  serializedVersion: 4
+  fontSize: 16
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontNames:
+  - Mochiy Pop One
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: acae9590fc877214897773b290c870a1, type: 3}
+  - {fileID: 12800000, guid: 978d5b09bf88a9e4382fb575ee67edd8, type: 3}
+  customCharacters: 
+  fontRenderingMode: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

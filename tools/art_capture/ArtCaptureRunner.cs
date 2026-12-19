@@ -542,7 +542,7 @@ public class ArtCaptureRunner : MonoBehaviour
                 var soundCard = FindFirstObjectByType<SoundPanel>();
                 typeof(SoundPanel).GetField("controlsScroll", Private)?.SetValue(soundCard, new Vector2(0f, 99999f));
                 break;
-            case "eng": case "german": case "russian": case "schinese":   // switch the capture build's language (kept for later entries)
+            case "eng": case "german": case "russian": case "schinese": case "tchinese": case "japanese": case "koreana": case "ukrainian": case "turkish":   // switch the capture build's language (kept for later entries)
                 Loc.SetLanguage(action);
                 break;
             case "autolang": Loc.UseAutomaticLanguage(); break;
