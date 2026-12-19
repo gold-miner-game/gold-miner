@@ -212,3 +212,38 @@ miner types, so retuning a level updates the chart. A page stays a silhouette un
   The other languages show English until they are translated. The Launcher and Builder already have names in
   `levels.new_enemy_*`, which may be worth matching.
 - **Capture tool:** the `languagepage` step is gone (its menu page was removed), as gameplay asked.
+
+## Proposal: the Needle Meowmeow as a trapper (design, 2026-12-19)
+
+**Why change the plan:** the Needle's planned attack (wind up, sprint, stab, then leave red thread across the floor)
+repeats two enemies we already have. The sprint-and-stab is the Brawler's dash again, and a thread line across
+the floor reads like the Builder's wall. The user's idea: it uses its needle and thread to set **traps**. No other
+enemy prepares the ground ahead of time. The Builder reacts to where you are now; the Needle bets on where you
+will go.
+
+**The rule (art's proposal; every number is gameplay's call):**
+- **It sews snares.** It walks to a choke on a way into the gold (`MapAnalysis` already finds these and their
+  ambush spots), kneels, and sews a snare there: a ring of red running stitch about 1 unit across, held down by
+  pins. That takes about 1 s, it keeps at most about 3 snares at once (the oldest one comes undone), and then it
+  slips back into cover.
+- **A snare is always visible.** It is never hidden; you can see the stitches from the moment it starts. It does
+  not block movement: you can walk round it, so it is never a wall.
+- **Stepping in snags you.** The thread pulls tight round the pig's feet. You stop for about 1.2 s and lose no
+  life. **J cuts the thread** and frees you at once (the shared rope cut: thread is rope), and the snare is used up.
+- **Then it strikes.** If the Needle is within sprint range of a snagged pig, it winds up (its red stitch line
+  marches out along the path), sprints and stabs. Only the stab costs a life. So the Needle's dash only ever goes
+  at a pig that is caught, unlike the Brawler, which dashes at you anywhere. If you cut free before the stab
+  lands, it misses and gets **stuck**: its needle is in the floor and its thread tangled, which is your opening.
+- **Avoidable (risk rule):** the snare is visible, the hold is short, J frees you, and the stab is telegraphed.
+  While snagged, other enemies' shots still need their own telegraph to land, so a snare plus a Red Round is a
+  real threat, but one you can read.
+- **Weak up close:** low HP (2), and it flees when the pig comes near, because it is a trapper, not a fighter.
+
+**Art (mine), mostly built:** the prefab's poses already fit. Windup becomes kneeling to sew, Stab is the hit,
+Stuck is the miss, Hit and Prowl stay as they are. New art when this lands: the snare (a red stitch ring with
+pin heads, drawn in stitches as it is sewn), the thread wrapped round the snagged pig's feet, and the thread
+snapping on a J cut. Gameplay only needs to expose a snare's position and state (sewing / armed / sprung /
+cut) and the snagged player (for example `NeedleSnare.Active` and `PlayerCharacter.SnaredBy`).
+
+**Archive:** once it is in play, it gets an Enemy Archive page with its own axes, Snares (most at once) and
+Snag time.

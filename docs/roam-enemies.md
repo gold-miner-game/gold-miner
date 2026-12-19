@@ -77,6 +77,11 @@ the loader's own `AddGoldRound`.
 
 ## Needle Meowmeow: the sprint-stab cat (look and prefab built, gameplay not written)
 
+> **Proposed redesign (2026-12-19):** a trapper that sews visible thread snares at chokes on the way to the gold,
+> and only sprints and stabs at a pig a snare has caught. This avoids repeating the Brawler's dash and the
+> Builder's walls. See "Proposal: the Needle Meowmeow as a trapper" in `docs/art-requests-gameplay.md`. The poses
+> below carry over (Windup becomes sewing); the snare art is added once gameplay builds it.
+
 ![needle sheet](images/roam-enemies/needle_design_sheet.png)
 
 A lean, long-legged felt fencer cat in a red bandit mask. Its rapier is a giant steel sewing needle on
