@@ -4,9 +4,9 @@ flying needle, the planted trap, the wrist pincushion, the felt decoys and the t
 Rule: the cat's own needle and thread are the source of truth (the user, 2026-12-19). So
   - the needle is the one in the cat's painting (docs/images/roam-enemies/needle_hit.png), cut out
     once into needle_src.png here: steel, long and thin, a big oval eye;
-  - thread is never a painted texture: it is drawn at runtime exactly like the cat's thread
-    (NeedleMeowmeowArt: threadColor 0.85,0.12,0.12, line width 0.07, the Fx/Stitch dashes). Painted
-    thread bits below are recoloured to that red so they match the line next to them.
+  - thread is never a painted texture: NeedleTrapArt draws every bit of it (trail, ring, snare, snap) as a
+    hairline in the crimson of the thread painted in the cat's pictures (152,40,46; 2-3 px in a 576 px pose).
+    Meshy's thread pieces (m11 snare, m12 snap) were thick wool yarn, several times the cat's thread: dropped.
   - Meshy's felt decoys (meshy/m01-m06) were rejected: mustard felt gold and a pink heart read as fake
     at a glance, and a disguise has to pass a glance. The decoys are the game's own treasure sprites
     with three small tells added: a dark running stitch inset along the edge, a red thread tail, and
@@ -18,8 +18,6 @@ Sources: docs/images/roam-enemies/needle_traps/ (Meshy Agent, gpt-image-2-5-flar
                      at play size, so NeedleMeowmeowArt draws the count with the cat's own needle instead)
     m22              needle upright in a torn paper dent   -> Fx/NeedlePlanted
     m18              cream/grey felt poof                  -> Fx/FeltPoof
-    m12              snapped thread                        -> Fx/ThreadSnap
-    m11              figure-eight snare loop               -> Fx/ThreadSnare
     needle_src.png   the cat's needle                      -> Fx/NeedleFly (horizontal, tip right)
 Usage: python tools/art/make_needle_traps.py   (from the repo root)
 """
@@ -33,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "docs/images/roam-enemies/needle_traps"
 ART = ROOT / "Assets/Resources/Art"
 META = ART / "Fx/Sparkle.png.meta"
-THREAD = np.array([217, 31, 31], np.float32)   # NeedleMeowmeowArt.threadColor
+THREAD = np.array([152, 40, 46], np.float32)   # the thread painted in the cat's pictures (NeedleTrapArt.threadColor)
 INK = (52, 34, 26)
 
 
@@ -75,17 +73,6 @@ def key_white(name, floor=168, sat=22, holes=False):
     alpha = cv2.GaussianBlur(alpha, (3, 3), 0)
     alpha[alpha < 12] = 0
     return Image.fromarray(np.dstack([out.clip(0, 255).astype(np.uint8), alpha.astype(np.uint8)]), "RGBA")
-
-
-def recolor_thread(img):
-    """Pull every strongly red pixel onto the cat's thread red, keeping its light and shade."""
-    a = np.array(img).astype(np.float32)
-    r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    red = (r > 90) & (r > g * 1.6) & (r > b * 1.6)
-    lum = (0.3 * r + 0.59 * g + 0.11 * b) / (0.3 * THREAD[0] + 0.59 * THREAD[1] + 0.11 * THREAD[2])
-    for c in range(3):
-        a[..., c] = np.where(red, np.clip(THREAD[c] * np.clip(lum, 0.45, 1.35), 0, 255), a[..., c])
-    return Image.fromarray(a.astype(np.uint8), "RGBA")
 
 
 def needle_fly():
@@ -148,8 +135,6 @@ def main():
     write(key_white("m07.png", 118, 48), "Fx/Pincushion_0", 256)
     write(key_white("m22.png", 150, 30), "Fx/NeedlePlanted", 256)
     write(key_white("m18.png"), "Fx/FeltPoof", 256)
-    write(recolor_thread(key_white("m12.png", 118, 48, True)), "Fx/ThreadSnap", 256)
-    write(recolor_thread(key_white("m11.png", 118, 48, True)), "Fx/ThreadSnare", 256)
     decoy("GoldSmall", "Objects/Decoy_GoldSmall", (0.72, 0.70))
     decoy("GoldMedium", "Objects/Decoy_GoldMedium", (0.74, 0.72))
     decoy("GoldLarge", "Objects/Decoy_GoldLarge", (0.76, 0.70))

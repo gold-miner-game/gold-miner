@@ -20,7 +20,7 @@ public class PaperFx : MonoBehaviour
     static readonly Color[] KickDust = { new Color(0.9f, 0.8f, 0.64f), new Color(0.78f, 0.66f, 0.5f), new Color(0.96f, 0.9f, 0.78f) };
     static readonly Color[] Dust = { new Color(0.55f, 0.42f, 0.32f), new Color(0.42f, 0.32f, 0.24f), new Color(0.68f, 0.58f, 0.48f) };
     static readonly Color[] StoneCrumbs = { new Color(0.62f, 0.6f, 0.58f), new Color(0.45f, 0.43f, 0.42f), new Color(0.78f, 0.76f, 0.72f) };
-    static readonly float[] CatchPoses = { 0.35f, 1f, 1f, 0.55f };   // one scale per pose on twos
+    static readonly float[] CatchPoses = { 0.3f, 1f, 0.6f, 0.2f };   // the twinkle: pops up, then shrinks away
 
     enum Kind { Flake, Ring, Catch, Strip }
 
@@ -219,23 +219,59 @@ public class PaperFx : MonoBehaviour
                 break;
             case Kind.Catch:
                 int pose = Mathf.Clamp(StopMotion.Frame - b.bornFrame, 0, CatchPoses.Length - 1);
-                t.SetPositionAndRotation(b.at, Quaternion.Euler(0f, 0f, b.angle));
+                t.SetPositionAndRotation(b.at, Quaternion.Euler(0f, 0f, b.angle + pose * 15f));   // turns a little as it pops
                 t.localScale = Vector3.one * b.size * CatchPoses[pose];
                 b.look.color = b.color;
                 break;
         }
     }
 
-    // The collectible shimmer: every treasure and heart on the floor catches the light on its own clock, every
-    // 2-3.5 s from a random start, so each one keeps saying "pick me up" in both modes, never all at once. Frozen
-    // pieces and pieces in a claw don't; a Needle decoy never does (it isn't a collectible).
+    // The collectible shine, the way games usually mark a pickup: every treasure and heart on the floor, on its own
+    // clock (every 2-3.5 s from a random start, so never all at once), has a band of light sweep across it, clipped
+    // to its own outline like light running over gold foil, and as the band passes the top a small four-point
+    // twinkle pops at the edge (grows, turns a little, shrinks). Both step on the stop-motion beat. Subtle by design:
+    // small and brief, never a white blob over the piece. Frozen pieces and pieces in a claw don't shine; a Needle
+    // decoy never does (it isn't a collectible), which is one of its tells.
     readonly Dictionary<int, float> nextGlint = new Dictionary<int, float>();
     readonly List<SpriteRenderer> glinters = new List<SpriteRenderer>();
     float nextGlintScan;
 
+    class Sweep
+    {
+        public GameObject root;
+        public SpriteMask mask;
+        public SpriteRenderer band, target;
+        public float born;
+        public bool twinkled;
+        public Color tint;
+        public int order;
+    }
+    readonly List<Sweep> sweeps = new List<Sweep>();
+    readonly Stack<Sweep> sweepPool = new Stack<Sweep>();
+    Sprite bandArt;
+    int nextBandOrder;
+    const float SweepTime = 0.5f;          // seconds the band takes to cross (4 poses at 8 a second)
+    const float SweepAngle = -28f;         // the band leans like a light from the top left
+
+    static Sprite MakeBand()
+    {
+        // a soft vertical stripe: bright core, feathered edges, 1 unit wide and 1 tall
+        const int w = 32, h = 32;   // square, so the sprite is 1 x 1 unit and its scale is its size
+        var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+        for (int x = 0; x < w; x++)
+        {
+            float d = Mathf.Abs((x + 0.5f) / w - 0.5f) * 2f;
+            float a = Mathf.Clamp01(1f - d);
+            a = a * a * (3f - 2f * a);
+            for (int y = 0; y < h; y++) tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+        }
+        tex.Apply();
+        return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), w);
+    }
+
     void CatchLight()
     {
-        if (sparkle == null) return;
+        UpdateSweeps();
         if (Time.time >= nextGlintScan)
         {
             nextGlintScan = Time.time + 0.5f;
@@ -248,21 +284,100 @@ public class PaperFx : MonoBehaviour
         Camera cam = Camera.main;
         foreach (SpriteRenderer look in glinters)
         {
-            if (look == null || !look.enabled || !look.isVisible) continue;
+            if (look == null || !look.enabled || !look.isVisible || look.sprite == null) continue;
             int id = look.GetInstanceID();
             if (!nextGlint.TryGetValue(id, out float due)) { nextGlint[id] = Time.time + ArtLibrary.Range(0.2f, 3f); continue; }
             if (Time.time < due) continue;
             nextGlint[id] = Time.time + ArtLibrary.Range(2f, 3.5f);
             if (cam != null && !cam.pixelRect.Contains(cam.WorldToScreenPoint(look.bounds.center))) continue;
-            Bounds b = look.bounds;
-            Vector3 at = b.center + new Vector3(b.extents.x * ArtLibrary.Range(-0.45f, 0.2f), b.extents.y * ArtLibrary.Range(0.1f, 0.5f), 0f);
             Treasure tr = look.GetComponent<Treasure>();
-            Color tint = tr != null && tr.type == TreasureType.Diamond ? new Color(0.88f, 0.97f, 1f)
-                       : tr == null ? new Color(1f, 0.9f, 0.92f) : new Color(1f, 0.97f, 0.82f);
-            // its rays reach past the piece at the brightest pose (the star's core is small), so it reads across the field
-            Bit c = Spawn(Kind.Catch, sparkle, at, Vector3.zero, 0f, CatchPoses.Length / StopMotion.Pose, Mathf.Max(1.0f, b.size.y * 3f), 0f, tint, 401);   // over the floor's pieces, like the other effects (400)
-            c.look.sortingLayerID = look.sortingLayerID;
-            c.angle = ArtLibrary.Range(0, 2) * 45f;
+            Color tint = tr != null && tr.type == TreasureType.Diamond ? new Color(0.9f, 0.98f, 1f, 0.85f)
+                       : tr == null ? new Color(1f, 0.88f, 0.9f, 0.55f) : new Color(1f, 0.96f, 0.8f, 0.8f);   // felt heart: a softer sheen
+            StartSweep(look, tint);
+        }
+    }
+
+    void StartSweep(SpriteRenderer target, Color tint)
+    {
+        if (bandArt == null) bandArt = MakeBand();
+        Sweep w = sweepPool.Count > 0 ? sweepPool.Pop() : null;
+        if (w == null || w.root == null)
+        {
+            w = new Sweep { root = new GameObject("Shine") };
+            w.mask = w.root.AddComponent<SpriteMask>();
+            w.mask.isCustomRangeActive = true;
+            var b = new GameObject("Band");
+            b.transform.SetParent(w.root.transform, false);
+            w.band = b.AddComponent<SpriteRenderer>();
+            w.band.sprite = bandArt;
+            w.band.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+            if (glowMaterial != null) w.band.sharedMaterial = glowMaterial;
+        }
+        w.root.SetActive(true);
+        // the mask is the piece itself: same sprite, same place and size, following it while the band crosses
+        w.root.transform.SetParent(target.transform, false);
+        w.root.transform.localPosition = Vector3.zero;
+        w.root.transform.localRotation = Quaternion.identity;
+        w.root.transform.localScale = Vector3.one;
+        w.mask.sprite = target.sprite;
+        w.mask.alphaCutoff = 0.5f;
+        // each shine gets its own sorting slot over the piece, and its mask clips only that slot, so two shines
+        // side by side never cut each other
+        w.order = target.sortingOrder + 1 + (nextBandOrder++ % 40);
+        w.mask.frontSortingLayerID = w.mask.backSortingLayerID = target.sortingLayerID;
+        w.mask.frontSortingOrder = w.order;
+        w.mask.backSortingOrder = w.order - 1;
+        w.band.sortingLayerID = target.sortingLayerID;
+        w.band.sortingOrder = w.order;
+        w.target = target;
+        w.tint = tint;
+        w.born = Time.time;
+        w.twinkled = false;
+        sweeps.Add(w);
+        PoseSweep(w);
+    }
+
+    void UpdateSweeps()
+    {
+        for (int i = sweeps.Count - 1; i >= 0; i--)
+        {
+            Sweep w = sweeps[i];
+            float t = Time.time - w.born;
+            if (w.root == null) { sweeps.RemoveAt(i); continue; }
+            if (w.target == null || t >= SweepTime || !w.target.enabled)
+            {
+                w.root.transform.SetParent(transform, false);
+                w.root.SetActive(false);
+                sweepPool.Push(w);
+                sweeps.RemoveAt(i);
+                continue;
+            }
+            PoseSweep(w);
+        }
+    }
+
+    void PoseSweep(Sweep w)
+    {
+        // held poses: the band jumps across in 4 steps, as a stop-motion light would
+        float k = StopMotion.Snap(Time.time - w.born, StopMotion.Pose) / SweepTime;
+        Vector2 size = w.target.sprite.bounds.size;   // local units of the piece
+        float reach = (size.x + size.y) * 0.5f;
+        Vector2 dir = new Vector2(1f, 0.35f).normalized;   // crosses left to right, rising a little
+        Vector2 at = (Vector2)w.target.sprite.bounds.center + dir * Mathf.Lerp(-0.75f, 0.75f, k) * reach;
+        Transform bt = w.band.transform;
+        bt.localPosition = new Vector3(at.x, at.y, 0f);
+        bt.localRotation = Quaternion.Euler(0f, 0f, SweepAngle);
+        bt.localScale = new Vector3(reach * 0.22f, reach * 2.2f, 1f);
+        w.band.color = w.tint;
+        // the twinkle, once, as the band passes the piece's upper right
+        if (!w.twinkled && k >= 0.5f && sparkle != null)
+        {
+            w.twinkled = true;
+            Bounds b = w.target.bounds;
+            Vector3 tip = b.center + new Vector3(b.extents.x * 0.45f, b.extents.y * 0.55f, 0f);
+            Bit c = Spawn(Kind.Catch, sparkle, tip, Vector3.zero, 0f, CatchPoses.Length / StopMotion.Pose,
+                Mathf.Clamp(b.size.y * 1.5f, 0.5f, 1.0f), 0f, new Color(w.tint.r, w.tint.g, w.tint.b, 1f), 401);
+            c.angle = ArtLibrary.Range(0, 2) * 22f;
             Pose(c);
         }
     }

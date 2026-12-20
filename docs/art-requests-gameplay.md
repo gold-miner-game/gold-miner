@@ -294,16 +294,16 @@ needle is). It never moves itself.
 - `Cut()`: unpicked, cut free, or blasted. The thread snaps with a puff; `Done` turns true about 0.55 s later,
   then destroy the object.
 
-**The fakes never shimmer.** The collectible sparkle (`PaperFx.CatchLight`) only scans `Treasure.Active` and
+**The fakes never shine.** The collectible shine (`PaperFx.CatchLight`: a light sweep and a small twinkle) only scans `Treasure.Active` and
 `LifePickup`, so keep decoys out of both. Real pickups boil with the stop-motion light; the fakes don't. Both
 are tells the player can learn.
 
 **The ammo: `NeedleMeowmeowArt.needles`** = 0..3 shows the felt tomato pincushion on its hip with that many
 of the cat's own needles fanned out of it; -1 hides it.
 
-**The needle and thread match the cat's own:** the flying needle is cut from the cat's painting, and all thread
-is the cat's red (`threadColor`), width and stitch dashes. Sprites: `Fx/NeedleFly`, `Fx/NeedlePlanted`,
-`Fx/Pincushion_0`, `Fx/FeltPoof`, `Fx/ThreadSnap`, `Fx/ThreadSnare`, `Objects/Decoy_*`
+**The needle and thread match the cat's own:** the flying needle is cut from the cat's painting, and all trap
+thread (trail, stitch ring, snare, snap) is drawn as a hairline in the crimson of the thread painted in the cat's
+pictures. Sprites: `Fx/NeedleFly`, `Fx/NeedlePlanted`, `Fx/Pincushion_0`, `Fx/FeltPoof`, `Objects/Decoy_*`
 (made by `tools/art/make_needle_traps.py`).
 
 **Review it:** the capture action `needletraps` (world map) lays out real pickups beside their decoys, each

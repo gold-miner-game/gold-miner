@@ -5,8 +5,8 @@ using UnityEngine;
 // Look only: gameplay (Butian) owns when a needle flies, plants, catches and is cut, and calls this.
 //
 // The cat's own needle and thread are the source of truth, so a trap is drawn from the same pieces:
-// the needle cut from the cat's painting (Fx/NeedleFly), and thread in NeedleMeowmeowArt's red, as a
-// LineRenderer of the same width and the same Fx/Stitch dashes as its wind-up line.
+// the needle cut from the cat's painting (Fx/NeedleFly), and every bit of thread (trail, stitch ring, snare,
+// snap) a hairline in the crimson painted in its pictures: its painted thread, not a rope.
 //
 // How a gameplay script drives it (it never moves the root; place the root where the needle is):
 //   art.Fly(direction)            the needle in flight, a red thread trailing behind it
@@ -33,7 +33,8 @@ public class NeedleTrapArt : MonoBehaviour
     public Vector2 flyDirection = Vector2.right;
 
     [Header("Look")]
-    public Color threadColor = new Color(0.85f, 0.12f, 0.12f);   // NeedleMeowmeowArt.threadColor
+    [Tooltip("The crimson of the thread painted in the cat's own pictures (sampled from Needle_Prowl)")]
+    public Color threadColor = new Color(0.6f, 0.16f, 0.18f);
     [Tooltip("World radius of the stitch ring")]
     public float ringRadius = 0.42f;
     [Tooltip("Seconds between the decoy's blinks back to the trap")]
@@ -51,13 +52,15 @@ public class NeedleTrapArt : MonoBehaviour
     // world sizes, matched to the cat: its needle is about 1.0 unit long in the prowl pose
     const float NeedleLength = 0.62f;     // a thrown needle, a little shorter than the one it fences with
     const float PlantedSize = 0.52f;      // the needle and its torn dent, tinted into the floor
-    const float SnareSize = 0.5f;
     const float PoofSize = 0.6f;
-    const int RingStitches = 14;
-    static readonly Vector2 StitchSize = new Vector2(0.17f, 0.07f);   // a touch smaller than the wind-up's
+    const int RingStitches = 22;   // a dense running stitch, so the thin ring still reads as a line
+    // The cat's painted thread is a hairline (2-3 px in its 576 px poses, about 0.01 units): the trap's thread is
+    // as thin as still reads on screen, so it is the same thread, not a rope
+    const float ThreadWidth = 0.03f;   // a hair over the painted one: the ring sits on the dark floor, not on the cat's cream outline
+    static readonly Vector2 StitchSize = new Vector2(0.09f, ThreadWidth);
 
-    SpriteRenderer needle, planted, decoyLook, snare, snap, poof;
-    LineRenderer tail;
+    SpriteRenderer needle, planted, decoyLook, poof;
+    LineRenderer tail, snare, snapA, snapB;
     readonly List<SpriteRenderer> ring = new List<SpriteRenderer>();
     readonly List<Vector3> trail = new List<Vector3>();
     Sprite stitchArt;
@@ -110,25 +113,40 @@ public class NeedleTrapArt : MonoBehaviour
         planted.color = new Color(0.7f, 0.58f, 0.5f);   // the torn dent takes the mine floor's colour; the steel stays readable
         decoyLook = Part("Decoy", null, 0f, 1);
         needle = Part("Needle", "Fx/NeedleFly", NeedleLength, 3);
-        snare = Part("Snare", "Fx/ThreadSnare", SnareSize, 3);
-        snap = Part("Snap", "Fx/ThreadSnap", 0.55f, 3);
         poof = Part("Poof", "Fx/FeltPoof", PoofSize, 4);
+        tail = Thread("Tail", 2);
+        snare = Thread("Snare", 3);
+        snapA = Thread("SnapA", 3);
+        snapB = Thread("SnapB", 3);
+    }
 
-        Transform t = transform.Find("Tail");
-        if (t == null) { t = new GameObject("Tail").transform; t.SetParent(transform, false); }
-        tail = t.GetComponent<LineRenderer>();
-        if (tail == null)
+    // every bit of thread is a line of the same hairline width and crimson
+    LineRenderer Thread(string name, int order)
+    {
+        Transform t = transform.Find(name);
+        if (t == null) { t = new GameObject(name).transform; t.SetParent(transform, false); }
+        var line = t.GetComponent<LineRenderer>();
+        if (line == null)
         {
-            tail = t.gameObject.AddComponent<LineRenderer>();
-            tail.useWorldSpace = true;
-            tail.widthMultiplier = 0.07f;   // the cat's thread width
-            tail.numCapVertices = 2;
-            tail.sortingOrder = 2;
-            tail.alignment = LineAlignment.TransformZ;
-            tail.material = new Material(Shader.Find("Sprites/Default"));
-            ArtLibrary.Twine(tail, 9f, true);
+            line = t.gameObject.AddComponent<LineRenderer>();
+            line.useWorldSpace = true;
+            line.widthMultiplier = ThreadWidth;
+            line.numCapVertices = 1;
+            line.numCornerVertices = 1;
+            line.sortingOrder = order;
+            line.alignment = LineAlignment.TransformZ;
+            line.material = new Material(Shader.Find("Sprites/Default"));
         }
-        tail.positionCount = 0;
+        line.positionCount = 0;
+        return line;
+    }
+
+    static void Lay(LineRenderer line, Vector3[] pts, Color c)
+    {
+        int n = pts == null ? 0 : pts.Length;
+        if (line.positionCount != n) line.positionCount = n;
+        for (int i = 0; i < n; i++) line.SetPosition(i, pts[i]);
+        line.startColor = line.endColor = c;
     }
 
     void LateUpdate()
@@ -192,12 +210,34 @@ public class NeedleTrapArt : MonoBehaviour
 
         DrawRing(trapShown, beat);
 
-        snare.enabled = sprung;
-        if (sprung && beat)   // a little tug on the beat, as the pig struggles
-            snare.transform.localRotation = Quaternion.Euler(0f, 0f, ((StopMotion.Frame & 1) == 0 ? 6f : -6f));
+        // sprung: the thread wraps the pig's feet in a figure eight, pulling tighter and looser on the beat
+        if (sprung)
+        {
+            if (beat || snare.positionCount == 0)
+            {
+                float tug = (StopMotion.Frame & 1) == 0 ? 1f : 0.86f;
+                var pts = new Vector3[25];
+                for (int i = 0; i < pts.Length; i++)
+                {
+                    float a = i / (float)(pts.Length - 1) * Mathf.PI * 2f;
+                    pts[i] = transform.position + new Vector3(Mathf.Cos(a) * 0.2f * tug, Mathf.Sin(2f * a) * 0.07f, 0f);
+                }
+                Lay(snare, pts, threadColor);
+            }
+        }
+        else if (snare.positionCount > 0) snare.positionCount = 0;
 
-        snap.enabled = cut && t < 0.5f;
-        if (snap.enabled) snap.transform.localScale = Vector3.one * (0.55f / Mathf.Max(0.001f, snap.sprite.bounds.size.x)) * (1f + StopMotion.Snap(t, StopMotion.Pose) * 0.8f);
+        // cut: the thread snaps, two frayed ends springing apart and fading
+        if (cut && t < 0.5f)
+        {
+            float k = StopMotion.Snap(t, StopMotion.Pose) / 0.5f;
+            float d = 0.03f + k * 0.12f;
+            Color c = threadColor; c.a = 1f - k;
+            Vector3 o = transform.position;
+            Lay(snapA, new[] { o + new Vector3(-0.3f - d, -0.02f), o + new Vector3(-0.15f - d, 0.03f), o + new Vector3(-d, 0f), o + new Vector3(-d + 0.02f, 0.04f + k * 0.05f) }, c);
+            Lay(snapB, new[] { o + new Vector3(0.3f + d, 0.02f), o + new Vector3(0.15f + d, -0.03f), o + new Vector3(d, 0f), o + new Vector3(d - 0.02f, -0.04f - k * 0.05f) }, c);
+        }
+        else { snapA.positionCount = 0; snapB.positionCount = 0; }
 
         float pt = poofAt >= 0f ? StopMotion.Snap(Time.time - poofAt, StopMotion.Pose) : 99f;
         poof.enabled = pt < 0.35f;
