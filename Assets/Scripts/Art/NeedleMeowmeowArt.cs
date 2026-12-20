@@ -32,6 +32,8 @@ public class NeedleMeowmeowArt : MonoBehaviour
     public Vector2 aim = Vector2.right;
     [Tooltip("World units the wind-up's stitched line reaches: set it to the sprint distance")]
     public float telegraphLength = 4f;
+    [Tooltip("Needles left in the wrist pincushion (0..3), the hunter's visible ammo. -1 hides it (the old fencer)")]
+    public int needles = -1;
 
     [Header("Look")]
     public Sprite prowl, windup, dash, stab, stuck, hit;
@@ -46,6 +48,9 @@ public class NeedleMeowmeowArt : MonoBehaviour
     public bool previewCycle;
 
     SpriteRenderer body;
+    SpriteRenderer pincushion;
+    Sprite cushionArt, needleArt;
+    readonly SpriteRenderer[] ammo = new SpriteRenderer[3];
     LineRenderer thread;
     Transform telegraph;
     readonly List<SpriteRenderer> stitches = new List<SpriteRenderer>();
@@ -98,6 +103,11 @@ public class NeedleMeowmeowArt : MonoBehaviour
 
         telegraph = transform.Find("Telegraph");
         if (telegraph == null) { telegraph = new GameObject("Telegraph").transform; telegraph.SetParent(transform, false); }
+
+        Transform pc = b.Find("Pincushion");
+        if (pc == null) { pc = new GameObject("Pincushion").transform; pc.SetParent(b, false); }
+        pincushion = pc.GetComponent<SpriteRenderer>();
+        if (pincushion == null) { pincushion = pc.gameObject.AddComponent<SpriteRenderer>(); pincushion.sortingOrder = 3; pincushion.enabled = false; }
     }
 
     public void LoadMissingSprites()
@@ -109,6 +119,60 @@ public class NeedleMeowmeowArt : MonoBehaviour
         if (stuck == null) stuck = ArtLibrary.Get("Enemies/Needle_Stuck");
         if (hit == null) hit = ArtLibrary.Get("Enemies/Needle_Hit");
         if (body != null && body.sprite == null) body.sprite = prowl;
+        if (cushionArt == null) cushionArt = ArtLibrary.Get("Fx/Pincushion_0");
+        if (needleArt == null) needleArt = ArtLibrary.Get("Fx/NeedleFly");
+    }
+
+    // The hunter's ammo: a felt tomato pincushion on the hip with 0..3 needles in it. Where the hip is in
+    // each pose picture (576 px frames, pixels from the top left), so it rides the body as it moves
+    static readonly Vector2[] Hip = { new Vector2(205, 330), new Vector2(240, 270), new Vector2(240, 270),
+                                      new Vector2(200, 350), new Vector2(220, 370), new Vector2(230, 330) };
+    const float CushionSize = 0.34f;   // world units tall
+
+    // The painted needles in Pincushion_1..3 vanish at play size, so the count is drawn: the empty cushion
+    // with 0..3 of the cat's own needles (Fx/NeedleFly) fanned out of the top, thickened to read
+    static readonly float[] AmmoAngle = { 90f, 62f, 118f };
+    const float AmmoLength = 0.32f, AmmoThick = 1.5f;
+
+    void DrawPincushion(bool left)
+    {
+        if (pincushion == null) return;
+        int n = Mathf.Clamp(needles, -1, 3);
+        bool on = n >= 0 && cushionArt != null;
+        pincushion.enabled = on;
+        for (int i = 0; i < 3; i++)
+        {
+            if (ammo[i] == null && needleArt != null && on)
+            {
+                var go = new GameObject("Needle" + i);
+                go.transform.SetParent(pincushion.transform, false);
+                ammo[i] = go.AddComponent<SpriteRenderer>();
+                ammo[i].sprite = needleArt;
+                ammo[i].sortingOrder = pincushion.sortingOrder + 1;   // over the cushion and body, so the count always reads
+            }
+            if (ammo[i] != null) ammo[i].enabled = on && i < n;
+        }
+        if (!on) return;
+        pincushion.sprite = cushionArt;
+        Vector2 px = Hip[(int)pose];
+        float x = (px.x - 288f) / 256f, y = (288f - px.y) / 256f;
+        pincushion.transform.localPosition = new Vector3(left ? -x : x, y, 0f);
+        pincushion.flipX = left;
+        Vector2 cs = cushionArt.bounds.size;
+        float k = CushionSize / BodyScale / Mathf.Max(0.001f, cs.y);
+        pincushion.transform.localScale = Vector3.one * k;
+        if (needleArt == null) return;
+        Vector2 ns = needleArt.bounds.size;
+        for (int i = 0; i < n; i++)
+        {
+            // in the cushion's own units: the eye end sits in the felt, the shaft sticks up and out
+            float rad = AmmoAngle[i] * Mathf.Deg2Rad;
+            float len = AmmoLength / BodyScale / k;
+            Transform t = ammo[i].transform;
+            t.localPosition = new Vector3(Mathf.Cos(rad) * len * 0.5f * (left ? -1f : 1f), cs.y * 0.22f + Mathf.Sin(rad) * len * 0.5f, 0f);
+            t.localRotation = Quaternion.Euler(0f, 0f, left ? 180f - AmmoAngle[i] : AmmoAngle[i]);
+            t.localScale = new Vector3(len / ns.x, len / ns.x * AmmoThick, 1f);
+        }
     }
 
     void LateUpdate()
@@ -172,6 +236,7 @@ public class NeedleMeowmeowArt : MonoBehaviour
         else if (pose == Pose.Hit) offset.x = left ? 0.08f : -0.08f;   // thrown back from where it faces
         body.transform.localPosition = offset;
         body.transform.localRotation = Quaternion.Euler(0f, 0f, angle);
+        DrawPincushion(left);
         if (pose == Pose.Windup) MarchTelegraph(frame);
     }
 

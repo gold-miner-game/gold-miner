@@ -363,6 +363,55 @@ public class ArtCaptureRunner : MonoBehaviour
                     needle.previewCycle = true;
                 }
                 break;
+            case "fxprobe":   // log what the collectible sparkle sees (PaperFx.CatchLight's lists), to debug it
+                {
+                    var fx = GameObject.Find("Paper Fx")?.GetComponent<PaperFx>();
+                    var ft = typeof(PaperFx);
+                    var gl = fx != null ? ft.GetField("glinters", Private)?.GetValue(fx) as System.Collections.ICollection : null;
+                    var ng = fx != null ? ft.GetField("nextGlint", Private)?.GetValue(fx) as System.Collections.ICollection : null;
+                    var lv = fx != null ? ft.GetField("live", Private)?.GetValue(fx) as System.Collections.ICollection : null;
+                    var sp = fx != null ? ft.GetField("sparkle", Private)?.GetValue(fx) : null;
+                    int vis = 0, en = 0;
+                    foreach (Treasure t in Treasure.Active) { var r = t.GetComponent<SpriteRenderer>(); if (r != null) { if (r.isVisible) vis++; if (r.enabled) en++; } }
+                    Debug.Log($"ART_FXPROBE fx={(fx != null)} sparkle={(sp != null)} active={Treasure.Active.Count} enabled={en} visible={vis} glinters={gl?.Count} scheduled={ng?.Count} live={lv?.Count} time={Time.time:0.00}");
+                }
+                break;
+            case "needletraps":   // the hunter redesign's look: real pickups beside their felt decoys, the trap's states, the hip pincushion
+                {
+                    var ntMe = FindFirstObjectByType<PlayerCharacter>();
+                    if (ntMe == null) break;
+                    Vector3 ntO = ntMe.transform.position;
+                    var ntAnyTreasure = FindFirstObjectByType<Treasure>();
+                    Vector3 ntTs = ntAnyTreasure != null ? ntAnyTreasure.transform.lossyScale : Vector3.one * 0.5f;
+                    string[] ntReal = { "GoldMedium", "Diamond", "Heart" };
+                    var ntKinds = new[] { NeedleTrapArt.Decoy.GoldMedium, NeedleTrapArt.Decoy.Diamond, NeedleTrapArt.Decoy.Heart };
+                    for (int ntI = 0; ntI < 3; ntI++)
+                    {
+                        // top row: the real one, then its decoy (held disguised: no blink in the shot)
+                        var ntR = new GameObject("Real " + ntReal[ntI]).AddComponent<SpriteRenderer>();
+                        ntR.sprite = ArtLibrary.Get("Objects/" + ntReal[ntI]);
+                        ntR.transform.position = ntO + new Vector3(-3.6f + ntI * 2.0f, 0.95f, 0f);
+                        ntR.transform.localScale = ntTs;
+                        var ntD = new GameObject("Decoy " + ntReal[ntI]).AddComponent<NeedleTrapArt>();
+                        ntD.transform.position = ntO + new Vector3(-2.8f + ntI * 2.0f, 0.95f, 0f);
+                        ntD.revealEvery = 999f; ntD.revealFor = 0f;
+                        ntD.DisguiseAs(ntKinds[ntI], ntTs);
+                        ntD.Arm();
+                    }
+                    // bottom row: armed (revealed), half sewn, half unpicked, sprung, and one living its whole cycle
+                    var ntA1 = new GameObject("Trap armed").AddComponent<NeedleTrapArt>(); ntA1.transform.position = ntO + new Vector3(-3.6f, -0.9f, 0f); ntA1.Arm();
+                    var ntA2 = new GameObject("Trap sewing").AddComponent<NeedleTrapArt>(); ntA2.transform.position = ntO + new Vector3(-2.2f, -0.9f, 0f); ntA2.Plant(); ntA2.progress = 0.55f;
+                    var ntA3 = new GameObject("Trap unpicking").AddComponent<NeedleTrapArt>(); ntA3.transform.position = ntO + new Vector3(-0.8f, -0.9f, 0f); ntA3.Unpick(); ntA3.progress = 0.45f;
+                    var ntA4 = new GameObject("Trap sprung").AddComponent<NeedleTrapArt>(); ntA4.transform.position = ntO + new Vector3(0.6f, -0.9f, 0f); ntA4.Spring();
+                    var ntA5 = new GameObject("Trap cycle").AddComponent<NeedleTrapArt>(); ntA5.transform.position = ntO + new Vector3(2.0f, -0.9f, 0f);
+                    ntA5.DisguiseAs(NeedleTrapArt.Decoy.GoldSmall, ntTs); ntA5.previewCycle = true;
+                    // the hunter with two needles left, prowling (holds the pose), and one cycling its attack with three
+                    var ntC1 = new GameObject("Needle hunter").AddComponent<NeedleMeowmeowArt>();
+                    ntC1.transform.position = ntO + new Vector3(3.4f, 1.9f, 0f); ntC1.needles = 2; ntC1.Aim(Vector2.left);
+                    var ntC2 = new GameObject("Needle hunter cycle").AddComponent<NeedleMeowmeowArt>();
+                    ntC2.transform.position = ntO + new Vector3(3.6f, 0.1f, 0f); ntC2.needles = 3; ntC2.telegraphLength = 3f; ntC2.previewCycle = true;
+                }
+                break;
             case "round":   // roam: put the player a few steps from the nearest walking hook hole (Red Round / Gold Round) and wake it
                 var walkers = FindObjectsByType<RedEnemy>(FindObjectsSortMode.None);
                 var hero = FindFirstObjectByType<PlayerCharacter>();

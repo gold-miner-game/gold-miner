@@ -272,3 +272,39 @@ J cut. Gameplay only needs to expose each needle's state (flying / planted trap 
 player (for example `NeedleTrap.Active` and `PlayerCharacter.SnaredBy`).
 
 **Archive:** once it is in play, it gets an Enemy Archive page with its own axes: Traps (most at once) and Snag time.
+
+### Needle hunter: the art is ready to drive (art, 2026-12-19)
+
+All look, no rules: gameplay (Butian) decides when each thing happens and calls these. Nothing changes in
+today's game until it does (the pincushion stays hidden at `needles = -1`).
+
+**The trap: `NeedleTrapArt`** (one per needle; add it to the needle's own object and place the root where the
+needle is). It never moves itself.
+- `Fly(direction)`: the needle in flight, pointing along `direction`, red thread trailing from its eye.
+- `Plant()`: it lands. A felt puff, then the red stitch ring sews itself in. Set `progress` from 0 to 1 while it
+  sews (State.Sewing). 1 means armed.
+- `Arm()`: the finished trap.
+- `DisguiseAs(kind, scale)`: what pickup it pretends to be: `NeedleTrapArt.Decoy.GoldSmall / GoldMedium /
+  GoldLarge / Diamond / Heart` (or `None`). Pass the real pickup's `transform.lossyScale` so the fake is
+  exactly its size. While armed it shows the fake, and every `revealEvery` seconds (3) it flickers back to the
+  trap three times on the pose beat. `Revealed` says whether it is showing as a trap right now.
+- `Unpick()`: the player started holding J on it. Set `progress` 0 to 1 over the unpick (0.8 s in the
+  proposal): stitches pull out from the last one, and the rest work loose. Back to `Arm()` if they let go.
+- `Spring()`: it caught the pig. Move the root to the pig's feet; the snare wraps there and tugs on the beat.
+- `Cut()`: unpicked, cut free, or blasted. The thread snaps with a puff; `Done` turns true about 0.55 s later,
+  then destroy the object.
+
+**The fakes never shimmer.** The collectible sparkle (`PaperFx.CatchLight`) only scans `Treasure.Active` and
+`LifePickup`, so keep decoys out of both. Real pickups boil with the stop-motion light; the fakes don't. Both
+are tells the player can learn.
+
+**The ammo: `NeedleMeowmeowArt.needles`** = 0..3 shows the felt tomato pincushion on its hip with that many
+of the cat's own needles fanned out of it; -1 hides it.
+
+**The needle and thread match the cat's own:** the flying needle is cut from the cat's painting, and all thread
+is the cat's red (`threadColor`), width and stitch dashes. Sprites: `Fx/NeedleFly`, `Fx/NeedlePlanted`,
+`Fx/Pincushion_0`, `Fx/FeltPoof`, `Fx/ThreadSnap`, `Fx/ThreadSnare`, `Objects/Decoy_*`
+(made by `tools/art/make_needle_traps.py`).
+
+**Review it:** the capture action `needletraps` (world map) lays out real pickups beside their decoys, each
+trap state, and the hunter with its pincushion; `previewCycle` on either component plays it by itself.

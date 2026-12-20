@@ -49,6 +49,7 @@ public class PaperFx : MonoBehaviour
     readonly HashSet<int> eaten = new HashSet<int>();   // treasure the player ate (not reeled in)
     Sprite flake, disc, ring, sparkle;
     int shownFrame = -1;
+    Material litMaterial, glowMaterial;   // the sparkle glows: unlit, so the mine's dark lighting can't dim it
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Install()
@@ -68,6 +69,9 @@ public class PaperFx : MonoBehaviour
         disc = ArtLibrary.Get("Fx/SoftShadow");
         ring = ArtLibrary.Get("Fx/Ring");
         sparkle = ArtLibrary.Get("Fx/Sparkle");
+        Shader s = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
+        if (s == null) s = Shader.Find("Sprites/Default");
+        if (s != null) glowMaterial = new Material(s) { name = "Sparkle Unlit" };
     }
 
     void OnEaten(Treasure treasure)
@@ -142,6 +146,10 @@ public class PaperFx : MonoBehaviour
         look.gameObject.SetActive(true);
         look.sprite = sprite;
         look.sortingOrder = order;
+        look.sortingLayerID = 0;
+        if (litMaterial == null) litMaterial = look.sharedMaterial;
+        Material want = kind == Kind.Catch && glowMaterial != null ? glowMaterial : litMaterial;   // pooled looks are reused: reset
+        if (want != null && look.sharedMaterial != want) look.sharedMaterial = want;
         var b = new Bit
         {
             look = look, kind = kind, at = at, velocity = velocity, spin = spin, life = life, size = size,
@@ -251,7 +259,9 @@ public class PaperFx : MonoBehaviour
             Treasure tr = look.GetComponent<Treasure>();
             Color tint = tr != null && tr.type == TreasureType.Diamond ? new Color(0.88f, 0.97f, 1f)
                        : tr == null ? new Color(1f, 0.9f, 0.92f) : new Color(1f, 0.97f, 0.82f);
-            Bit c = Spawn(Kind.Catch, sparkle, at, Vector3.zero, 0f, CatchPoses.Length / StopMotion.Pose, b.size.y * 0.6f, 0f, tint, look.sortingOrder + 1);
+            // its rays reach past the piece at the brightest pose (the star's core is small), so it reads across the field
+            Bit c = Spawn(Kind.Catch, sparkle, at, Vector3.zero, 0f, CatchPoses.Length / StopMotion.Pose, Mathf.Max(1.0f, b.size.y * 3f), 0f, tint, 401);   // over the floor's pieces, like the other effects (400)
+            c.look.sortingLayerID = look.sortingLayerID;
             c.angle = ArtLibrary.Range(0, 2) * 45f;
             Pose(c);
         }
